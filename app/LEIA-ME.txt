@@ -1,0 +1,77 @@
+# Take3 - Inventário de Merge em 3 Vias
+Criado por Takeo.
+
+Compara três versões do mesmo fonte e mostra, arquivo por arquivo, o que precisa ser feito para levar as alterações de
+uma versão para outra. Não altera nenhum fonte: apenas lê e compara.
+
+# Como Abrir
+- Dê dois cliques em Take3.exe. Não precisa instalar nem configurar nada (usa o .NET Framework que já vem no Windows 10 e 11).
+- O painel abre no navegador. Não aparece janela de prompt: o Take3 fica como um ícone "T3" ao lado do relógio.
+- Na primeira abertura o painel mostra um Tour Guiado, explicando cada botão. Para rever, use "Tour Guiado" na barra lateral.
+- Para encerrar: botão "Encerrar o Take3" no painel, ou clique direito no ícone "T3" > Encerrar o Take3.
+- Abrir o Take3.exe de novo com ele já aberto só mostra o painel outra vez.
+
+# As Três Pastas
+- BASE: a versão de onde os dois lados partiram (a última versão já incorporada no destino).
+- ORIGEM: a versão que traz as alterações.
+- DESTINO: a versão que vai receber as alterações.
+- Pode escolher a pasta da versão ou a subpasta "fontes": o Take3 encontra sozinho.
+- A BASE só muda quando um merge é concluído. Trocar a ORIGEM ou o DESTINO por versões mais novas não muda a BASE.
+- A escolha fica salva: na próxima abertura, as três pastas e as opções já aparecem preenchidas.
+
+# Projetos Separados
+- O Take3 identifica o projeto pelas pastas escolhidas (a pasta acima da versão, por exemplo Fontes\<Produto>\<versão>).
+- O nome sugerido pode ser trocado antes de gerar. Cada projeto tem histórico, relatórios e configuração próprios.
+- Na barra lateral, o menu "..." de cada projeto permite Renomear, Arquivar (sai da lista principal e fica em "Arquivados", sem perder nada, podendo ser restaurado) e Excluir (apaga o projeto e seu histórico, com confirmação).
+- Também identifica a linguagem e a geração de cada pasta e sugere o tipo de comparação.
+
+# Tipos de Comparação
+- Migração entre Gerações: as três pastas são de gerações diferentes da mesma tecnologia (versão antiga e versão nova).
+  O relatório destaca as telas que precisam ser refeitas e mostra o Guia de Adaptação do projeto, se existir.
+- Comparação de Versões: as três pastas são da mesma geração. Exemplo típico: a versão alterada por um colega contra a
+  versão de produção, a partir da versão de onde ele partiu.
+
+# Ajustes Avançados
+- Rótulos: nomes curtos dos lados de origem e destino, usados nas colunas do relatório.
+- Fora da Comparação: marque o que deve ser ignorado (cada linguagem traz uma lista sugerida). Em "Outros Padrões", digite
+  os seus, separados por vírgula: * vale por qualquer sequência de letras e ? por uma letra, comparados com o caminho dentro
+  da pasta. Exemplos: Backup* ignora tudo que começa com Backup; *.tmp ignora todos os arquivos .tmp.
+- Somente Pacote: use quando a origem traz apenas os arquivos alterados (por exemplo, um colega enviou só o que mexeu). O painel mostra um exemplo visual.
+  Sem isso, tudo o que não veio na origem apareceria como "removido". Com isso, esses arquivos ficam como "fora do
+  pacote" e não exigem ação.
+
+# Resultado
+- Pasta dados\projetos\<projeto>\resultados, dois arquivos por execução (data e hora no nome):
+- inventario_AAAA-MM-DD_HHMM.html: relatório visual, completo em um arquivo só (abre em qualquer micro, até sem o Take3).
+- inventario_AAAA-MM-DD_HHMM.csv: a mesma tabela para o Excel (separador ponto e vírgula). Nas colunas, D6 = origem e
+  D13 = destino.
+- dados\projetos\<projeto>\historico.csv: uma linha por execução. Não apagar: alimenta a seção "Evolução".
+- dados\projetos\<projeto>\trabalho\merge: os arquivos juntados da última execução, com as marcações de conflito
+  (<<<<<<< destino / ||||||| BASE / ======= / >>>>>>> origem), para consulta.
+- dados\projetos\<projeto>\guia-adaptacao.html (opcional): guia de adaptação mostrado no relatório do projeto.
+- O painel lista o histórico do projeto. O relatório abre na mesma aba (botão "Voltar ao Painel" dentro dele) e tem seu próprio Tour Guiado.
+
+# Levar para Outro Computador
+- Copie a pasta Take3 inteira (Take3.exe, app e dados). O histórico vai junto.
+- Se os fontes estiverem em outro lugar, basta selecionar as três pastas de novo no painel.
+- Se a pasta Take3 for copiada junto com os fontes, mantendo a mesma posição entre elas, as pastas são reencontradas sozinhas.
+- Manter um único computador como "oficial" para o histórico. Se rodar nos dois, os históricos ficam separados.
+
+# Estrutura da Pasta
+- Take3.exe: o programa (o único arquivo na raiz).
+- As pastas app e dados ficam ocultas no Windows (são de uso interno do Take3).
+- app\web: painel, modelo do relatório e imagens. app\perfis: regras de cada linguagem. app\LEIA-ME.txt: este texto.
+- dados: configuração, projetos, relatórios e históricos. codigo-fonte: o código do Take3 e o compilar.bat.
+
+# Outras Linguagens
+- Hoje o foco é Delphi (perfil app\perfis\delphi). O perfil "generico" compara qualquer linguagem como texto.
+- Para uma linguagem nova, copie uma pasta de app\perfis e ajuste o perfil.json (extensões de texto, telas, arquivos
+  gerados, pastas ignoradas, regras de exclusão e gerações). Não é preciso recompilar o Take3.
+
+# Merge Periódico
+- Depois de concluir um merge: usar a versão incorporada como BASE na próxima execução.
+- Rodar o Take3 também durante o merge (ao fim de cada onda): a seção "Evolução" mostra o trabalho diminuindo.
+
+# Automação (Opcional)
+- Sem abrir o painel, pela linha de comando (o resultado fica em dados\ultimo-inventario.log):
+  Take3.exe --inventario "<projeto>" "<pasta base>" "<pasta origem>" "<pasta destino>"

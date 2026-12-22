@@ -1,0 +1,35 @@
+{
+  "id": "delphi",
+  "nome": "Delphi",
+  "prioridade": 10,
+  "descricao": "Delphi 6 (CLX/VCL) e Delphi 13 (FMX). Telas .xfm/.dfm/.fmx com o mesmo nome sao tratadas como a mesma tela.",
+  "indicadores": ["*.dpr", "*.dpk", "*.dproj", "*.pas", "*.xfm", "*.dfm", "*.fmx"],
+  "pastasFonte": ["fontes"],
+  "arquivosProjeto": ["*.dpr", "*.dpk"],
+  "extensoesTexto": [".pas", ".dpr", ".inc", ".dproj", ".cfg", ".dof", ".kof", ".conf", ".ini", ".xml", ".txt", ".bat", ".local"],
+  "extensoesTela": [".xfm", ".dfm", ".fmx"],
+  "extensoesGeradas": [".dcu", ".o", ".exe", ".identcache", ".res"],
+  "prefixoLixo": ".~",
+  "pastasIgnoradas": ["__history", "__recovery"],
+  "regrasExclusao": [
+    { "id": "psp", "nome": "Pastas PSP", "padrao": "PSP*", "descricao": "Pastas que começam com PSP (cópias de trabalho de projetos antigos).", "ativa": true },
+    { "id": "backup", "nome": "Cópias de Segurança", "padrao": "*___*", "descricao": "Arquivos com três sublinhados no nome (___), usados como backup.", "ativa": true },
+    { "id": "bak", "nome": "Backups do Editor", "padrao": "*.bak", "descricao": "Cópias automáticas de segurança criadas por editores.", "ativa": true },
+    { "id": "zip", "nome": "Arquivos .zip", "padrao": "*.zip", "descricao": "Pacotes compactados guardados junto dos fontes.", "ativa": true },
+    { "id": "rar", "nome": "Arquivos .rar", "padrao": "*.rar", "descricao": "Pacotes compactados guardados junto dos fontes.", "ativa": true },
+    { "id": "7z", "nome": "Arquivos .7z", "padrao": "*.7z", "descricao": "Pacotes compactados guardados junto dos fontes.", "ativa": true },
+    { "id": "tmp", "nome": "Temporários", "padrao": "*.tmp", "descricao": "Arquivos temporários, sem valor para o merge.", "ativa": true },
+    { "id": "old", "nome": "Cópias Antigas", "padrao": "*.old", "descricao": "Arquivos renomeados como cópia antiga.", "ativa": true },
+    { "id": "orig", "nome": "Sobras de Merge", "padrao": "*.orig", "descricao": "Arquivos .orig deixados por ferramentas de merge.", "ativa": true },
+    { "id": "log", "nome": "Registros de Log", "padrao": "*.log", "descricao": "Registros gerados na execução, que não fazem parte do código.", "ativa": true },
+    { "id": "thumbs", "nome": "Miniaturas do Windows", "padrao": "*Thumbs.db", "descricao": "Arquivo de miniaturas criado pelo Windows.", "ativa": true },
+    { "id": "desktop", "nome": "Configuração de Pasta", "padrao": "*desktop.ini", "descricao": "Arquivo de configuração de pasta criado pelo Windows.", "ativa": true },
+    { "id": "dsk", "nome": "Área de Trabalho do Delphi", "padrao": "*.dsk", "descricao": "Posição das janelas do editor, gravada pelo Delphi.", "ativa": true }
+  ],
+  "comentarioGeracoes": "Cada indicador vale pontos por arquivo encontrado (padrao:peso). O formato das telas decide: .xfm = CLX (D6), .fmx = FMX (D13).",
+  "geracoes": [
+    { "rotulo": "D13", "nome": "Delphi 13", "indicadores": ["*.fmx:10", "*.dproj:1"] },
+    { "rotulo": "D6", "nome": "Delphi 6", "indicadores": ["*.xfm:10", "*.dof:1", "*.kof:1"] }
+  ],
+  "guiaMigracao": ""
+}

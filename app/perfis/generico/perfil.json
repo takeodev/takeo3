@@ -1,0 +1,30 @@
+{
+  "id": "generico",
+  "nome": "Genérico",
+  "prioridade": 0,
+  "descricao": "Qualquer linguagem: compara como texto tudo o que nao for binario. Base para criar perfis novos (C#, Dart, Java...).",
+  "indicadores": [],
+  "pastasFonte": ["fontes", "src"],
+  "arquivosProjeto": ["*.sln", "*.csproj", "pubspec.yaml", "package.json", "pom.xml", "*.dpr"],
+  "extensoesTexto": [".txt", ".md", ".xml", ".json", ".yaml", ".yml", ".ini", ".cfg", ".conf", ".sql", ".bat", ".cmd", ".ps1", ".sh",
+    ".cs", ".vb", ".java", ".kt", ".dart", ".js", ".ts", ".py", ".php", ".c", ".h", ".cpp", ".hpp", ".go", ".rs", ".html", ".css"],
+  "textoPorPadrao": true,
+  "extensoesTela": [],
+  "extensoesGeradas": [".exe", ".dll", ".so", ".o", ".obj", ".pdb", ".class", ".pyc", ".cache"],
+  "prefixoLixo": ".~",
+  "pastasIgnoradas": [".git", ".svn", "node_modules", "bin", "obj", ".dart_tool", "build", "__history", "__recovery"],
+  "regrasExclusao": [
+    { "id": "bak", "nome": "Backups do Editor", "padrao": "*.bak", "descricao": "Cópias automáticas de segurança criadas por editores.", "ativa": true },
+    { "id": "zip", "nome": "Arquivos .zip", "padrao": "*.zip", "descricao": "Pacotes compactados guardados junto dos fontes.", "ativa": true },
+    { "id": "rar", "nome": "Arquivos .rar", "padrao": "*.rar", "descricao": "Pacotes compactados guardados junto dos fontes.", "ativa": true },
+    { "id": "7z", "nome": "Arquivos .7z", "padrao": "*.7z", "descricao": "Pacotes compactados guardados junto dos fontes.", "ativa": true },
+    { "id": "tmp", "nome": "Temporários", "padrao": "*.tmp", "descricao": "Arquivos temporários, sem valor para o merge.", "ativa": true },
+    { "id": "old", "nome": "Cópias Antigas", "padrao": "*.old", "descricao": "Arquivos renomeados como cópia antiga.", "ativa": true },
+    { "id": "orig", "nome": "Sobras de Merge", "padrao": "*.orig", "descricao": "Arquivos .orig deixados por ferramentas de merge.", "ativa": true },
+    { "id": "log", "nome": "Registros de Log", "padrao": "*.log", "descricao": "Registros gerados na execução, que não fazem parte do código.", "ativa": true },
+    { "id": "thumbs", "nome": "Miniaturas do Windows", "padrao": "*Thumbs.db", "descricao": "Arquivo de miniaturas criado pelo Windows.", "ativa": true },
+    { "id": "desktop", "nome": "Configuração de Pasta", "padrao": "*desktop.ini", "descricao": "Arquivo de configuração de pasta criado pelo Windows.", "ativa": true }
+  ],
+  "geracoes": [],
+  "guiaMigracao": ""
+}
