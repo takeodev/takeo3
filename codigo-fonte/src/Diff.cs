@@ -12,6 +12,17 @@ namespace Take3
         public int B0, B1, L0, L1;
     }
 
+    /// <summary>
+    /// Pedaco da juncao em 3 vias: base[B0, B1), destino[D0, D1) e origem[O0, O1). Tipo: '=' ninguem mudou, 'd' so o destino, 'o' so a origem,
+    /// 'i' os dois mudaram do mesmo jeito, 'c' conflito. Repetido: conflito porque o trecho da origem ja existe por perto no destino.
+    /// </summary>
+    internal sealed class Bloco
+    {
+        public char Tipo;
+        public bool Repetido;
+        public int B0, B1, D0, D1, O0, O1;
+    }
+
     internal sealed class ResultadoJuncao
     {
         public List<string> Linhas = new List<string>();
@@ -268,51 +279,88 @@ namespace Take3
         {
             var mapa = new Dictionary<string, int>(StringComparer.Ordinal);
             int[] cb = Codificar(bas, mapa), cn = Codificar(nosso, mapa), cd = Codificar(deles, mapa);
+            var r = new ResultadoJuncao();
+            foreach (Bloco k in Blocos(cb, cn, cd))
+            {
+                if (k.Tipo == 'c') { r.Blocos++; r.LinhasConflito += Conflito(r.Linhas, bas, nosso, deles, k, rotNosso, rotBase, rotDeles); }
+                else if (k.Tipo == 'o') Copiar(r.Linhas, deles, k.O0, k.O1);
+                else Copiar(r.Linhas, nosso, k.D0, k.D1);
+            }
+            return r;
+        }
+
+        /// <summary>Escreve um conflito com os marcadores e devolve quantas linhas ele ocupa, sem contar a abertura e o fechamento.</summary>
+        static int Conflito(List<string> r, string[] bas, string[] nosso, string[] deles, Bloco k, string rotNosso, string rotBase, string rotDeles)
+        {
+            int antes = r.Count;
+            r.Add("<<<<<<< " + rotNosso);
+            Copiar(r, nosso, k.D0, k.D1);
+            r.Add("||||||| " + rotBase);
+            Copiar(r, bas, k.B0, k.B1);
+            r.Add("=======");
+            Copiar(r, deles, k.O0, k.O1);
+            r.Add(">>>>>>> " + rotDeles);
+            return r.Count - antes - 2;
+        }
+
+        static void Copiar(List<string> r, string[] l, int ini, int fim) { for (int i = ini; i < fim; i++) r.Add(l[i]); }
+
+        /// <summary>
+        /// Divide as tres versoes em pedacos, na ordem do arquivo. E o unico criterio de juncao do Take3: inventario, comparador e merge assistido
+        /// passam por aqui; so muda a chave de comparacao de cada linha (texto puro, ou aparado e convertido).
+        /// </summary>
+        public static List<Bloco> Blocos(int[] cb, int[] cn, int[] cd)
+        {
             List<Trecho> ha = Trechos(cb, cn), hb = Trechos(cb, cd);
             var daBase = new HashSet<int>(cb);
             var novas = new HashSet<int>();
             foreach (int x in cd) if (!daBase.Contains(x)) novas.Add(x);
-            var r = new ResultadoJuncao();
-            int pos = 0, ia = 0, ib = 0;
+            var r = new List<Bloco>();
+            int pos = 0, pn = 0, pd = 0, ia = 0, ib = 0;
             while (ia < ha.Count || ib < hb.Count)
             {
-                bool deA = ib >= hb.Count || (ia < ha.Count && ha[ia].B0 <= hb[ib].B0);
-                var ga = new List<Trecho>();
-                var gb = new List<Trecho>();
-                Trecho t = deA ? ha[ia++] : hb[ib++];
-                (deA ? ga : gb).Add(t);
-                int lo = t.B0, hi = t.B1;
-                bool cresceu = true;
-                while (cresceu)
+                int ia0 = ia, ib0 = ib;
+                int lo = Math.Min(ia < ha.Count ? ha[ia].B0 : int.MaxValue, ib < hb.Count ? hb[ib].B0 : int.MaxValue), hi = lo;
+                for (bool cresceu = true; cresceu; )
                 {
                     cresceu = false;
-                    while (ia < ha.Count && ha[ia].B0 <= hi) { ga.Add(ha[ia]); hi = Math.Max(hi, ha[ia].B1); ia++; cresceu = true; }
-                    while (ib < hb.Count && hb[ib].B0 <= hi) { gb.Add(hb[ib]); hi = Math.Max(hi, hb[ib].B1); ib++; cresceu = true; }
+                    while (ia < ha.Count && ha[ia].B0 <= hi) { hi = Math.Max(hi, ha[ia++].B1); cresceu = true; }
+                    while (ib < hb.Count && hb[ib].B0 <= hi) { hi = Math.Max(hi, hb[ib++].B1); cresceu = true; }
                 }
-                for (int i = pos; i < lo; i++) r.Linhas.Add(bas[i]);
-                if (gb.Count == 0) r.Linhas.AddRange(Montar(bas, nosso, ga, lo, hi));
-                else if (ga.Count == 0 && !JaExiste(gb, cb, cn, cd, ha, ia, lo, novas)) r.Linhas.AddRange(Montar(bas, deles, gb, lo, hi));
+                Igual(r, pos, lo, ref pn, ref pd);
+                var k = new Bloco { B0 = lo, B1 = hi, D0 = pn, D1 = pn + hi - lo, O0 = pd, O1 = pd + hi - lo };
+                for (int i = ia0; i < ia; i++) k.D1 += Saldo(ha[i]);
+                for (int i = ib0; i < ib; i++) k.O1 += Saldo(hb[i]);
+                if (ib == ib0) k.Tipo = 'd';
+                else if (IguaisEm(cn, k.D0, k.D1, cd, k.O0, k.O1)) k.Tipo = 'i';
                 else
                 {
-                    List<string> vn = Montar(bas, nosso, ga, lo, hi), vd = Montar(bas, deles, gb, lo, hi);
-                    if (Iguais(vn, vd)) r.Linhas.AddRange(vn);
-                    else
-                    {
-                        r.Blocos++;
-                        r.LinhasConflito += vn.Count + 1 + (hi - lo) + 1 + vd.Count;
-                        r.Linhas.Add("<<<<<<< " + rotNosso);
-                        r.Linhas.AddRange(vn);
-                        r.Linhas.Add("||||||| " + rotBase);
-                        for (int i = lo; i < hi; i++) r.Linhas.Add(bas[i]);
-                        r.Linhas.Add("=======");
-                        r.Linhas.AddRange(vd);
-                        r.Linhas.Add(">>>>>>> " + rotDeles);
-                    }
+                    k.Repetido = ia == ia0 && JaExiste(hb.GetRange(ib0, ib - ib0), cn, cd, ha, ia, lo, novas);
+                    k.Tipo = ia == ia0 && !k.Repetido ? 'o' : 'c';
                 }
-                pos = hi;
+                r.Add(k);
+                pos = hi; pn = k.D1; pd = k.O1;
             }
-            for (int i = pos; i < bas.Length; i++) r.Linhas.Add(bas[i]);
+            Igual(r, pos, cb.Length, ref pn, ref pd);
             return r;
+        }
+
+        static void Igual(List<Bloco> r, int de, int ate, ref int pn, ref int pd)
+        {
+            int n = ate - de;
+            if (n <= 0) return;
+            r.Add(new Bloco { Tipo = '=', B0 = de, B1 = ate, D0 = pn, D1 = pn + n, O0 = pd, O1 = pd + n });
+            pn += n;
+            pd += n;
+        }
+
+        static int Saldo(Trecho t) { return (t.L1 - t.L0) - (t.B1 - t.B0); }
+
+        static bool IguaisEm(int[] a, int a0, int a1, int[] b, int b0, int b1)
+        {
+            if (a1 - a0 != b1 - b0) return false;
+            for (int i = 0; i < a1 - a0; i++) if (a[a0 + i] != b[b0 + i]) return false;
+            return true;
         }
 
         const int Perto = 200;  // distancia, em linhas, para procurar no destino um bloco que a origem inseriu
@@ -321,7 +369,7 @@ namespace Take3
         /// O bloco que so a origem mudou ja esta no destino, em outro ponto por perto? Entao juntar de novo duplicaria o codigo: vira conflito.
         /// Compara do primeiro ao ultimo trecho com linha nova (que nao existe na base), para nao confundir com "end;" e linhas em branco.
         /// </summary>
-        static bool JaExiste(List<Trecho> gb, int[] cb, int[] cn, int[] cd, List<Trecho> ha, int ia, int lo, HashSet<int> novas)
+        static bool JaExiste(List<Trecho> gb, int[] cn, int[] cd, List<Trecho> ha, int ia, int lo, HashSet<int> novas)
         {
             int centro = ia > 0 ? ha[ia - 1].L1 + lo - ha[ia - 1].B1 : lo;
             foreach (Trecho t in gb)
@@ -339,27 +387,6 @@ namespace Take3
                 }
             }
             return false;
-        }
-
-        static List<string> Montar(string[] bas, string[] lado, List<Trecho> trechos, int lo, int hi)
-        {
-            var r = new List<string>();
-            int p = lo;
-            foreach (Trecho t in trechos)
-            {
-                for (int i = p; i < t.B0; i++) r.Add(bas[i]);
-                for (int i = t.L0; i < t.L1; i++) r.Add(lado[i]);
-                p = t.B1;
-            }
-            for (int i = p; i < hi; i++) r.Add(bas[i]);
-            return r;
-        }
-
-        static bool Iguais(List<string> a, List<string> b)
-        {
-            if (a.Count != b.Count) return false;
-            for (int i = 0; i < a.Count; i++) if (!string.Equals(a[i], b[i], StringComparison.Ordinal)) return false;
-            return true;
         }
     }
 }

@@ -69,6 +69,8 @@ namespace Take3
         readonly Perfil perfil;
         List<Regex> excluir;
         List<Regex> ignoradas;
+        List<RegraConv> regras;
+        Dictionary<string, object> resolvidos;
 
         public Motor(Opcoes opcoes, Progresso progresso)
         {
@@ -94,6 +96,11 @@ namespace Take3
             excluir = op.Excluir.Where(x => x.Trim().Length > 0).Select(x => Util.Curinga(x.Trim())).ToList();
             ignoradas = perfil.PastasIgnoradas.Select(x => new Regex(@"\\" + Regex.Escape(x) + @"\\", RegexOptions.IgnoreCase)).ToList();
 
+            regras = Conversor.Regras(perfil, op.PastaProjeto);
+            resolvidos = Resolvidos.Ler(op.PastaProjeto);
+            // Arquivos renomeados entre as versoes, associados pelo usuario: viram um item so.
+            List<Associado> associados = Associado.Ler(op.PastaProjeto);
+
             // 1) Lista os arquivos das tres versoes, agrupando telas (.xfm/.dfm/.fmx) pelo mesmo nome.
             var itens = new Dictionary<string, Item>(StringComparer.Ordinal);
             for (int v = 0; v < 3; v++)
@@ -111,6 +118,8 @@ namespace Take3
                     string tipo = perfil.Tipo(ext);
                     string chave = rel.ToLowerInvariant();
                     if (tipo == "form") chave = (rel.Substring(0, rel.Length - ext.Length) + "._form_").ToLowerInvariant();
+                    Associado a = associados.FirstOrDefault(x => x.Rel[v].Equals(rel, StringComparison.OrdinalIgnoreCase));
+                    if (a != null) { chave = a.Nome.ToLowerInvariant() + "|associado"; rel = a.Nome; }
                     Item it;
                     if (!itens.TryGetValue(chave, out it)) { it = new Item { Chave = chave, Rel = rel, Tipo = tipo }; itens.Add(chave, it); }
                     it.Caminho[v] = f; // mesma tela em dois formatos na mesma versao: vale a ultima (ordem alfabetica)
@@ -197,16 +206,18 @@ namespace Take3
                 else if (!texto) cls = "D-binario-divergente";
                 else
                 {
-                    ResultadoJuncao j = Diff.Juntar(ver[VB].Linhas, ver[VD].Linhas, ver[VO].Linhas, op.RotuloDestino, "BASE", op.RotuloOrigem);
-                    if (pastaMerge != null)
+                    // Mesma juncao do comparador: espacos das pontas nao contam e a base e a origem passam pelas regras de conversao.
+                    JuncaoConvertida j = Conversor.Juntar(Conversor.RegrasDe(regras, perfil, e.Rel), ver[VB].Linhas, ver[VO].Linhas, ver[VD].Linhas,
+                        op.RotuloOrigem, "BASE", op.RotuloDestino);
+                    if (pastaMerge != null && j.Mudou)
                     {
                         string destino = Path.Combine(pastaMerge, e.Rel);
                         Directory.CreateDirectory(Path.GetDirectoryName(destino));
                         File.WriteAllText(destino, string.Join("\r\n", j.Linhas) + "\r\n", Util.Utf8Bom);
                     }
-                    conf = j.Blocos;
+                    conf = j.Decisoes.Count;
                     confLin = j.LinhasConflito;
-                    cls = j.Blocos == 0 ? "C-merge-automatico" : "D-conflito";
+                    cls = j.Decisoes.Count > 0 ? "D-conflito" : j.Mudou ? "C-merge-automatico" : "A-ja-incluido";
                 }
             }
             else if (hb == null && h6 != null && h13 == null) cls = "E-novo-D6";
@@ -215,6 +226,8 @@ namespace Take3
             else if (hb != null && h6 == null && h13 != null) cls = op.SomentePacote ? "A-fora-do-pacote" : "R-removido-D6";
             else if (hb != null && h6 != null && h13 == null) cls = hb == h6 ? "R-removido-D13" : "R-removido-D13-mas-mudou-D6";
             else if (hb != null && h6 == null && h13 == null) cls = "R-removido-nos-dois";
+
+            if (ExigeAcao(cls) && Resolvidos.Vale(resolvidos, e.Rel, e.Caminho[VO], e.Caminho[VD])) { cls = "A-resolvido"; conf = confLin = ""; }
 
             string lado = "";
             if (cls.StartsWith("D-") || cls.StartsWith("C-")) lado = Num(d13c) > Num(d6c) ? "D13" : "D6";
@@ -259,9 +272,9 @@ namespace Take3
         };
 
         /// <summary>Identifica o metodo de comparacao no historico (execucoes antigas, feitas com o Git, ficam sem este campo).</summary>
-        public const string Metodo = "diff-minimo";
+        public const string Metodo = "juncao-convertida";
 
-        static bool ExigeAcao(string cls)
+        internal static bool ExigeAcao(string cls)
         {
             return cls.Length > 0 && ("BCDEF".IndexOf(cls[0]) >= 0 || cls == "R-removido-D6" || cls == "R-removido-D13-mas-mudou-D6");
         }

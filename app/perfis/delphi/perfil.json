@@ -12,7 +12,12 @@
   "extensoesGeradas": [".dcu", ".o", ".exe", ".identcache", ".res"],
   "prefixoLixo": ".~",
   "pastasIgnoradas": ["__history", "__recovery"],
+  "pastasCompilacao": ["Win32", "Win64", "Linux64", "Android", "Android64", "OSX64", "OSXARM64", "iOSDevice64", "Debug", "Release"],
+  "extensoesCompilacao": [".dcu", ".o", ".exe", ".rsm", ".map", ".drc", ".tds", ".dcp", ".res", ".identcache", ".stat"],
   "regrasExclusao": [
+    { "id": "win32", "nome": "Pasta Win32", "padrao": "*Win32\\*", "descricao": "Saída da compilação. Desmarcado: mostra também DLLs e bibliotecas que mudaram.", "ativa": false },
+    { "id": "win64", "nome": "Pasta Win64", "padrao": "*Win64\\*", "descricao": "Saída da compilação. Desmarcado: mostra também DLLs e bibliotecas que mudaram.", "ativa": false },
+    { "id": "linux64", "nome": "Pasta Linux64", "padrao": "*Linux64\\*", "descricao": "Saída da compilação. Desmarcado: mostra também DLLs e bibliotecas que mudaram.", "ativa": false },
     { "id": "psp", "nome": "Pastas PSP", "padrao": "PSP*", "descricao": "Pastas que começam com PSP (cópias de trabalho de projetos antigos).", "ativa": true },
     { "id": "backup", "nome": "Cópias de Segurança", "padrao": "*___*", "descricao": "Arquivos com três sublinhados no nome (___), usados como backup.", "ativa": true },
     { "id": "bak", "nome": "Backups do Editor", "padrao": "*.bak", "descricao": "Cópias automáticas de segurança criadas por editores.", "ativa": true },

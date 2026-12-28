@@ -195,6 +195,12 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
 .modal.on{display:flex}
 .mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:520px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .mcard h3{margin:0 0 8px}.mcard p{margin:0 0 10px;color:var(--mute)}
+.mcard.larga{max-width:1100px;max-height:92vh;display:flex;flex-direction:column}
+.mgl{height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;font-size:13px;flex:0 1 auto;min-height:120px}.mgl table{width:100%;border-collapse:collapse}
+.mgl th,.mgl td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.mgl th{position:sticky;top:0;background:var(--panel2);overflow-wrap:normal;white-space:nowrap}.mgl .n{text-align:right}
+.mgl>p{padding:12px;margin:0}.mgl details{padding:8px 12px;border-bottom:1px solid var(--line)}.mgl summary{cursor:pointer;overflow-wrap:anywhere}.mgl ul{margin:8px 0;padding-left:18px}.mgl details .btn{margin-top:8px}
+.mcard .mgl code{display:inline;padding:1px 4px;margin:0}.rnm{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;margin-bottom:12px;font-size:13px}.rnm label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rnm select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit}.larga .bts{flex-wrap:wrap}
 .mcard code{display:block;padding:8px 10px;margin-bottom:14px}
 .bts{display:flex;justify-content:flex-end;gap:8px}
 .acoesDet{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -404,9 +410,34 @@ tr.it.ign b{text-decoration:line-through;opacity:.7}
   <h3 id="mrTit">Refazer Este Inventário</h3><div id="mrCorpo"></div>
   <div class="bts"><button class="btn" id="mrNao">Cancelar</button><button class="btn pri" id="mrSim">Refazer</button></div>
 </div></div>
+<div class="modal" id="mProj" role="dialog" aria-modal="true" aria-labelledby="pjTit"><div class="mcard larga">
+  <h3 id="pjTit">Merge Assistido</h3><p id="pjSub"></p>
+  <div class="mgl"><table><thead><tr><th><input type="checkbox" id="pjTudo" aria-label="Marcar todos os prontos"></th><th>Arquivo</th><th class="n">Entram</th><th class="n">Decisões</th><th>Situação</th></tr></thead><tbody id="pjLinhas"></tbody></table></div>
+  <div class="bts"><button class="btn" id="pjResolv" style="margin-right:auto" title="Tira os marcados do que exige ação, sem alterar os arquivos">Marcar como Resolvidos</button><button class="btn" id="pjNao">Fechar</button>
+    <button class="btn" id="pjDec"></button><button class="btn pri" id="pjSim"></button></div>
+</div></div>
+<div class="modal" id="mConc" role="dialog" aria-modal="true" aria-labelledby="ccTit"><div class="mcard larga">
+  <h3 id="ccTit">Conferir e Concluir o Merge</h3><p id="ccSub"></p><div class="mgl" id="ccLista"></div><p id="ccTxt"></p>
+  <div class="bts"><button class="btn" id="ccNao">Fechar</button><button class="btn pri" id="ccSim">Concluir Merge</button></div>
+</div></div>
+<div class="modal" id="mRen" role="dialog" aria-modal="true" aria-labelledby="rnTit"><div class="mcard larga">
+  <h3 id="rnTit">Arquivos Renomeados</h3><p>O mesmo arquivo com nomes diferentes aparece como removido de um lado e novo do outro. Associe os nomes e ele passa a ser comparado como um só.</p>
+  <div class="mgl" id="rnLista"></div>
+  <div class="rnm"><label>Na base<select id="rnB"></select></label><label><span id="rnRO"></span><select id="rnO"></select></label><label><span id="rnRD"></span><select id="rnD"></select></label><button class="btn" id="rnAdd">Associar</button></div>
+  <div class="bts"><button class="btn" id="rnNao">Cancelar</button><button class="btn pri" id="rnSim">Gravar e Atualizar o Inventário</button></div>
+</div></div>
+<div class="modal" id="mPerg" role="dialog" aria-modal="true" aria-labelledby="pgTit" style="z-index:70"><div class="mcard">
+  <h3 id="pgTit"></h3><p id="pgTxt"></p><div class="bts"><button class="btn" id="pgNao">Cancelar</button><button class="btn pri" id="pgSim"></button></div>
+</div></div>
 <div id="ovl"><div class="mcard"><h3 id="ovlTit">Gerando Novo Inventário</h3><div class="pbar"><div id="ovlBar"></div></div><div class="count" id="ovlTxt">Iniciando</div></div></div>
 <div id="toast" role="alert"></div>
 <div id="fab"><div class="fab-menu" id="fabMenu">
+    <button class="fi" id="btMProj" title="Merge Assistido do Projeto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a6 6 0 006 6h6M14 11l4 4-4 4M6 9v12"/></svg><span>Merge Assistido<small>Aplica o que não conflita e separa as decisões</small></span></button>
+    <button class="fi" id="btMConc" title="Conferir e Concluir o Merge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span>Concluir Merge<small>Confere o destino e troca a base do projeto</small></span></button>
+    <button class="fi" id="btRen" title="Arquivos Renomeados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 17h10M17 4l3 3-3 3M17 14l3 3-3 3"/></svg><span>Arquivos Renomeados<small>Liga o mesmo arquivo com nomes diferentes</small></span></button>
     <a class="fi" id="btBaixar" href="#" title="Baixar CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>Baixar CSV<small>Tabela completa para o Excel</small></span></a>
     <a class="fi" id="btExportar" href="#" title="Exportar HTML"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -442,7 +473,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';cle
 const L={
  A:{nome:'Nada a Fazer',cor:'var(--A)',curta:'Nada a fazer',
    oque:'O D6 não alterou este arquivo desde a BASE (ou o D6 e o D13 já estão idênticos). O D13 já tem tudo o que precisa.',acao:'Nenhuma.',
-   sub:{'A-sem-mudanca-D6':'o D6 não mudou desde a BASE','A-ja-igual':'D6 e D13 já são idênticos','A-fora-do-pacote':'não veio no pacote da origem (não foi alterado)'}},
+   sub:{'A-sem-mudanca-D6':'o D6 não mudou desde a BASE','A-ja-igual':'D6 e D13 já são idênticos','A-ja-incluido':'o D13 já tem tudo o que o D6 mudou','A-resolvido':'você marcou como resolvido (volta a pendente se o D6 ou o D13 mudar)','A-fora-do-pacote':'não veio no pacote da origem (não foi alterado)'}},
  B:{nome:'Copiar do D6',cor:'var(--B)',curta:'Copiar do D6',
    oque:'Só o D6 mudou. O arquivo no D13 continua igual ao da BASE, ou seja, a migração não precisou mexer nele.',
    acao:'Copiar o arquivo do D6 para o D13 e compilar. Arquivos de projeto do D6 (.dpr, .cfg, .dof, .conf): não copiar; apenas refletir as units novas no projeto do D13.',
@@ -672,6 +703,7 @@ function desenharLista(v){const lst=listaAtual(v);
     if(ignorado(r.Arquivo)){tr.classList.add('ign');tr.querySelector('.arq b').insertAdjacentHTML('afterend','<span class="tagIgn">será ignorado</span>')}
     tr.onclick=()=>{if(cmp){F.aberto=r.Arquivo;desenharLista();comparar(r);return}F.aberto=F.aberto===r.Arquivo?'':r.Arquivo;desenharLista()};frag.append(tr);
     if(F.aberto===r.Arquivo&&!cmp){const dt=detalhe(r);
+      dt.querySelectorAll('[data-res]').forEach(b=>b.onclick=e=>{e.stopPropagation();resolver([r.Arquivo],b.dataset.res==='1')});
       dt.querySelectorAll('[data-ign]').forEach(b=>b.onclick=e=>{e.stopPropagation();
       if(b.dataset.ign==='arq')addIgn(padroesArq(r),nomeDe(r.Arquivo));else addIgn(['*'+extDe(r)],'todos os *'+extDe(r))});frag.append(dt)}});
   tb.append(frag);
@@ -687,10 +719,11 @@ function infoComparar(r){const l=letra(r.Classe),c=L[l]||{sub:{}},cor=getCompute
       ['Conflito',r.Classe==='D-conflito'?fmt(num(r.Conflitos))+' blocos · '+fmt(num(r.LinConflito))+' linhas':''],['Ponto de trabalho',lado(r)]].filter(x=>x[1]),
     ign:padroesArq(r),ext:extDe(r)};
   return info}
-function comparar(r){const info=infoComparar(r);
+// lista: só estes arquivos entram na fila, e o comparador já abre o merge assistido de cada um.
+function comparar(r,lista){const info=infoComparar(r);
   // Fila do "arquivo anterior/próximo": a lista da tela. A aba aberta recebe uma cópia do sessionStorage.
-  try{sessionStorage.setItem('take3.fila',JSON.stringify({projeto:INFO.projeto,inventario:INFO.relatorio,
-    itens:listaAtual().filter(comparavel).map(x=>exigeAcao(x)?{a:x.Arquivo,i:infoComparar(x)}:{a:x.Arquivo})}))}catch(e){}
+  try{sessionStorage.setItem('take3.fila',JSON.stringify({projeto:INFO.projeto,inventario:INFO.relatorio,merge:!!lista,
+    itens:(lista||listaAtual()).filter(comparavel).map(x=>exigeAcao(x)?{a:x.Arquivo,i:infoComparar(x)}:{a:x.Arquivo})}))}catch(e){}
   window.open('/comparar.html?projeto='+encodeURIComponent(INFO.projeto)+'&arquivo='+encodeURIComponent(r.Arquivo)+'#'+encodeURIComponent(JSON.stringify(info)),'_blank')}
 // Os botões "Ignorar" do comparador entram na mesma lista desta aba (que confirma o recebimento).
 if(noTake3&&window.BroadcastChannel){const canal=new BroadcastChannel('take3');canal.onmessage=e=>{const m=e.data||{};
@@ -705,7 +738,7 @@ function detalhe(r){const l=letra(r.Classe),c=L[l]||{sub:{}};
     d('Tipo',esc(r.Tipo))+d('Codificação',esc([r.EncBase,r.EncD6,r.EncD13].map(x=>x||'-').join(' · ')))+
     d('Fim de linha ('+esc(rO)+' · '+esc(rD)+')',esc((r.EolD6||'-')+' · '+(r.EolD13||'-')))+'</div>'+
     (noTake3?'<div class="acoesDet"><button class="btn" data-ign="arq">Ignorar este arquivo</button>'+(extDe(r)?'<button class="btn" data-ign="ext">Ignorar todos os *'+
-      esc(extDe(r))+'</button>':'')+'</div>':'')+'</td>')}
+      esc(extDe(r))+'</button>':'')+(exigeAcao(r)||r.Classe==='A-resolvido'?'<button class="btn" data-res="'+(exigeAcao(r)?1:0)+'">'+(exigeAcao(r)?'Marcar como Resolvido':'Voltar a Pendente')+'</button>':'')+'</div>':'')+'</td>')}
 $('q').addEventListener('input',()=>{F.q=$('q').value;F.exata='';clearTimeout(F.t);F.t=setTimeout(desenharArquivos,150)});
 $('fAcao').addEventListener('input',()=>{F.acao=$('fAcao').checked;desenharArquivos()});
 $('fOcultar').addEventListener('input',()=>{F.ocultar=$('fOcultar').checked;desenharArquivos()});
@@ -832,6 +865,68 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fab').classList.
 async function acompanharT3(tit){$('ovlTit').textContent=tit;$('ovlBar').style.width='0';$('ovlTxt').textContent='Iniciando';$('ovl').classList.add('on');
   for(;;){await new Promise(r=>setTimeout(r,500));const p=await apiT3('progresso');$('ovlBar').style.width=(p.pct||0)+'%';$('ovlTxt').textContent=p.fase||'';
     if(p.concluido||!p.rodando){if(p.erro)throw new Error(p.erro);return p}}}
+
+/* ---------- Merge do projeto: prévia, gravação, resolvidos, conferência, conclusão e renomeados ---------- */
+const abre=i=>$(i).classList.add('on'),fecha=i=>$(i).classList.remove('on');
+['mProj','mConc','mRen'].forEach(i=>$(i).addEventListener('click',e=>{if(e.target===$(i))fecha(i)}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('mPerg').classList.contains('on')){$('pgNao').click();return}['mProj','mConc','mRen'].forEach(fecha)});
+const semT3=e=>/fetch/i.test(e.message)?'O Take3 não está aberto. Abra o Take3.exe e tente de novo.':e.message;
+function perguntar(tit,txt,sim){$('pgTit').textContent=tit;$('pgTxt').textContent=txt;$('pgSim').textContent=sim;abre('mPerg');$('pgSim').focus();
+  return new Promise(ok=>{const f=v=>{fecha('mPerg');ok(v)};$('pgSim').onclick=()=>f(true);$('pgNao').onclick=()=>f(false)})}
+async function esperar(tit,f){$('ovlTit').textContent=tit;$('ovlBar').style.width='30%';$('ovlTxt').textContent='Aguarde';$('ovl').classList.add('on');try{return await f()}finally{$('ovl').classList.remove('on')}}
+async function atualizarInv(novo){try{await apiT3('reprocessar',{projeto:INFO.projeto,adicionar:[],relatorio:novo?'':relNome});const p=await acompanharT3(novo?'Gerando Novo Inventário':'Atualizando o Inventário');
+    if(novo&&p.relatorio)location.href=p.relatorio+'#resumo';else location.reload()}catch(e){$('ovl').classList.remove('on');toast(semT3(e))}}
+async function resolver(arquivos,v){try{await apiT3('resolver',{projeto:INFO.projeto,relatorio:relNome,arquivos,resolvido:v})}catch(e){toast(semT3(e));return}await atualizarInv()}
+let PJ=[];
+$('btMProj').onclick=async()=>{const alvo=pendentes.map(r=>r.Arquivo);if(!alvo.length){toast('Nada pendente: use Concluir Merge.');return}let r;
+  try{r=await esperar('Preparando a Prévia',()=>apiT3('merge-previa',{projeto:INFO.projeto,relatorio:relNome,arquivos:alvo}))}catch(e){toast(semT3(e));return}
+  PJ=r.arquivos.map(x=>({...x,pronto:!x.erro&&!x.decisoes&&x.mudou})).sort((a,b)=>b.pronto-a.pronto||!!b.decisoes-!!a.decisoes||a.arquivo.localeCompare(b.arquivo));PJ.forEach(x=>x.on=x.pronto&&!x.projeto&&!x.substitui);
+  const n=PJ.filter(x=>x.pronto).length,d=PJ.filter(x=>x.decisoes).length;$('pjSub').textContent=n+' arquivo(s) entram sozinhos, já convertidos; '+d+' precisa(m) de decisão; '+(PJ.length-n-d)+' são com você. Ao gravar, o arquivo anterior do '+rD+' vai para o backup e o '+rO+' nunca é alterado.';
+  const nota=x=>x.erro?esc(x.erro):x.decisoes?'Decidir na comparação':!x.mudou?'Já está no '+esc(rD):(x.modo==='copiar'?(x.substitui?'<b>Troca a versão do '+esc(rD)+'</b>, que também mudou':'Cópia exata'):x.modo==='novo'?'Arquivo novo':'Junta sem conflito')+
+    (x.projeto?' · arquivo de projeto ou configuração: confira antes de marcar':'')+(x.avisos?' · '+x.avisos+' conversão(ões) para conferir':'');
+  $('pjLinhas').innerHTML=PJ.map((x,i)=>'<tr><td><input type="checkbox" data-i="'+i+'"'+(x.on?' checked':'')+' aria-label="Marcar '+esc(x.arquivo)+'"></td><td>'+esc(x.arquivo)+'</td><td class="n">'+(x.erro||x.modo!=='juntar'?'':fmt(x.aplicados))+
+    '</td><td class="n">'+(x.decisoes||'')+'</td><td>'+nota(x)+'</td></tr>').join('');
+  $('pjLinhas').querySelectorAll('input').forEach(c=>c.onchange=()=>{PJ[+c.dataset.i].on=c.checked;botoesPj()});botoesPj();abre('mProj');$('pjSim').focus()};
+function botoesPj(){const g=PJ.filter(x=>x.on&&x.pronto).length,d=PJ.filter(x=>x.decisoes).length,p=PJ.filter(x=>x.pronto);$('pjSim').textContent='Gravar Marcados ('+g+')';$('pjSim').disabled=!g;
+  $('pjDec').textContent='Resolver Decisões ('+d+')';$('pjDec').disabled=!d;$('pjResolv').disabled=!PJ.some(x=>x.on);$('pjTudo').disabled=!p.length;$('pjTudo').checked=!!p.length&&p.every(x=>x.on)}
+$('pjTudo').onchange=()=>{const v=$('pjTudo').checked;PJ.forEach((x,i)=>{if(x.pronto){x.on=v;$('pjLinhas').querySelector('[data-i="'+i+'"]').checked=v}});botoesPj()};
+$('pjNao').onclick=()=>fecha('mProj');
+$('pjSim').onclick=async()=>{const m=PJ.filter(x=>x.on&&x.pronto);fecha('mProj');let r;
+  try{r=await esperar('Gravando no '+rD,()=>apiT3('merge-aplicar',{projeto:INFO.projeto,relatorio:relNome,arquivos:m.map(x=>({arquivo:x.arquivo,hash:x.hash}))}))}catch(e){toast(semT3(e));return}
+  const er=r.arquivos.filter(x=>x.erro);if(er.length)await perguntar('Alguns Arquivos Não Foram Gravados',er.map(x=>x.arquivo+': '+x.erro).join(' | '),'Continuar');await atualizarInv()};
+$('pjDec').onclick=()=>{const m=new Set(PJ.filter(x=>x.decisoes).map(x=>x.arquivo)),l=rows.filter(r=>m.has(r.Arquivo));fecha('mProj');if(l.length)comparar(l[0],l)};
+$('pjResolv').onclick=async()=>{const m=PJ.filter(x=>x.on);if(!await perguntar('Marcar como Resolvidos',m.length+' arquivo(s) saem do que exige ação sem que nada seja gravado neles. Se a origem ou o destino mudar, voltam a pendente.','Marcar'))return;
+  fecha('mProj');await resolver(m.map(x=>x.arquivo),true)};
+
+$('btMConc').onclick=async()=>{const l=rows.filter(r=>['texto','form'].includes(r.Tipo)&&letra(r.Classe)!=='X'&&sim(r.D13)==='sim');let r;
+  try{r=await esperar('Conferindo o Destino',()=>apiT3('merge-conferir',{projeto:INFO.projeto,relatorio:relNome,arquivos:l.map(x=>x.Arquivo)}))}catch(e){toast(semT3(e));return}
+  const T={marcador:['Marcador de conflito esquecido',1],ausente:['Linhas do '+rO+' que não estão no '+rD,2],aviso:['Conversões em aberto',3]},it=r.itens.sort((a,b)=>T[a.tipo][1]-T[b.tipo][1]);
+  $('ccLista').innerHTML=it.length?it.map((x,i)=>'<details'+(i<1?' open':'')+'><summary><b>'+esc(x.arquivo)+'</b> · '+esc(T[x.tipo][0])+' · '+fmt(x.total)+'</summary><button class="btn" data-a="'+esc(x.arquivo)+'">Abrir a Comparação</button><ul>'+
+    x.itens.map(y=>'<li><span class="count">linha '+y.linha+'</span> <code>'+esc(y.texto)+'</code>'+(y.nota?' <small>'+esc(y.nota)+'</small>':'')+'</li>').join('')+(x.total>x.itens.length?'<li class="count">e mais '+fmt(x.total-x.itens.length)+'</li>':'')+'</ul></details>').join(''):
+    '<p>Nenhum marcador esquecido, nenhuma linha do '+esc(rO)+' faltando e nenhuma conversão em aberto.</p>';
+  $('ccLista').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const x=rows.find(y=>y.Arquivo===b.dataset.a);if(x)comparar(x)});
+  const mk=it.some(x=>x.tipo==='marcador'),igual=INFO.caminhos&&CAM.base===CAM.origem;$('ccSub').textContent='Conferência automática do '+rD+'. Ela só aponta: linha que falta pode ter sido adaptada ou recusada de propósito.';
+  $('ccTxt').textContent=igual?'Este merge já foi concluído: a base e a origem são a mesma versão.':mk?'Tire os marcadores de conflito antes de concluir.':pendentes.length?'Ainda há '+pendentes.length+' arquivo(s) que exigem ação. Resolva ou marque como resolvidos para concluir.':
+    'Ao concluir, a base do projeto passa a ser "'+(INFO.d6||rO)+'" e um novo inventário é gerado. Os fontes não são alterados. No próximo merge, basta trocar a origem.';
+  $('ccSim').disabled=mk||igual||pendentes.length>0;abre('mConc');$($('ccSim').disabled?'ccNao':'ccSim').focus()};
+$('ccNao').onclick=()=>fecha('mConc');
+$('ccSim').onclick=async()=>{fecha('mConc');try{await apiT3('merge-concluir',{projeto:INFO.projeto,relatorio:relNome})}catch(e){toast(semT3(e));return}await atualizarInv(true)};
+
+let RN=[];
+$('btRen').onclick=async()=>{let r;try{r=await esperar('Procurando Arquivos Renomeados',()=>apiT3('renomeados',{projeto:INFO.projeto,relatorio:relNome}))}catch(e){toast(semT3(e));return}
+  RN=[...r.atuais.map(x=>({...x,on:true})),...r.sugestoes.map(x=>({...x,on:x.pct>=70}))];$('rnRO').textContent='No '+rO;$('rnRD').textContent='No '+rD;
+  [['rnB','base'],['rnO','origem'],['rnD','destino']].forEach(([i,k])=>$(i).innerHTML='<option value="">(não existe)</option>'+r.semPar[k].map(a=>'<option>'+esc(a)+'</option>').join(''));desenharRn();abre('mRen')};
+function desenharRn(){$('rnLista').innerHTML=RN.length?'<table><thead><tr><th></th><th>Base</th><th>'+esc(rO)+'</th><th>'+esc(rD)+'</th><th>Situação</th></tr></thead><tbody>'+RN.map((x,i)=>'<tr><td><input type="checkbox" data-i="'+i+'"'+(x.on?' checked':'')+
+    ' aria-label="Associar"></td><td>'+esc(x.base||'-')+'</td><td>'+esc(x.origem||'-')+'</td><td>'+esc(x.destino||'-')+'</td><td>'+(x.pct?'Sugestão: '+x.pct+'% parecido':x.novo?'Nova':'Associado')+'</td></tr>').join('')+'</tbody></table>':
+    '<p>Nenhum par parecido encontrado. Se souber de um, escolha os nomes abaixo.</p>';$('rnLista').querySelectorAll('input').forEach(c=>c.onchange=()=>RN[+c.dataset.i].on=c.checked)}
+$('rnAdd').onclick=()=>{const x={base:$('rnB').value,origem:$('rnO').value,destino:$('rnD').value,on:true,novo:true};const v=[x.base,x.origem,x.destino].filter(Boolean);
+  if(v.length<2||new Set(v.map(s=>s.toLowerCase())).size<2){toast('Escolha o arquivo em pelo menos duas versões, com nomes diferentes.');return}RN.push(x);desenharRn();['rnB','rnO','rnD'].forEach(i=>$(i).value='')};
+$('rnNao').onclick=()=>fecha('mRen');
+$('rnSim').onclick=async()=>{try{await apiT3('renomeados-gravar',{projeto:INFO.projeto,relatorio:relNome,itens:RN.filter(x=>x.on).map(x=>({base:x.base,origem:x.origem,destino:x.destino}))})}catch(e){toast(semT3(e));return}fecha('mRen');await atualizarInv()};
+// Tudo resolvido: o Resumo oferece concluir.
+if(noTake3&&!pendentes.length&&INFO.caminhos&&CAM.base!==CAM.origem){const b=el('button',{type:'button',className:'px'},'<b>✔</b><span>Concluir o merge<small>nada mais exige ação: confira o '+esc(rD)+' e troque a base do projeto</small></span>');
+  b.style.setProperty('--c','var(--A)');b.onclick=()=>$('btMConc').click();$('proxLista').append(b);$('prox').hidden=false}
+
 let refOk=false;
 $('btRefazer').onclick=async()=>{let r;
   try{r=await apiT3('refazer-info',{projeto:INFO.projeto,relatorio:relNome})}
@@ -889,7 +984,7 @@ $('mrSim').onclick=async()=>{if(!refOk)return;$('mRefazer').classList.remove('on
    {s:'#evoCorpo',t:'Detalhe da Evolução',x:'O que foi resolvido, o que diminuiu, o que é novo e o que continua igual, arquivo por arquivo.',antes:()=>ir('evolucao')},
    {s:'#pg-guia section',t:'Guia de Adaptação',x:'Orientações do projeto para levar o código da origem para o destino.',antes:()=>{if(temGuia)ir('guia')}},
    {s:'#clsCards',t:'Ajuda',x:'O que significa cada classe e o que fazer. Aqui ficam também as colunas, as instruções de uso e o Sobre.',antes:()=>ir('ajuda')},
-   {s:'#fabBt',t:'Ações do Inventário',x:'Neste botão: <b>Baixar CSV</b> (tabela para o Excel), <b>Exportar HTML</b> (arquivo único para enviar a alguém, abre sem o Take3) e <b>Refazer Inventário</b> (gera de novo esta execução com a análise atual, usando as mesmas pastas; a data original é mantida). Só aparece com o Take3 aberto.'},
+   {s:'#fabBt',t:'Ações do Inventário',x:'Neste botão: <b>Merge Assistido</b> (grava no destino, com backup, tudo o que não conflita e leva você só às decisões), <b>Concluir Merge</b> (confere o destino e faz a base do projeto passar a ser a origem), <b>Arquivos Renomeados</b> (liga o mesmo arquivo com nomes diferentes), <b>Baixar CSV</b> (tabela para o Excel), <b>Exportar HTML</b> (arquivo único para enviar a alguém, abre sem o Take3) e <b>Refazer Inventário</b> (gera de novo esta execução com a análise atual, usando as mesmas pastas; a data original é mantida). Só aparece com o Take3 aberto.'},
    {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro. A escolha vale também para o painel.'},
    {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
   let menuAntes='fechado';

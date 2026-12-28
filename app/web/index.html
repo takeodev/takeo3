@@ -100,7 +100,7 @@ h2{font-size:17px;margin:0 0 4px}
 .fonte .tit{display:flex;align-items:center;gap:8px;margin-top:4px}
 .fonte .tit .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
 .fonte .tit svg{width:18px;height:18px}
-.fonte h3{margin:0;font-size:16px}
+.fonte h3{margin:0;font-size:16px}#btNovaVer{margin-left:auto;padding:4px 10px;font-size:12.5px;white-space:nowrap}
 .fonte .papel{color:var(--mute);font-size:12.5px;min-height:38px}
 .linha{display:flex;gap:6px}
 .campo{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);min-width:0;width:100%}
@@ -246,7 +246,7 @@ tr.ex:hover .mais-ex,tr.ex.sel .mais-ex{color:var(--ink)}
       </div>
       <div class="lig" aria-hidden="true"><svg viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h28M24 3l6 6-6 6"/></svg>levar para</div>
       <div class="fonte" id="card-destino" style="--c:#7a5cc4">
-        <div class="tit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><h3>Destino</h3></div>
+        <div class="tit"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span><h3>Destino</h3><button class="bt" id="btNovaVer" title="Copia o destino para uma pasta nova, com a data no nome, e passa a usar a cópia" disabled>Nova Versão</button></div>
         <div class="papel" id="rotD">Versão que vai receber as alterações.</div>
         <div class="linha"><input class="campo" id="pDestino" placeholder="Cole o caminho ou use Selecionar" spellcheck="false" aria-label="Pasta do destino"><button class="bt" data-sel="pDestino" data-t="Destino: recebe as alterações">Selecionar</button></div>
         <div class="estado" id="dDestino"></div>
@@ -467,7 +467,7 @@ const regrasVistas=()=>[...document.querySelectorAll('#regras input')].map(i=>i.
 /* ---------- Estado da tela ---------- */
 function pronto(){return !!(IDENT&&IDENT.base.ok&&IDENT.origem.ok&&IDENT.destino.ok)}
 function atualizar(){
-  const c=campos(),nome=$('nome').value.trim(),ok=pronto(),modo=modoAtual();
+  const c=campos(),nome=$('nome').value.trim(),ok=pronto(),modo=modoAtual();$('btNovaVer').disabled=!(IDENT&&IDENT.destino.ok);
   const rO=$('rotuloOrigem').value||'Origem',rD=$('rotuloDestino').value||'Destino';
   const sug=IDENT?IDENT.modo:'migracao';
   document.querySelectorAll('.tipo em').forEach(e=>e.remove());
@@ -506,6 +506,15 @@ document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=async()=>{
   try{let ini=inp.value.trim();if(!ini){const o=['pBase','pOrigem','pDestino'].map(x=>$(x).value.trim()).find(Boolean);if(o)ini=o.replace(/\\[^\\]+\\?$/,'')}
     const r=await api('pasta',{titulo:b.dataset.t,inicial:ini});if(r.caminho){inp.value=r.caminho;nomeManual=nomeManual&&$('nome').value.trim()!=='';await identificar(false)}}
   catch(e){toast(e.message)}finally{b.disabled=false}});
+
+/* ---------- Nova versão do destino: trabalha numa cópia datada, sem tocar na pasta atual ---------- */
+$('btNovaVer').onclick=async()=>{let i;try{i=await api('destino-info',{destino:$('pDestino').value.trim()})}catch(e){toast(e.message);return}
+  const v=await perguntar('Criar Nova Versão do Destino',`<p>Copia <b>${esc(i.pasta.split('\\').pop())}</b> para uma pasta nova ao lado dela e passa a usar a cópia como destino. A pasta atual não é alterada.</p><label class="l" for="mpIn">Nome da nova versão</label>
+    <input class="campo" id="mpIn" value="${esc(i.nome)}" autocomplete="off" spellcheck="false"><div class="dica">A pasta será criada como <b>${esc(i.data)} - nome</b>. O que a compilação gera (.dcu, .exe...) fica de fora; as bibliotecas do projeto (.dll, .so) vão junto.</div>`,'Criar e Usar',false,true);
+  if(v==null)return;if(!v.trim()){toast('Informe o nome da nova versão.');return}const b=$('btNovaVer');b.disabled=true;b.textContent='Copiando...';
+  try{const r=await api('destino-copiar',{destino:$('pDestino').value.trim(),nome:v.trim(),perfil:$('perfil').value});$('pDestino').value=r.destino;await identificar(!!SAVED);
+    toast(r.arquivos.toLocaleString('pt-BR')+' arquivo(s) copiado(s)'+(r.fora?', '+r.fora.toLocaleString('pt-BR')+' gerado(s) na compilação ficaram de fora':'')+'. A cópia já é o destino.')}
+  catch(e){toast(e.message)}finally{b.textContent='Nova Versão';atualizar()}};
 
 /* ---------- Salvar ajustes ---------- */
 $('btSalvar').onclick=async()=>{
@@ -614,7 +623,7 @@ const PASSOS=[
  {s:'#btNovo',t:'Nova Comparação',x:'Limpa a tela para começar a comparar outro projeto, sem perder nada do que já foi gerado.'},
  {s:'#card-base',t:'Base',x:'O <b>ponto de partida comum</b>: a última versão que já foi incorporada no destino. Clique no cartão (ou em <b>Selecionar</b>) ou cole o caminho. O Take3 confere a pasta e mostra se está tudo certo.'},
  {s:'#card-origem',t:'Origem',x:'A versão que <b>traz as alterações</b> a levar. Comparada com a base, mostra o que mudou desde a partida.'},
- {s:'#card-destino',t:'Destino',x:'A versão que <b>vai receber</b> as alterações. A escolha das três pastas fica salva para a próxima abertura.'},
+ {s:'#card-destino',t:'Destino',x:'A versão que <b>vai receber</b> as alterações. <b>Nova Versão</b> copia a pasta para outra, com a data no nome, e usa a cópia: a versão atual fica intacta. A escolha das três pastas fica salva para a próxima abertura.'},
  {s:'[data-tour=nome]',t:'Nome do Projeto',x:'O Take3 identifica o projeto pelas pastas e sugere o nome, que separa o histórico e os relatórios de cada projeto. Depois de criado, ele vira um rótulo: para renomear, use o botão <b>⋯</b> do projeto na barra lateral.'},
  {s:'[data-tour=tipo]',t:'Tipo de Comparação',x:'<b>Migração entre Gerações</b>: as pastas são de gerações diferentes (versão antiga e nova). <b>Comparação de Versões</b>: as três são da mesma geração, como a versão de um colega contra a de produção. O Take3 já sugere o tipo certo.'},
  {s:'#avancado',t:'Ajustes Avançados',x:'Aqui ficam os <b>rótulos</b> dos lados, o que fica <b>fora da comparação</b> (já vem marcado o que costuma ser desnecessário) e o <b>pacote parcial</b>, com um exemplo que muda conforme você marca a opção. Use <b>Salvar Ajustes</b> para guardar no projeto sem gerar o inventário.',antes:()=>{$('avancado').open=true}},

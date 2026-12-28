@@ -27,12 +27,12 @@ namespace Take3
         }
 
         /// <summary>Abre o arquivo nas tres versoes do projeto e calcula as diferencas.</summary>
-        public static Dictionary<string, object> Abrir(Dictionary<string, object> cfg, string rel)
+        public static Dictionary<string, object> Abrir(Dictionary<string, object> cfg, string rel, bool comDiferencas = true)
         {
             Perfil perfil;
             string[] raizes = Raizes(cfg, out perfil);
             var ts = new Texto[3];
-            for (int v = 0; v < 3; v++) ts[v] = Ler(Caminho(raizes[v], rel, perfil, false));
+            for (int v = 0; v < 3; v++) ts[v] = Ler(Local(cfg, raizes, v, rel, perfil, false));
             if (!ts[1].Existe && !ts[2].Existe) throw new Exception("O arquivo não existe na origem nem no destino.");
             var r = new Dictionary<string, object> { { "arquivo", rel }, { "tipo", perfil.Tipo(Path.GetExtension(rel)) } };
             for (int v = 0; v < 3; v++)
@@ -43,7 +43,7 @@ namespace Take3
                     { "hash", ts[v].Hash }, { "linhas", ts[v].Linhas }, { "data", ts[v].Existe ? DataArquivo(ts[v].Caminho) : "" }
                 };
             }
-            r["diff"] = Calcular(ts[0].Linhas, ts[1].Linhas, ts[2].Linhas);
+            if (comDiferencas) r["diff"] = Calcular(ts[0].Linhas, ts[1].Linhas, ts[2].Linhas);
             return r;
         }
 
@@ -145,9 +145,12 @@ namespace Take3
             int v = lado == "origem" ? 1 : lado == "destino" ? 2 : -1;
             if (v < 0) throw new Exception("Lado inválido.");
             if (v == 1 && Util.Bool(cfg, "travarOrigem")) throw new Exception("A origem está travada contra gravação neste projeto.");
+            int marcador = Marcador(linhas);
+            if (marcador >= 0) throw new Exception("A linha " + (marcador + 1) + " ainda tem marcador de conflito (" + linhas[marcador].Split(' ')[0] +
+                "). Resolva o trecho antes de gravar.");
             Perfil perfil;
             string[] raizes = Raizes(cfg, out perfil);
-            string f = Caminho(raizes[v], rel, perfil, true);
+            string f = Local(cfg, raizes, v, rel, perfil, true);
             Texto t;
             if (File.Exists(f))
             {
@@ -159,7 +162,7 @@ namespace Take3
             {
                 if (hashLido.Length > 0) throw new Exception("O arquivo foi apagado fora do Take3 depois de aberto. Recarregue a comparação.");
                 if (perfil.Tipo(Path.GetExtension(f)) == "form") throw new Exception("Tela em formato diferente: crie a tela no editor da linguagem.");
-                t = Ler(Caminho(raizes[3 - v], rel, perfil, false));
+                t = Ler(Local(cfg, raizes, 3 - v, rel, perfil, false));
                 t.Existe = false;
             }
 
@@ -175,9 +178,7 @@ namespace Take3
             string backup = "";
             if (File.Exists(f))
             {
-                backup = Path.Combine(pastaProjeto, "backup", DateTime.Now.ToString("yyyy-MM-dd_HHmmss"), lado, f.Substring(Path.GetFullPath(raizes[v]).TrimEnd('\\').Length + 1));
-                Directory.CreateDirectory(Path.GetDirectoryName(backup));
-                File.Copy(f, backup, true);
+                backup = Guardar(pastaProjeto, lado, raizes[v], f);
             }
             else Directory.CreateDirectory(Path.GetDirectoryName(f));
             string tmp = f + ".take3tmp";
@@ -185,6 +186,26 @@ namespace Take3
             if (File.Exists(f)) File.Replace(tmp, f, null);
             else File.Move(tmp, f);
             return new Dictionary<string, object> { { "ok", true }, { "hash", Util.Sha1(corpo) }, { "backup", backup }, { "caminho", f }, { "data", DataArquivo(f) } };
+        }
+
+        /// <summary>Copia o arquivo para backup\<data_hora>\<lado>, sem nunca trocar um backup que ja existe. Devolve o caminho da copia.</summary>
+        internal static string Guardar(string pastaProjeto, string lado, string raiz, string f)
+        {
+            string topo = Path.Combine(pastaProjeto, "backup", DateTime.Now.ToString("yyyy-MM-dd_HHmmss")), rel = f.Substring(Path.GetFullPath(raiz).TrimEnd('\\').Length + 1);
+            string b = Path.Combine(topo, lado, rel);
+            for (int n = 2; File.Exists(b); n++) b = Path.Combine(topo + "-" + n, lado, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(b));
+            File.Copy(f, b, false);
+            return b;
+        }
+
+        /// <summary>Indice da primeira linha com marcador de conflito esquecido, ou -1.</summary>
+        internal static int Marcador(IList<string> linhas)
+        {
+            for (int i = 0; i < linhas.Count; i++)
+                foreach (string m in new[] { "<<<<<<< ", "||||||| ", ">>>>>>> " })
+                    if ((linhas[i] ?? "").StartsWith(m, StringComparison.Ordinal)) return i;
+            return -1;
         }
 
         /// <summary>Data e hora da ultima alteracao do arquivo, so para informacao na tela.</summary>
@@ -201,9 +222,42 @@ namespace Take3
             }
         }
 
-        static string[] Raizes(Dictionary<string, object> cfg, out Perfil perfil)
+        /// <summary>Caminho do arquivo nas tres versoes (null onde nao existe).</summary>
+        public static string[] Caminhos(Dictionary<string, object> cfg, string rel)
+        {
+            Perfil perfil;
+            string[] raizes = Raizes(cfg, out perfil);
+            return Enumerable.Range(0, 3).Select(v => Local(cfg, raizes, v, rel, perfil, false)).ToArray();
+        }
+
+        /// <summary>Caminho do arquivo em uma versao, usando o nome dele ali quando o arquivo foi associado como renomeado.</summary>
+        internal static string Local(Dictionary<string, object> cfg, string[] raizes, int v, string rel, Perfil perfil, bool aceitarNovo)
+        {
+            Associado a = Associado.Ler(Util.Str(cfg, "_pasta")).FirstOrDefault(x => x.Nome.Equals(rel, StringComparison.OrdinalIgnoreCase));
+            if (a != null && a.Rel[v].Length == 0) return aceitarNovo ? Caminho(raizes[v], rel, perfil, true) : null;
+            return Caminho(raizes[v], a == null ? rel : a.Rel[v], perfil, aceitarNovo);
+        }
+
+        internal static bool Binario(string f)
+        {
+            byte[] b = File.ReadAllBytes(f);
+            return !(b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE) && Array.IndexOf(b, (byte)0) >= 0;
+        }
+
+        /// <summary>O arquivo de texto tem marcador de conflito esquecido? Binarios nunca tem.</summary>
+        internal static bool TemMarcador(string f)
+        {
+            byte[] b = File.ReadAllBytes(f);
+            bool u16 = b.Length >= 2 && b[0] == 0xFF && b[1] == 0xFE;
+            if (!u16 && Array.IndexOf(b, (byte)0) >= 0) return false;
+            return Marcador((u16 ? Encoding.Unicode : Cp1252).GetString(b).Replace("\r\n", "\n").Split('\n')) >= 0;
+        }
+
+        internal static string[] Raizes(Dictionary<string, object> cfg, out Perfil perfil)
         {
             perfil = Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil"));
+            // Identificar a pasta le todos os nomes dela: faz uma vez so por pedido (a configuracao e carregada a cada um).
+            if (cfg.ContainsKey("_raizes")) return (string[])cfg["_raizes"];
             var r = new string[3];
             string[] nomes = { "Base", "Origem", "Destino" };
             for (int v = 0; v < 3; v++)
@@ -212,11 +266,12 @@ namespace Take3
                 if (inf.Erro.Length > 0) throw new Exception(nomes[v] + ": " + inf.Erro);
                 r[v] = inf.Fontes;
             }
+            cfg["_raizes"] = r;
             return r;
         }
 
         /// <summary>Caminho do arquivo dentro da pasta da versao. Telas podem estar em outro formato (.xfm x .fmx).</summary>
-        static string Caminho(string raiz, string rel, Perfil perfil, bool aceitarNovo)
+        internal static string Caminho(string raiz, string rel, Perfil perfil, bool aceitarNovo)
         {
             rel = (rel ?? "").Replace('/', '\\').Trim();
             if (rel.Length == 0 || Path.IsPathRooted(rel) || rel.Split('\\').Any(p => p == ".." || p == ".")) throw new Exception("Arquivo inválido.");

@@ -50,6 +50,7 @@ namespace Take3
                 return 1;
             }
             if (args.Length > 0 && args[0].Equals("--inventario", StringComparison.OrdinalIgnoreCase)) return LinhaDeComando(args);
+            if (args.Length > 0 && args[0].Equals("--merge", StringComparison.OrdinalIgnoreCase)) return MergeSemPainel(args);
 
             bool primeiro;
             using (var mutex = new Mutex(true, "Take3_" + Util.HashCurto(Raiz.ToLowerInvariant()), out primeiro))
@@ -150,6 +151,39 @@ namespace Take3
                     var res = new Motor(op, null).Executar();
                     res["Segundos"] = Math.Round(sw.Elapsed.TotalSeconds, 1);
                     File.WriteAllText(log, Util.Json(res), Util.Utf8);
+                }
+                catch (Exception ex) { File.WriteAllText(log, "ERRO: " + ex, Util.Utf8); codigo = 2; }
+            }, 64 * 1024 * 1024);
+            t.Start();
+            t.Join();
+            return codigo;
+        }
+
+        /// <summary>
+        /// Merge assistido sem painel: Take3.exe --merge "projeto" [--gravar]. Usa a configuracao e o ultimo inventario do projeto. O resultado vai para
+        /// dados\projetos\&lt;projeto&gt;\merge-pendente.json. Codigo de saida: 0 nada pendente, 1 ha decisoes pendentes, 2 erro.
+        /// </summary>
+        static int MergeSemPainel(string[] a)
+        {
+            string log = Path.Combine(PastaDados, "ultimo-merge.log");
+            Directory.CreateDirectory(PastaDados);
+            int codigo = 0;
+            var t = new Thread(delegate ()
+            {
+                try
+                {
+                    if (a.Length < 2) throw new Exception("Uso: Take3.exe --merge \"projeto\" [--gravar]");
+                    var cfg = Servidor.ConfigProjeto(a[1]);
+                    string pasta = Util.Str(cfg, "_pasta"), ult = Servidor.UltimoRelatorio(pasta);
+                    if (ult.Length == 0) throw new Exception("Gere o inventário do projeto antes (--inventario ou pelo painel).");
+                    var r = Merge.SemPainel(cfg, pasta, Util.LerCsv(Relatorio.ArqCsv(pasta, ult)), Array.IndexOf(a, "--gravar") > 0);
+                    r["projeto"] = a[1];
+                    r["inventario"] = ult;
+                    string arq = Path.Combine(pasta, "merge-pendente.json");
+                    Util.GravarJson(arq, r);
+                    int n = ((System.Collections.ICollection)r["pendentes"]).Count;
+                    codigo = n > 0 ? 1 : 0;
+                    File.WriteAllText(log, n + " arquivo(s) pendente(s). Detalhes em " + arq, Util.Utf8);
                 }
                 catch (Exception ex) { File.WriteAllText(log, "ERRO: " + ex, Util.Utf8); codigo = 2; }
             }, 64 * 1024 * 1024);

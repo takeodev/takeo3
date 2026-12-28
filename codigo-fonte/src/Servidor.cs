@@ -260,6 +260,8 @@ namespace Take3
                         r["projeto"] = Util.Str(cfg, "nome");
                         r["rotO"] = Padrao(Util.Str(cfg, "rotuloOrigem"), "Origem");
                         r["rotD"] = Padrao(Util.Str(cfg, "rotuloDestino"), "Destino");
+                        string[] cam = Comparador.Caminhos(cfg, Util.Str(q, "arquivo"));
+                        r["resolvido"] = Resolvidos.Vale(Resolvidos.Ler(Util.Str(cfg, "_pasta")), Util.Str(q, "arquivo"), cam[1], cam[2]);
                         r["travaOrigem"] = Util.Bool(cfg, "travarOrigem");
                         r["converte"] = Util.Str(r, "tipo") != "form" && Conversor.Tem(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")),
                             Path.Combine(App.PastaProjetos, Util.NomeSeguro(Util.Str(q, "projeto"))));
@@ -276,9 +278,79 @@ namespace Take3
                         string nome = Util.Str(q, "projeto");
                         var cfg = ConfigProjeto(nome);
                         return Conversor.Levar(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")), Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)),
-                            Padrao(Util.Str(cfg, "rotuloOrigem"), "Origem"), Padrao(Util.Str(cfg, "rotuloDestino"), "Destino"),
+                            Util.Str(q, "arquivo"), Padrao(Util.Str(cfg, "rotuloOrigem"), "Origem"), Padrao(Util.Str(cfg, "rotuloDestino"), "Destino"),
                             Util.Lista(q, "base").ToArray(), Util.Lista(q, "origem").ToArray(), Util.Lista(q, "destino").ToArray(),
                             Util.Int(Util.Str(q, "i0")), Util.Int(Util.Str(q, "i1")), Util.Int(Util.Str(q, "j0")), Util.Int(Util.Str(q, "j1")));
+                    }
+                case "merge-previa":
+                    {
+                        var q = p.Json();
+                        SoUltimo(q);
+                        string nome = Util.Str(q, "projeto");
+                        return new Dictionary<string, object> { { "arquivos", Merge.Previa(ConfigProjeto(nome),
+                            Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)), Util.Lista(q, "arquivos")) } };
+                    }
+                case "merge-conferir":
+                    {
+                        var q = p.Json();
+                        SoUltimo(q);
+                        string nome = Util.Str(q, "projeto");
+                        return new Dictionary<string, object> { { "itens", Merge.Conferir(ConfigProjeto(nome),
+                            Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)), Util.Lista(q, "arquivos")) } };
+                    }
+                case "merge-concluir":
+                    lock (trava)
+                    {
+                        if (progresso.Rodando) throw new Exception("Aguarde: há um inventário em andamento.");
+                        SoUltimo(p.Json());
+                        return Merge.Concluir(PastaDoProjeto(Util.NomeSeguro(Util.Str(p.Json(), "projeto").Trim())));
+                    }
+                case "resolver":
+                    {
+                        var q = p.Json();
+                        SoUltimo(q);
+                        string nome = Util.Str(q, "projeto");
+                        lock (trava) Resolvidos.Marcar(ConfigProjeto(nome), Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)), Util.Lista(q, "arquivos"), Util.Bool(q, "resolvido"));
+                        return new Dictionary<string, object> { { "ok", true } };
+                    }
+                case "renomeados":
+                    {
+                        SoUltimo(p.Json());
+                        var cfg = ConfigProjeto(Util.Str(p.Json(), "projeto"));
+                        string pasta = Util.Str(cfg, "_pasta"), ult = UltimoRelatorio(pasta);
+                        if (ult.Length == 0) throw new Exception("Gere o inventário antes de associar arquivos.");
+                        return Associado.Sugerir(cfg, pasta, Util.LerCsv(Relatorio.ArqCsv(pasta, ult)));
+                    }
+                case "renomeados-gravar":
+                    {
+                        var q = p.Json();
+                        SoUltimo(q);
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        lock (trava) Associado.Trocar(cfg, Util.Str(cfg, "_pasta"), Util.ListaObj(q, "itens"));
+                        return new Dictionary<string, object> { { "ok", true } };
+                    }
+                case "regra-testar": return Conversor.Testar(p.Json());
+                case "regra-criar":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        lock (trava) Conversor.Criar(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")), Util.Str(cfg, "_pasta"), q);
+                        return new Dictionary<string, object> { { "ok", true } };
+                    }
+                case "destino-info": return CopiaDestino.Info(Util.Str(p.Json(), "destino"));
+                case "destino-copiar":
+                    {
+                        var q = p.Json();
+                        return CopiaDestino.Copiar(Util.Str(q, "destino"), Util.Str(q, "nome"), Util.Str(q, "perfil"));
+                    }
+                case "merge-aplicar":
+                    {
+                        var q = p.Json();
+                        SoUltimo(q);
+                        string nome = Util.Str(q, "projeto");
+                        lock (trava)
+                            return new Dictionary<string, object> { { "arquivos", Merge.Aplicar(ConfigProjeto(nome), Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)),
+                                Util.ListaObj(q, "arquivos").Select(x => new KeyValuePair<string, string>(Util.Str(x, "arquivo"), Util.Str(x, "hash")))) } };
                     }
                 case "comparar-gravar":
                     {
@@ -502,13 +574,23 @@ namespace Take3
                 throw new Exception("Este projeto está gerando um inventário agora. Aguarde terminar.");
         }
 
+        /// <summary>Acoes do relatorio que mexem no projeto so valem no inventario mais recente: um antigo pode ser de outras pastas.</summary>
+        static void SoUltimo(Dictionary<string, object> q)
+        {
+            string rel = Util.Str(q, "relatorio");
+            if (rel.Length > 0 && rel != UltimoRelatorio(PastaDoProjeto(Util.NomeSeguro(Util.Str(q, "projeto").Trim()))))
+                throw new Exception("Este não é o último inventário do projeto. Abra o mais recente pelo painel.");
+        }
+
         /// <summary>Configuracao salva do projeto (projeto.json), com os caminhos restaurados.</summary>
-        static Dictionary<string, object> ConfigProjeto(string nome)
+        internal static Dictionary<string, object> ConfigProjeto(string nome)
         {
             nome = (nome ?? "").Trim();
             string arq = Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome), "projeto.json");
             if (nome.Length == 0 || !File.Exists(arq)) throw new Exception("Projeto não encontrado: " + nome);
-            return Restaurado(Util.LerJsonArquivo(arq));
+            var cfg = Restaurado(Util.LerJsonArquivo(arq));
+            cfg["_pasta"] = Path.GetDirectoryName(arq); // so em memoria: os registros do projeto (associados.json)
+            return cfg;
         }
 
         /// <summary>
@@ -637,7 +719,7 @@ namespace Take3
             };
         }
 
-        static string UltimoRelatorio(string pasta)
+        internal static string UltimoRelatorio(string pasta)
         {
             var h = Util.LerCsv(Path.Combine(pasta, "historico.csv"));
             string v;

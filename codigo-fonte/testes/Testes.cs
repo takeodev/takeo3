@@ -20,6 +20,15 @@ namespace Take3
             JuncaoAleatoria();
             BlocoPerto();
             ConversorComTexto();
+            CriterioUnico();
+            RecuoDaOrigem();
+            SugestaoDeJuncao();
+            MergeDoProjeto();
+            CicloDoMerge();
+            Renomeado();
+            RegraNova();
+            SemPainel();
+            NovaVersao();
             EstruturaSoCodigo();
             Console.WriteLine(falhas == 0 ? "Todos os testes passaram." : falhas + " teste(s) falharam.");
             return falhas == 0 ? 0 : 1;
@@ -125,7 +134,7 @@ namespace Take3
         static string Converter(string pasta, string linha)
         {
             string[] b = { "begin", "end;" }, o = { "begin", linha, "end;" };
-            var r = Conversor.Levar(new Perfil { Pasta = pasta }, pasta, "O", "D", b, o, b, 1, 2, 1, 1);
+            var r = Conversor.Levar(new Perfil { Pasta = pasta }, pasta, "a.pas", "O", "D", b, o, b, 1, 2, 1, 1);
             return string.Join("|", ((System.Collections.IEnumerable)r["linhas"]).Cast<object>().Select(Convert.ToString));
         }
 
@@ -142,6 +151,251 @@ namespace Take3
                 Conferir("texto entre aspas nao e convertido", !r.Contains("Abrir"), r);
                 r = Converter(p, "AssignFile(arq, {pasta} nome);");
                 Conferir("comentario no meio continua fora", !r.Contains("Abrir"), r);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static Dictionary<string, object> Inteiro(string pasta, string[] b, string[] o, string[] d)
+        {
+            return Conversor.Levar(new Perfil { Pasta = pasta }, pasta, "a.pas", "O", "D", b, o, d, 0, o.Length, 0, d.Length);
+        }
+
+        static JuncaoConvertida Convertida(string pasta, string b, string o, string d)
+        {
+            return Conversor.Juntar(Conversor.Regras(new Perfil { Pasta = pasta }, pasta), L(b), L(o), L(d), "O", "BASE", "D");
+        }
+
+        // Inventario (Motor) e arquivo inteiro no comparador: mesmo numero de conflitos, sem contar recuo nem o que as regras ja convertem.
+        static void CriterioUnico()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string regra = "{\"regras\":[{\"id\":\"c\",\"nome\":\"C\",\"tipo\":\"auto\",\"onde\":\"codigo\",\"de\":\"\\\\bCorVelha\\\\b\",\"para\":\"CorNova\"}]}";
+                string b = "begin|  CorVelha := 1;|  a;|  b;|  Valor := 1;|end;|resto;", o = "begin|  CorVelha := 2;|  a;|  b;|  Valor := 2;|end;|resto;",
+                    d = "begin|    CorNova := 2;|  a;|  b;|  Valor := 3;|end;|resto;";
+                File.WriteAllText(Path.Combine(p, "conversao.json"), regra);
+                foreach (string v in new[] { "b", "o", "d" })
+                {
+                    Directory.CreateDirectory(Path.Combine(p, v));
+                    File.WriteAllLines(Path.Combine(p, v, "a.pas"), L(v == "b" ? b : v == "o" ? o : d));
+                    File.WriteAllLines(Path.Combine(p, v, "feito.pas"), L(v == "b" ? "x;|CorVelha := 1;|y;" : v == "o" ? "x;|CorVelha := 2;|y;" : "x;|  CorNova := 2;|y;"));
+                    // Destino ainda sem converter: a mudanca da origem entra, sem conflito.
+                    File.WriteAllLines(Path.Combine(p, v, "cru.pas"), L(v == "b" ? "x;|CorVelha := 1;|y;|z;|w;" : v == "o" ? "x;|CorVelha := 2;|y;|z;|w;" : "x;|CorVelha := 1;|y;|z;|w2;"));
+                }
+                var op = new Opcoes { Projeto = "t", Base = Path.Combine(p, "b"), Origem = Path.Combine(p, "o"), Destino = Path.Combine(p, "d"), PastaProjeto = p, PerfilId = "delphi" };
+                new Motor(op, null).Executar();
+                var csv = Util.LerCsv(Directory.GetFiles(Path.Combine(p, "resultados"), "inventario_*.csv")[0]).ToDictionary(x => x["Arquivo"]);
+                var r = Inteiro(p, L(b), L(o), L(d));
+                Conferir("inventario e arquivo inteiro contam os mesmos conflitos", csv["a.pas"]["Conflitos"] == "1" && Convert.ToString(r["conflitos"]) == "1",
+                    csv["a.pas"]["Conflitos"] + " e " + r["conflitos"]);
+                Conferir("destino que ja tem as mudancas nao exige acao", csv["feito.pas"]["Classe"] == "A-ja-incluido", csv["feito.pas"]["Classe"]);
+                Conferir("linha ainda sem converter no destino nao vira conflito", csv["cru.pas"]["Classe"] == "C-merge-automatico", csv["cru.pas"]["Classe"]);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void RecuoDaOrigem()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string b = "ini|  a;|  b;|x|  c;|fim", o = "ini|  try|    a;|    b;|  end;|x|  c;|fim";
+                string r = string.Join("|", Convertida(p, b, o, "ini|  a;|  b;|x|  d;|fim").Linhas);
+                Conferir("recuo mudado so na origem vale", r == "ini|  try|    a;|    b;|  end;|x|  d;|fim", r);
+                r = string.Join("|", Convertida(p, b, o, "ini|      a;|      b;|x|  c;|fim").Linhas);
+                Conferir("recuo mudado no destino fica", r.Contains("|      a;|      b;|"), r);
+                r = string.Join("|", Convertida(p, "ini|  a;|  c;|fim", "ini|  a;|  novo;|  c;|fim", "ini|    a;|    c;|fim").Linhas);
+                Conferir("bloco novo segue o recuo do destino", r == "ini|    a;|    novo;|    c;|fim", r);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void SugestaoDeJuncao()
+        {
+            string p = PastaTemp();
+            try
+            {
+                Decisao c = Convertida(p, "ini|a;|b;|c;|fim", "ini|a;|b;|novo;|c;|fim", "ini|fim").Decisoes.Single();
+                Conferir("um removeu e o outro acrescentou: sugere a juncao", c.Sugestao != null && string.Join("|", c.Sugestao) == "novo;", c.Sugestao == null ? "sem" : string.Join("|", c.Sugestao));
+                c = Convertida(p, "ini|a;|fim", "ini|b;|fim", "ini|c;|fim").Decisoes.Single();
+                Conferir("troca nos dois lados: sem sugestao", c.Sugestao == null, "");
+                c = Convertida(p, "ini||fim", "ini|novo;|fim", "ini|fim").Decisoes.Single();
+                Conferir("linha em branco nao impede a sugestao", c.Sugestao != null && string.Join("|", c.Sugestao) == "novo;", "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        // Merge do projeto: grava so o que nao tem decisao, com backup, e nunca aceita marcador de conflito.
+        static void MergeDoProjeto()
+        {
+            string p = PastaTemp();
+            try
+            {
+                foreach (string v in new[] { "b", "o", "d" })
+                {
+                    Directory.CreateDirectory(Path.Combine(p, v));
+                    File.WriteAllLines(Path.Combine(p, v, "livre.pas"), L(v == "b" ? "a;|b;|c;|d;" : v == "o" ? "a;|b;|c;|d2;" : "a2;|b;|c;|d;"));
+                    File.WriteAllLines(Path.Combine(p, v, "duvida.pas"), L(v == "b" ? "a;|b;|c;" : v == "o" ? "a;|b1;|c;" : "a;|b2;|c;"));
+                }
+                var cfg = new Dictionary<string, object> { { "base", Path.Combine(p, "b") }, { "origem", Path.Combine(p, "o") }, { "destino", Path.Combine(p, "d") },
+                    { "perfil", "delphi" } };
+                var previa = Merge.Previa(cfg, p, new[] { "livre.pas", "duvida.pas" });
+                Conferir("previa separa o que precisa de decisao", Util.Str(previa[0], "decisoes") == "0" && Util.Str(previa[1], "decisoes") == "1", "");
+                var r = Merge.Aplicar(cfg, p, previa.Select(x => new KeyValuePair<string, string>(Util.Str(x, "arquivo"), Util.Str(x, "hash"))));
+                Conferir("grava so o arquivo sem decisao, com backup", File.ReadAllLines(Path.Combine(p, "d", "livre.pas")).SequenceEqual(L("a2;|b;|c;|d2;"))
+                    && File.ReadAllLines(Path.Combine(p, "d", "duvida.pas")).SequenceEqual(L("a;|b2;|c;")) && File.Exists(Util.Str(r[0], "backup")), "");
+                string erro = "";
+                try { Comparador.Gravar(cfg, p, "duvida.pas", "destino", new List<string> { "a;", "<<<<<<< D", "b;" }, Util.Str(previa[1], "hash")); }
+                catch (Exception e) { erro = e.Message; }
+                Conferir("gravar recusa marcador de conflito", erro.Contains("linha 2"), erro);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static Dictionary<string, Dictionary<string, string>> Inventario(string p, string b, string o, string d)
+        {
+            var op = new Opcoes { Projeto = "t", Base = b, Origem = o, Destino = d, PastaProjeto = p, PerfilId = "delphi", Modo = "versoes" };
+            var r = new Motor(op, null).Executar();
+            return Util.LerCsv(Path.Combine(p, "resultados", Util.Str(r, "Csv"))).ToDictionary(x => x["Arquivo"]);
+        }
+
+        static string Erro(Action a) { try { a(); return ""; } catch (Exception e) { return e.Message; } }
+
+        // Resolver, perder a marca quando o arquivo muda, copiar novos e binarios, conferir e concluir.
+        static void CicloDoMerge()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") };
+                foreach (string x in v) Directory.CreateDirectory(x);
+                for (int i = 0; i < 3; i++) File.WriteAllLines(Path.Combine(v[i], "u.pas"), L(new[] { "a;|valor := 1;|c;", "a;|valor := 2;|c;|chamadaNova(1);", "a;|valor := 3;|c;" }[i]));
+                File.WriteAllLines(Path.Combine(v[1], "nova.pas"), L("unit nova;|end."));
+                File.WriteAllBytes(Path.Combine(v[1], "som.dll"), new byte[] { 1, 0, 2 });
+                var cfg = new Dictionary<string, object> { { "nome", "t" }, { "base", v[0] }, { "origem", v[1] }, { "destino", v[2] }, { "perfil", "delphi" }, { "modo", "versoes" } };
+                Util.GravarJson(Path.Combine(p, "projeto.json"), cfg);
+
+                var novos = Merge.Previa(cfg, p, new[] { "nova.pas", "som.dll" });
+                Merge.Aplicar(cfg, p, novos.Select(x => new KeyValuePair<string, string>(Util.Str(x, "arquivo"), Util.Str(x, "hash"))));
+                Conferir("copia arquivo novo e binario para o destino", File.Exists(Path.Combine(v[2], "nova.pas")) && File.ReadAllBytes(Path.Combine(v[2], "som.dll")).Length == 3, "");
+                var falta = Merge.Conferir(cfg, p, new[] { "u.pas" });
+                Conferir("conferencia acha linha da origem que falta", falta.Any(x => Util.Str(x, "tipo") == "ausente" && Util.Str(x, "total") == "2"), falta.Count + " achado(s)");
+
+                Conferir("antes de resolver exige acao", Inventario(p, v[0], v[1], v[2])["u.pas"]["Classe"] == "D-conflito", "");
+                Conferir("nao conclui com pendencia", Erro(() => Merge.Concluir(p)).Contains("1 arquivo"), "");
+                Resolvidos.Marcar(cfg, p, new[] { "u.pas" }, true);
+                Conferir("resolvido sai do que exige acao", Inventario(p, v[0], v[1], v[2])["u.pas"]["Classe"] == "A-resolvido", "");
+                File.AppendAllText(Path.Combine(v[2], "u.pas"), "d;");
+                Conferir("destino mudou: volta a pendente", Inventario(p, v[0], v[1], v[2])["u.pas"]["Classe"] == "D-conflito", "");
+                Resolvidos.Marcar(cfg, p, new[] { "u.pas" }, true);
+                Inventario(p, v[0], v[1], v[2]);
+                string erro = Erro(() => Merge.Concluir(p));
+                var pj = Util.LerJsonArquivo(Path.Combine(p, "projeto.json"));
+                Conferir("concluir: a base passa a ser a origem", erro.Length == 0 && Util.Str(pj, "base") == v[1], erro);
+                Conferir("depois de concluir, zero pendencia", Inventario(p, v[1], v[1], v[2]).Values.All(x => !Motor.ExigeAcao(x["Classe"])), "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void Renomeado()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") }, nome = { "velho.pas", "novo.pas", "velho.pas" };
+                for (int i = 0; i < 3; i++)
+                {
+                    Directory.CreateDirectory(v[i]);
+                    File.WriteAllLines(Path.Combine(v[i], nome[i]), L(new[] { "a;|b;|c;|d;", "a;|b;|c;|d2;", "a2;|b;|c;|d;" }[i]));
+                }
+                var cfg = new Dictionary<string, object> { { "base", v[0] }, { "origem", v[1] }, { "destino", v[2] }, { "perfil", "delphi" }, { "_pasta", p } };
+                Conferir("renomeado, sem associar: removido e novo", Inventario(p, v[0], v[1], v[2]).Count == 2, "");
+                var csv = Util.LerCsv(Directory.GetFiles(Path.Combine(p, "resultados"), "*.csv")[0]);
+                var sug = ((System.Collections.IEnumerable)Associado.Sugerir(cfg, p, csv)["sugestoes"]).Cast<Dictionary<string, object>>().ToList();
+                Conferir("sugere o par renomeado", sug.Count == 1 && Util.Str(sug[0], "origem") == "novo.pas" && Util.Str(sug[0], "destino") == "velho.pas", "");
+                Associado.Trocar(cfg, p, sug);
+                for (int i = 0; i < 3; i++)
+                    File.WriteAllLines(Path.Combine(v[i], i == 2 ? "Novo.dpr" : "Velho.dpr"), L(i < 2 ? "program Velho;|uses|  Forms,|  u1 in 'u1.pas';|begin|  Inicio;|end."
+                        : "program Novo;|uses|  FMX.Forms,|  U1 in 'u1.pas';|x1;|x2;|x3;|x4;|x5;|x6;|x7;|x8;|begin|  Inicio;|end."));
+                var csv2 = Inventario(p, v[0], v[1], v[2]).Values.ToList();
+                sug = ((System.Collections.IEnumerable)Associado.Sugerir(cfg, p, csv2)["sugestoes"]).Cast<Dictionary<string, object>>().ToList();
+                Conferir("sugere o arquivo de projeto renomeado no destino", sug.Count == 1 && Util.Str(sug[0], "destino") == "Novo.dpr", sug.Count + "");
+                foreach (string x0 in new[] { "Velho.dpr", "Novo.dpr" }) foreach (string y in v) File.Delete(Path.Combine(y, x0));
+                Associado.Gravar(p, new List<Associado> { new Associado { Rel = nome } });
+                var inv = Inventario(p, v[0], v[1], v[2]);
+                Conferir("associado vira um item so", inv.Count == 1 && inv["velho.pas"]["Classe"] == "C-merge-automatico", "");
+                var x = Merge.Previa(cfg, p, new[] { "velho.pas" })[0];
+                Merge.Aplicar(cfg, p, new[] { new KeyValuePair<string, string>("velho.pas", Util.Str(x, "hash")) });
+                Conferir("merge do associado grava com o nome do destino", File.ReadAllLines(Path.Combine(v[2], "velho.pas")).SequenceEqual(L("a2;|b;|c;|d2;")), "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void RegraNova()
+        {
+            string p = PastaTemp();
+            try
+            {
+                var q = new Dictionary<string, object> { { "nome", "Cor Fixa" }, { "de", "Tela.Cor" }, { "para", "Tela.Fundo$" }, { "tipo", "auto" }, { "onde", "codigo" }, { "literal", true },
+                    { "motivo", "" }, { "linha", "Tela.Cor := 1; MinhaTela.Cor := 2; // Tela.Cor" } };
+                string r = Util.Str(Conversor.Testar(q), "resultado");
+                Conferir("regra literal troca a palavra inteira, so no codigo", r == "Tela.Fundo$ := 1; MinhaTela.Cor := 2; // Tela.Cor", r);
+                Conversor.Criar(new Perfil { Pasta = p }, p, q);
+                Conversor.Criar(new Perfil { Pasta = p }, p, q);
+                var l = Conversor.Regras(new Perfil { Pasta = p }, p);
+                Conferir("regra criada fica no projeto, com id proprio", l.Count == 2 && l[0].Id == "cor-fixa" && l[1].Id == "cor-fixa-2", "");
+                q["de"] = "("; q["literal"] = false;
+                Conferir("expressao invalida e recusada", Erro(() => Conversor.Criar(new Perfil { Pasta = p }, p, q)).Length > 0 && Conversor.Regras(new Perfil { Pasta = p }, p).Count == 2, "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void SemPainel()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") };
+                for (int i = 0; i < 3; i++)
+                {
+                    Directory.CreateDirectory(v[i]);
+                    File.WriteAllLines(Path.Combine(v[i], "livre.pas"), L(new[] { "a;|b;|c;|d;", "a;|b;|c;|d2;", "a2;|b;|c;|d;" }[i]));
+                    File.WriteAllLines(Path.Combine(v[i], "duvida.pas"), L(new[] { "a;|b;|c;", "a;|b1;|c;", "a;|b2;|c;" }[i]));
+                }
+                var cfg = new Dictionary<string, object> { { "base", v[0] }, { "origem", v[1] }, { "destino", v[2] }, { "perfil", "delphi" }, { "modo", "versoes" } };
+                var inv = Inventario(p, v[0], v[1], v[2]).Values.ToList();
+                var r = Merge.SemPainel(cfg, p, inv, false);
+                Conferir("merge sem painel: sem --gravar so informa", ((List<string>)r["prontos"]).Single() == "livre.pas" && File.ReadAllLines(Path.Combine(v[2], "livre.pas"))[3] == "d;", "");
+                r = Merge.SemPainel(cfg, p, inv, true);
+                var pend = (Dictionary<string, object>)((List<object>)r["pendentes"]).Single();
+                Conferir("merge sem painel: grava o livre e devolve a decisao", File.ReadAllLines(Path.Combine(v[2], "livre.pas"))[3] == "d2;" && Util.Str(pend, "arquivo") == "duvida.pas"
+                    && Util.Str(((List<Dictionary<string, object>>)pend["decisoes"])[0], "linha") == "2", "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void NovaVersao()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string d = Path.Combine(p, "2020-01-02_0304 - Sistema"), rel = Path.Combine(d, "Win32", "Release");
+                Directory.CreateDirectory(rel);
+                Directory.CreateDirectory(Path.Combine(d, "__history"));
+                Directory.CreateDirectory(Path.Combine(d, "Win64", "Debug"));
+                File.WriteAllText(Path.Combine(d, "a.pas"), "a");
+                File.WriteAllText(Path.Combine(d, "a.res"), "r");
+                File.WriteAllText(Path.Combine(d, "__history", "a.pas"), "h");
+                File.WriteAllText(Path.Combine(rel, "a.dcu"), "x");
+                File.WriteAllText(Path.Combine(rel, "lib.dll"), "x");
+                File.WriteAllText(Path.Combine(d, "Win64", "Debug", "a.exe"), "x");
+                Conferir("nova versao sugere o nome sem a data", Util.Str(CopiaDestino.Info(d), "nome") == "Sistema", "");
+                string n = Util.Str(CopiaDestino.Copiar(d, "Sistema", "delphi"), "destino");
+                Conferir("nova versao copia os fontes e as DLLs, sem o que foi compilado", File.Exists(Path.Combine(n, "a.res")) && File.Exists(Path.Combine(n, "Win32", "Release", "lib.dll"))
+                    && !File.Exists(Path.Combine(n, "Win32", "Release", "a.dcu")) && !Directory.Exists(Path.Combine(n, "Win64")) && !Directory.Exists(Path.Combine(n, "__history")), n.Substring(p.Length));
+                Conferir("nova versao nao usa pasta que ja existe", Erro(() => { CopiaDestino.Copiar(d, "Sistema", "delphi"); CopiaDestino.Copiar(d, "Sistema", "delphi"); }).Contains("Já existe"), "");
+                Conferir("a pasta copiada fica como estava", Directory.GetFiles(d, "*", SearchOption.AllDirectories).Length == 6, "");
             }
             finally { Directory.Delete(p, true); }
         }

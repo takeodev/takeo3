@@ -73,6 +73,14 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
   para editar e grave com Ctrl + S (mesma codificação e fim de linha; o original vai para a pasta backup do projeto).
 - Levar Convertido (botão =>, no comparador): converte o que a origem mudou pelas regras do perfil (app\perfis\<id>\conversao.json) e
   do projeto (dados\projetos\<projeto>\conversao.json) e mostra a prévia antes de aplicar. Compile e teste depois de gravar.
+- Merge Assistido (no comparador, Alt + M): faz o arquivo inteiro de uma vez. O que não conflita entra já convertido e você decide só
+  os conflitos, com a base à vista. Nada é gravado até você conferir e gravar. "Criar Regra" ensina uma conversão nova ao projeto.
+- Merge Assistido (no relatório, botão Ações): faz o mesmo no projeto todo. Grava no destino, com backup, os arquivos sem conflito
+  (e copia os novos e os binários) e abre os demais, um a um, para as decisões. A origem nunca é alterada.
+- Marcar como Resolvido: o arquivo sai do que exige ação. Se a origem ou o destino mudar depois, ele volta a pendente.
+- Concluir Merge (no relatório, botão Ações): confere o destino e, sem nada pendente, a base do projeto passa a ser a origem.
+- Arquivos Renomeados (no relatório, botão Ações): liga o mesmo arquivo com nomes diferentes nas versões.
+- Nova Versão (no painel, cartão Destino): copia o destino para uma pasta nova, com a data no nome, e passa a usar a cópia.
 - Fora da Comparação (página Arquivos): ignore um arquivo ou um padrão (ex.: *.ini) e gere um novo inventário na hora.
 
 # Levar para Outro Computador
@@ -93,9 +101,12 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
   gerados, pastas ignoradas, regras de exclusão e gerações). Não é preciso recompilar o Take3.
 
 # Merge Periódico
-- Depois de concluir um merge: usar a versão incorporada como BASE na próxima execução.
+- Depois de terminar, use "Concluir Merge": a versão incorporada passa a ser a BASE. No próximo merge, basta trocar a origem.
 - Rodar o Take3 também durante o merge (ao fim de cada onda): a página "Evolução" mostra o que foi resolvido de verdade.
 
 # Automação (Opcional)
 - Sem abrir o painel, pela linha de comando (o resultado fica em dados\ultimo-inventario.log):
   Take3.exe --inventario "<projeto>" "<pasta base>" "<pasta origem>" "<pasta destino>"
+- Merge Assistido sem painel, com a configuração e o último inventário do projeto (sem --gravar, só informa):
+    Take3.exe --merge "<projeto>" [--gravar]
+  O que ficou pendente vai para dados\projetos\<projeto>\merge-pendente.json. Saída: 0 nada pendente, 1 há pendências, 2 erro.

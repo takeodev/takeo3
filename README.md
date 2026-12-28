@@ -64,6 +64,11 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 - Evolução real entre execuções: o que foi resolvido, o que diminuiu e o que continua pendente.
 - Comparador lado a lado (origem x destino, com a base nos bastidores): copiar trechos nos dois sentidos, editar e gravar com backup.
 - Conversão por regras (`conversao.json` do perfil e do projeto) ao levar um trecho da origem para o destino, com prévia.
+- Merge assistido, por arquivo ou no projeto todo: aplica o que não conflita, já convertido, e deixa para você só as decisões.
+- Regras de conversão criadas a partir de um conflito, com teste na hora.
+- Arquivos resolvidos, conferência final do destino e conclusão do merge (a origem vira a base do próximo).
+- Nova versão do destino em uma pasta datada, sem tocar na versão atual.
+- Associação de arquivos renomeados entre as versões.
 - Comparação e junção em 3 vias próprias (diff mínimo, equivalente a `git diff --minimal`).
 - Tema claro e escuro, Tour guiado no painel e no relatório.
 - Perfis de linguagem em arquivos JSON, sem recompilar.
@@ -86,6 +91,7 @@ Sem abrir o painel, também há linha de comando:
 
 ```
 Take3.exe --inventario "<projeto>" "<pasta base>" "<pasta origem>" "<pasta destino>"
+Take3.exe --merge "<projeto>" [--gravar]
 ```
 
 [Voltar ao Sumário](#sumario)

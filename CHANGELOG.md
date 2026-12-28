@@ -7,6 +7,27 @@
 
 ## 2.1.0 (em desenvolvimento)
 
+- [Add] Comparador: "_Merge Assistido_" aplica o arquivo inteiro, já convertido, e pede só as decisões, com a base à vista.
+- [Add] Merge assistido: sugere a junção pronta quando um lado só removeu e o outro só acrescentou ("**Sugerir**").
+- [Add] Relatório: "_Merge Assistido_" do projeto grava os arquivos sem conflito, com backup, e abre os demais para decidir.
+- [Add] Merge do projeto copia arquivos novos e binários da origem para o destino ("**Merge.Aplicar**").
+- [Fix] Gravar recusa texto com marcador de conflito ("**Comparador.Marcador**").
+- [Fix] Backup: duas gravações no mesmo segundo não trocam mais o mesmo arquivo ("**Comparador.Guardar**").
+- [Add] "_Marcar como Resolvido_": o arquivo sai do que exige ação até a origem ou o destino mudar ("**Resolvidos**").
+- [Add] "_Concluir Merge_": a base do projeto passa a ser a origem, sem pendências e com confirmação ("**Merge.Concluir**").
+- [Add] Conferência final do destino: marcadores esquecidos, linhas da origem ausentes e conversões em aberto ("**Merge.Conferir**").
+- [Add] Painel: "_Nova Versão_" copia o destino para uma pasta datada, sem o que a compilação gera ("**CopiaDestino**").
+- [Add] Perfil Delphi: "_Win32_", "_Win64_" e "_Linux64_" como itens opcionais de "_Fora da Comparação_", desligados por padrão.
+- [Add] Perfil: "_pastasCompilacao_" e "_extensoesCompilacao_", usados na cópia do destino.
+- [Add] Comparador: "_Criar Regra_" a partir do conflito, com o antes e o depois preenchidos e teste na hora.
+- [Add] Relatório: "_Arquivos Renomeados_" sugere e associa o mesmo arquivo com nomes diferentes ("**Associado**").
+- [Add] Linha de comando "_--merge_": merge assistido sem painel, com as decisões pendentes em "_merge-pendente.json_".
+- [Improve] Conversor: expressões compiladas uma vez e linhas sem regra não são testadas de novo.
+- [Improve] Junção única no inventário e no comparador ("**Conversor.Juntar**"): espaços das pontas não contam e as regras valem nos dois.
+- [Fix] Junção: quando só a origem mudou o recuo de uma linha, vale o recuo da origem.
+- [Fix] Junção: linha do destino ainda sem converter não vira conflito falso.
+- [Add] Inventário: classe "_A-ja-incluido_" para o arquivo do destino que já tem tudo o que a origem mudou.
+
 - [Improve] Comparador: legenda no rodapé, sempre visível, com a data da última alteração de cada arquivo.
 - [Improve] Comparador: tema e Tour no topo.
 - [Fix] Tour: passos na ordem em que aparecem na tela (comparador e painel).
