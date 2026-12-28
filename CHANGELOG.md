@@ -7,6 +7,9 @@
 
 ## 2.1.0
 
+- [Fix] Acréscimo nos dois lados, já gravado com as duas partes, não conta mais como conflito ("**Conversor.Incluido**").
+- [Improve] Merge assistido: sugere as duas partes quando os dois lados só acrescentaram, sem linhas parecidas ("**Decisao.Soma**").
+- [Add] Merge assistido: "_Primeiro_" escolhe qual parte vem antes em "_Usar os Dois_" e nessa sugestão.
 - [Add] Telas: "_O Que Mudou_" lista, por componente, o que a origem mudou da base, com o antes e o depois ("**Telas.Comparar**").
 - [Add] Telas em formatos diferentes: o comparador já abre na lista de mudanças.
 - [Add] Regras de Conversão: "_Sugerir Regras_" lista as trocas repetidas entre a base e o destino, com contagem e exemplo ("**Sugestoes**").

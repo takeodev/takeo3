@@ -153,7 +153,7 @@ namespace Take3
                 var d = new Dictionary<string, object> { { "arquivo", rel }, { "motivo", decide ? "Os dois lados mudaram os mesmos trechos." : motivo } };
                 if (decide)
                     d["decisoes"] = Fazer(cfg, regras, rel).J.Decisoes.Select(x => new Dictionary<string, object> { { "linha", x.Linha }, { "destino", x.Destino },
-                        { "base", x.Base }, { "origem", x.Origem }, { "sugestao", x.Sugestao }, { "repetido", x.Repetido }, { "parecidas", x.Parecidas } }).ToList();
+                        { "base", x.Base }, { "origem", x.Origem }, { "sugestao", x.Sugestao }, { "repetido", x.Repetido }, { "parecidas", x.Parecidas }, { "soma", x.Soma } }).ToList();
                 pendentes.Add(d);
             }
             var feitos = gravar ? Aplicar(cfg, pastaProjeto, prontos) : new List<Dictionary<string, object>>();

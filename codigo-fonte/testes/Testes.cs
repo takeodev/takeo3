@@ -31,6 +31,7 @@ namespace Take3
             NovaVersao();
             PastaAppRecriada();
             SugestaoAceita();
+            AcrescimoNosDoisLados();
             RegraDepoisDoPonto();
             ArquivoLocal();
             LinhaDeComando();
@@ -300,6 +301,55 @@ namespace Take3
                 }
                 Conferir("um apagou e o outro alterou a mesma linha: continua conflito", Convertida(p, "ini|Valor := 1;|fim", "ini|fim", "ini|Valor := 2;|fim").Decisoes.Count == 1, "");
                 Conferir("linha apagada na origem que ficou no destino: continua conflito", Convertida(p, "ini|alfa;|beta;|fim", "ini|fim", "ini|alfa;|Extra(1);|fim").Decisoes.Count == 1, "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void AcrescimoNosDoisLados()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string b = "ini;|um;|fim;", o = "ini;|um;|Origem(1);|Trocar(2);|fim;", d = "ini;|um;|Destino(8);|fim;";
+                var c = Convertida(p, b, o, d).Decisoes.Single();
+                Conferir("os dois lados so acrescentaram: sugere as duas partes", c.Soma && string.Join("|", c.Sugestao) == "Destino(8);|Origem(1);|Trocar(2);", "");
+                foreach (string g in new[] { "ini;|um;|Destino(8);|Origem(1);|Trocar(2);|fim;", "ini;|um;|Origem(1);|Trocar(2);|Destino(8);|fim;", "ini;|um;|Destino(8);||  Origem(1);|Trocar(2);|fim;" })
+                {
+                    var r = Convertida(p, b, o, g);
+                    Conferir("gravado com os dois lados: 0 conflito", r.Decisoes.Count == 0 && !r.Mudou, g);
+                }
+                foreach (string g in new[] { "ini;|um;|Destino(8);|Origem(1);|fim;", "ini;|um;|Destino(8);|Origem(1);|Trocar(3);|fim;", "ini;|um;|Origem(1);|Destino(8);|Trocar(2);|fim;", "ini;|um;|Trocar(2);|Origem(1);|Destino(8);|fim;" })
+                    Conferir("linha da origem faltando, alterada, separada ou fora de ordem: conflito", Convertida(p, b, o, g).Decisoes.Count == 1, g);
+                c = Convertida(p, b, o, "ini;|um;|Tela.Trocar(5);|fim;").Decisoes.Single();
+                Conferir("linhas parecidas nos dois lados: nao sugere", !c.Soma && c.Sugestao == null && c.Parecidas.Count > 0, "");
+                Conferir("so \"end;\" em comum nao conta como incluido", Convertida(p, "a;|fim;", "a;|end;|fim;", "a;|begin|x;|end;|fim;").Decisoes.Count == 1, "");
+
+                // Linhas repetidas em volta: gravar os dois lados, nas duas ordens, precisa zerar; tirar uma linha da origem, nunca pode.
+                var rd = new Random(7);
+                string[] comuns = { "end;", "begin", "", "x;", "y;" };
+                Func<int, List<string>> sorteia = n => Enumerable.Range(0, n).Select(i => comuns[rd.Next(comuns.Length)]).ToList();
+                int total = 0, ficou = 0, errado = 0;
+                string exemplo = "";
+                for (int v = 0; v < 3000; v++)
+                {
+                    List<string> bb = sorteia(8), oo = sorteia(3), dd = sorteia(3);
+                    oo[rd.Next(3)] = "Origem(" + v + ");"; dd[rd.Next(3)] = "Destino(" + v + ");";
+                    int em = rd.Next(9);
+                    Func<List<string>, string> com = l => string.Join("|", bb.Take(em).Concat(l).Concat(bb.Skip(em)));
+                    string sb = string.Join("|", bb), so = com(oo);
+                    var j = Convertida(p, sb, so, com(dd));
+                    if (j.Decisoes.Count != 1) continue;
+                    foreach (var g in new[] { dd.Concat(oo).ToList(), oo.Concat(dd).ToList() })
+                    {
+                        total++;
+                        if (Convertida(p, sb, so, com(g)).Decisoes.Count > 0) { ficou++; if (exemplo.Length == 0) exemplo = sb + " => " + so + " => " + com(g); }
+                        // Sem conflito so se a linha que falta entrar sozinha; o que nao pode e ela sumir do resultado.
+                        var s = Convertida(p, sb, so, com(g.Where(x => !x.StartsWith("Origem")).ToList()));
+                        if (s.Decisoes.Count == 0 && !s.Linhas.Any(x => x.StartsWith("Origem"))) errado++;
+                    }
+                }
+                Conferir("acrescimos aleatorios com linhas repetidas: gravados, somem", ficou == 0, ficou + " de " + total + (exemplo.Length > 0 ? ": " + exemplo : ""));
+                Conferir("acrescimos aleatorios sem a linha da origem: ela nunca se perde", errado == 0, errado + " de " + total);
             }
             finally { Directory.Delete(p, true); }
         }

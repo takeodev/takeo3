@@ -89,6 +89,7 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Merge Assistido (no comparador, Alt + M): faz o arquivo inteiro de uma vez. O que não conflita entra já convertido e você decide só
   os conflitos, com a base à vista. Nada é gravado até você conferir e gravar. "Criar Regra" ensina uma conversão nova ao projeto.
   Os ícones ao lado da origem, da base e do destino copiam o trecho; o de "Como vai ficar" cola onde está o cursor.
+  Se os dois lados só acrescentaram linhas, a sugestão mantém as duas partes; "Primeiro" escolhe qual vem antes.
   "Aceitar Todas as Sugestões" decide de uma vez as que têm junção pronta: confira antes de aplicar.
 - Merge Assistido (no relatório, botão Ações): faz o mesmo no projeto todo. Grava no destino, com backup, os arquivos sem conflito
   (e copia os novos e os binários) e abre os demais, um a um, para as decisões. A origem nunca é alterada.

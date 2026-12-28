@@ -29,6 +29,8 @@ namespace Take3
         public List<string> Destino, Base, Origem, Sugestao;
         /// <summary>Linhas iguais ou muito parecidas nos dois lados (destino, origem): usar os dois repetiria a instrucao.</summary>
         public List<string[]> Parecidas = new List<string[]>();
+        /// <summary>Os dois lados so acrescentaram: a sugestao e o destino seguido da origem, e a ordem inversa tambem serve.</summary>
+        public bool Soma;
     }
 
     internal sealed class JuncaoConvertida
@@ -353,7 +355,7 @@ namespace Take3
             {
                 { "linhas", j.Linhas }, { "marcas", j.Marcas }, { "conflitos", j.Decisoes.Count }, { "mudou", j.Mudou }, { "aplicados", j.Aplicados },
                 { "decisoes", j.Decisoes.Select(x => new Dictionary<string, object> { { "ini", x.Ini }, { "fim", x.Fim }, { "destino", x.Destino },
-                    { "base", x.Base }, { "origem", x.Origem }, { "sugestao", x.Sugestao }, { "repetido", x.Repetido }, { "parecidas", x.Parecidas } }).ToList() },
+                    { "base", x.Base }, { "origem", x.Origem }, { "sugestao", x.Sugestao }, { "repetido", x.Repetido }, { "parecidas", x.Parecidas }, { "soma", x.Soma } }).ToList() },
                 { "regras", regras.Count }, { "regrasProjeto", File.Exists(Path.Combine(pastaProjeto, ArqRegras)) }
             };
         }
@@ -436,8 +438,8 @@ namespace Take3
                 var c = new Decisao { Ini = r.Linhas.Count, Linha = j0 + k.D0 + 1, Repetido = k.Repetido, Origem = daOrigem(), Destino = new List<string>(), Base = new List<string>() };
                 for (int n = k.D0; n < k.D1; n++) c.Destino.Add(d[j0 + n]);
                 for (int n = k.B0; n < k.B1; n++) c.Base.Add(b[b0 + n]);
-                c.Sugestao = Sugerir(k, kcb, kcd, kco, c);
                 c.Parecidas = Repetidas(k, kcd, kco, c);
+                c.Sugestao = Sugerir(k, kcb, kcd, kco, c);
                 r.Linhas.Add("<<<<<<< " + rotD);
                 r.Linhas.AddRange(c.Destino);
                 if (rotB != null) { r.Linhas.Add("||||||| " + rotB); r.Linhas.AddRange(c.Base); }
@@ -506,12 +508,17 @@ namespace Take3
 
         /// <summary>
         /// Um lado so removeu linhas da base e o outro so acrescentou: a juncao e o lado que acrescentou, sem as linhas removidas. Linhas em branco
-        /// nao contam como remocao nem acrescimo.
+        /// nao contam como remocao nem acrescimo. Se a base nao tinha nada e os dois lados acrescentaram linhas sem semelhanca, entram as duas partes.
         /// </summary>
         static List<string> Sugerir(Bloco k, string[] kb, string[] kd, string[] ko, Decisao c)
         {
             if (k.Repetido) return null;
             string[] b = Cheias(kb, k.B0, k.B1), d = Cheias(kd, k.D0, k.D1), o = Cheias(ko, k.O0, k.O1);
+            if (b.Length == 0 && d.Length > 0 && o.Length > 0)
+            {
+                c.Soma = c.Parecidas.Count == 0;
+                return c.Soma ? c.Destino.Concat(c.Origem).ToList() : null;
+            }
             bool deD = Contem(d, b) && Contem(b, o), deO = Contem(o, b) && Contem(b, d);
             if (!deD && !deO) return null;
             string[] mais = deD ? kd.Skip(k.D0).Take(k.D1 - k.D0).ToArray() : ko.Skip(k.O0).Take(k.O1 - k.O0).ToArray();
@@ -540,6 +547,33 @@ namespace Take3
             {
                 int[] ob = Diff.Correspondencia(b, o), od = Diff.Correspondencia(d, o);
                 return !o.Where((s, n) => ob[n] < 0 && od[n] < 0).Any();
+            }
+            return Contem(o, b) && Acrescido(k, kd, ko);
+        }
+
+        /// <summary>
+        /// A origem so acrescentou, e o destino tem as linhas dela seguidas e na mesma ordem, junto com as que ele proprio acrescentou. So "end;" ou
+        /// "begin" nao basta: aparecem em qualquer acrescimo.
+        /// </summary>
+        static bool Acrescido(Bloco k, string[] kd, string[] ko)
+        {
+            if (!ko.Skip(k.O0).Take(k.O1 - k.O0).Any(s => Nomes.Matches(s).Cast<Match>().Any(m => !Comuns.Contains(m.Value)))) return false;
+            // Quando a linha de antes do trecho e igual a ultima dele, o mesmo acrescimo pode ser lido uma linha acima: tenta tambem assim.
+            for (int s = 0; ; s++)
+            {
+                if (Seguidas(Cheias(kd, k.D0 - s, k.D1), Cheias(ko, k.O0 - s, k.O1 - s))) return true;
+                int o = k.O0 - s - 1, d = k.D0 - s - 1;
+                if (s >= k.O1 - k.O0 || o < 0 || d < 0 || ko[o] != ko[k.O1 - s - 1] || kd[d] != ko[o]) return false;
+            }
+        }
+
+        static bool Seguidas(string[] a, string[] b)
+        {
+            for (int i = 0; i + b.Length <= a.Length; i++)
+            {
+                int n = 0;
+                while (n < b.Length && a[i + n] == b[n]) n++;
+                if (n == b.Length) return true;
             }
             return false;
         }
