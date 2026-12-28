@@ -67,6 +67,7 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 - Conversão por regras (`conversao.json` do perfil e do projeto) ao levar um trecho da origem para o destino, com prévia.
 - Merge assistido, por arquivo ou no projeto todo: aplica o que não conflita, já convertido, e deixa para você só as decisões.
 - Regras de conversão criadas a partir de um conflito, com teste na hora, e uma tela para ligar, desligar, editar e excluir as do projeto.
+- Sugestão de regras a partir das trocas que se repetem entre a base e o destino, com o efeito nos conflitos antes de criar.
 - Na página Arquivos, marcar como resolvido ou ignorar um arquivo ou uma pasta direto pelo menu (⋯ ou botão direito).
 - No merge assistido, copiar a origem, a base ou o destino e colar no resultado para ajustar.
 - Conferência das adaptações: o que o destino mudou da base onde a origem não mexeu, com alerta para valor trocado, atribuição repetida, conversão fora do padrão e código comentado.

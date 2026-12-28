@@ -7,6 +7,8 @@
 
 ## 2.1.0
 
+- [Add] Regras de Conversão: "_Sugerir Regras_" lista as trocas repetidas entre a base e o destino, com contagem e exemplo ("**Sugestoes**").
+- [Add] Sugestões: o usuário marca quais viram regra e, antes de criar, vê os conflitos com e sem elas ("**Sugestoes.Simular**").
 - [Add] Tela "_Conferir Adaptações_": o que o destino mudou da base onde a origem não mexeu, com alertas primeiro ("**Adaptacoes**").
 - [Add] Alertas: valor fixo trocado, atribuição repetida, conversão diferente das demais e código comentado.
 - [Add] Adaptações: marcar como conferido, até a linha do destino mudar, e usar a versão da base já convertida.

@@ -83,7 +83,7 @@ namespace Take3
         }
 
         /// <summary>Linha do destino que corresponde a cada linha da base. Nos trechos diferentes, junta as parecidas e, entre elas, as sobras de mesmo tamanho.</summary>
-        static int[] Parear(List<Bloco> blocos, string[] kb, string[] kd, bool[] noBloco)
+        internal static int[] Parear(List<Bloco> blocos, string[] kb, string[] kd, bool[] noBloco)
         {
             var par = Enumerable.Repeat(-1, kb.Length).ToArray();
             foreach (Bloco k in blocos)
@@ -105,7 +105,7 @@ namespace Take3
         }
 
         // ---------- alertas ----------
-        static bool Literal(string s) { return s[0] == '\'' || s[0] == '"' || s[0] == '$' && s.Length > 1 || char.IsDigit(s[0]); }
+        internal static bool Literal(string s) { return s[0] == '\'' || s[0] == '"' || s[0] == '$' && s.Length > 1 || char.IsDigit(s[0]); }
 
         /// <summary>As linhas sao iguais, menos um texto entre aspas ou um numero.</summary>
         static bool UmValor(string a, string b)
@@ -122,7 +122,7 @@ namespace Take3
             return n == 1;
         }
 
-        static string[] Quebrar(string s) { return Pedacos.Matches(s).Cast<Match>().Select(m => m.Value).ToArray(); }
+        internal static string[] Quebrar(string s) { return Pedacos.Matches(s).Cast<Match>().Select(m => m.Value).ToArray(); }
 
         static void Repetidas(List<Item> r, string[] b, string[] cb, string[] kb, string[] d, string[] kd, bool[] comD, bool[] noBloco, int[] inv, bool[] vistoB, bool[] vistoD)
         {
@@ -220,7 +220,7 @@ namespace Take3
             return r;
         }
 
-        static bool Nome(string s) { return char.IsLetter(s[0]) || s[0] == '_'; }
+        internal static bool Nome(string s) { return char.IsLetter(s[0]) || s[0] == '_'; }
 
         static void Diferentes(List<Item> r, string[] b, string[] kb, string[] d, string[] kd, bool[] comD, bool[] noBloco, int[] par, bool[] vistoB, bool[] vistoD)
         {
@@ -292,7 +292,7 @@ namespace Take3
         }
 
         /// <summary>So codigo: em arquivo de projeto e de configuracao, valor diferente e o normal.</summary>
-        static bool Serve(Perfil perfil, string rel)
+        internal static bool Serve(Perfil perfil, string rel)
         {
             string ext = Path.GetExtension(rel).ToLowerInvariant();
             return perfil.Tipo(ext) == "texto" && (perfil.ExtCodigo.Count == 0 || perfil.ExtCodigo.Contains(ext));
@@ -325,7 +325,7 @@ namespace Take3
         public static List<Dictionary<string, object>> Listar(Dictionary<string, object> cfg, string pastaProjeto, IEnumerable<string> arquivos, bool completo, string[] destino = null)
         {
             Perfil perfil = Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil"));
-            List<RegraConv> regras = Conversor.Regras(perfil, pastaProjeto);
+            var regras = Conversor.PorThread(Conversor.Regras(perfil, pastaProjeto));
             var marcas = Conferidos(pastaProjeto);
             Comparador.Raizes(cfg, out perfil); // guarda as pastas em cfg antes de dividir os arquivos entre os nucleos
             return arquivos.AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Max(1, Math.Min(8, Environment.ProcessorCount - 1))).Select(rel =>
@@ -333,7 +333,7 @@ namespace Take3
                 List<Item> l;
                 string[] linhas;
                 string hash;
-                try { l = DoArquivo(cfg, perfil, regras, rel, destino, out linhas, out hash); }
+                try { l = DoArquivo(cfg, perfil, regras.Value, rel, destino, out linhas, out hash); }
                 catch (Exception e) { return new Dictionary<string, object> { { "arquivo", rel }, { "erro", e.Message } }; }
                 if (l.Count == 0) return null;
                 var c = new HashSet<string>(Util.Lista(marcas, rel));

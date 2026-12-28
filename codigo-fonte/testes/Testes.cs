@@ -38,6 +38,8 @@ namespace Take3
             RegrasDoProjeto();
             AlertasDeAdaptacao();
             AdaptacaoConferida();
+            SugerirRegras();
+            SugestoesNoProjeto();
             EstruturaSoCodigo();
             Console.WriteLine(falhas == 0 ? "Todos os testes passaram." : falhas + " teste(s) falharam.");
             return falhas == 0 ? 0 : 1;
@@ -388,6 +390,73 @@ namespace Take3
             Conferir("so espacos: nada a conferir", Alertas(b, b, "ini;|      x.Cor := 1;|fim;", true) == "", "");
             r = Alertas(b, b, "ini;|  x.Fundo := Azul;|fim;", true);
             Conferir("adaptacao comum aparece sem alerta", r == "outro 2", r);
+        }
+
+        static string Aprendidas(List<RegraConv> regras, string b, string d)
+        {
+            return string.Join(" ; ", Sugestoes.Aprender(regras, Sugestoes.Pares(regras, "u.pas", L(b), L(d)), new string[0]).Select(x => x.De + "=" + x.Para + " " + x.Vezes + "/" + x.Total));
+        }
+
+        static void SugerirRegras()
+        {
+            var nada = new List<RegraConv>();
+            Func<int, string, string> rep = (n, s) => "ini;" + string.Concat(Enumerable.Range(1, n).Select(i => "|" + s.Replace("#", i.ToString()) + "|sep" + i + ";")) + "|fim;";
+            string r = Aprendidas(nada, rep(3, "p#.Cor := Azul#;"), rep(3, "p#.Fundo.Cor := Azul#;"));
+            Conferir("troca repetida 3 vezes vira sugestao, so como membro", r == ".Cor=.Fundo.Cor 3/3", r);
+            r = Aprendidas(nada, rep(2, "p#.Cor := Azul#;"), rep(2, "p#.Fundo.Cor := Azul#;"));
+            Conferir("troca feita 2 vezes nao e sugerida", r == "", r);
+            string b = rep(10, "Chamar(#, velho);"), d = b.Replace("velho", "novo");
+            r = Aprendidas(nada, b, d.Replace("Chamar(1, novo)", "Chamar(1, velho)"));
+            Conferir("9 de 10 iguais: sugere", r == "velho=novo 9/10", r);
+            r = Aprendidas(nada, b, d.Replace("Chamar(1, novo)", "Chamar(1, velho)").Replace("Chamar(2, novo)", "Chamar(2, outro)"));
+            Conferir("8 de 10 iguais: nao sugere", r == "", r);
+            r = Aprendidas(nada, rep(4, "// Chamar(#, velho);"), rep(4, "// Chamar(#, novo);"));
+            Conferir("comentario nao ensina regra", r == "", r);
+            r = Aprendidas(nada, rep(4, "{$IFDEF VELHO} a#; {$ENDIF}"), rep(4, "{$IFNDEF NOVO} a#; {$ENDIF}"));
+            Conferir("diretiva de compilacao nao ensina regra", r == "", r);
+
+            string p = PastaTemp();
+            try
+            {
+                var pf = new Perfil { Pasta = PastaTempVazia(p) };
+                Conversor.Criar(pf, p, new Dictionary<string, object> { { "de", ".Cor" }, { "para", ".Fundo.Cor" }, { "literal", true }, { "tipo", "auto" }, { "onde", "codigo" } });
+                List<RegraConv> regras = Conversor.Regras(pf, p);
+                r = Aprendidas(regras, rep(3, "p#.Cor := Azul#;"), rep(3, "p#.Fundo.Cor := Azul#;"));
+                Conferir("o que uma regra ja faz nao e sugerido", r == "", r);
+                r = string.Join("|", Conversor.Convertidas(L("x.Cor := 1;|Cor := x.Corpo;|f(1).cor := 2;"), regras));
+                Conferir("regra de membro nao muda variavel nem nome maior", r == "x.Fundo.Cor := 1;|Cor := x.Corpo;|f(1).Fundo.Cor := 2;", r);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void SugestoesNoProjeto()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") };
+                foreach (string x in v) Directory.CreateDirectory(x);
+                // A origem mudou so o numero e o destino, so o nome: sem a regra, conflito em cada arquivo.
+                string a = "ini;|p1.Tom := 1;|s1;|p2.Tom := 2;|s2;|p3.Tom := 3;|s3;|p4.Tom := 4;|fim;", dA = a.Replace(".Tom", ".Cor");
+                string[] conteudo = { a, a.Replace(":= 4", ":= 5"), dA };
+                for (int i = 0; i < 3; i++) for (int n = 0; n < 40; n++) File.WriteAllLines(Path.Combine(v[i], "u" + n + ".pas"), L(conteudo[i]));
+                var cfg = new Dictionary<string, object> { { "base", v[0] }, { "origem", v[1] }, { "destino", v[2] }, { "perfil", "delphi" } };
+                List<string> l = Enumerable.Range(0, 40).Select(n => "u" + n + ".pas").ToList();
+                var sg = (List<Dictionary<string, object>>)Sugestoes.Sugerir(cfg, p, l)["sugestoes"];
+                Conferir("sugestao soma os arquivos do projeto", sg.Count == 1 && Util.Str(sg[0], "de") == ".Tom" && Util.Str(sg[0], "vezes") == "160" && Util.Str(sg[0], "arquivos") == "40"
+                    && Util.Str(sg[0], "antes") == "p1.Tom := 1;" && Util.Str(sg[0], "depois") == "p1.Cor := 1;", sg.Count + " sugestao(oes)");
+                var s = Sugestoes.Simular(cfg, p, l, sg);
+                Conferir("simular mostra os conflitos com e sem as regras", Util.Str(s, "antes") == "40" && Util.Str(s, "depois") == "0", s["antes"] + " => " + s["depois"]);
+                Conferir("sugerir e simular nao criam regra", !File.Exists(Path.Combine(p, "conversao.json")), "");
+                Conferir("criar sem marcar nada e recusado", Erro(() => Sugestoes.Criar(cfg, p, new List<Dictionary<string, object>>())).Length > 0 && !File.Exists(Path.Combine(p, "conversao.json")), "");
+                Sugestoes.Criar(cfg, p, sg);
+                Conferir("regra criada: a troca sai das sugestoes", ((List<Dictionary<string, object>>)Sugestoes.Sugerir(cfg, p, l)["sugestoes"]).Count == 0, "");
+                s = Sugestoes.Simular(cfg, p, l, new List<Dictionary<string, object>> { new Dictionary<string, object> { { "de", "naoExiste" }, { "para", "nada" } } });
+                Conferir("depois de criar, os conflitos sao os que a simulacao mostrou", Util.Str(s, "antes") == "0", s["antes"].ToString());
+                Conversor.Mudar(Perfil.Por(Perfil.Carregar(), "delphi"), p, "tom", "desligar", null);
+                Conferir("regra desligada nao volta como sugestao", ((List<Dictionary<string, object>>)Sugestoes.Sugerir(cfg, p, l)["sugestoes"]).Count == 0, "");
+            }
+            finally { Directory.Delete(p, true); }
         }
 
         static void AdaptacaoConferida()

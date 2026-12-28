@@ -164,18 +164,62 @@ namespace Take3
                 : t == 'd' ? "O texto está em uma diretiva: escolha \"Diretiva de compilação\" em Onde." : "O texto não está no lugar escolhido em Onde.";
         }
 
-        /// <summary>Acrescenta a regra ao conversao.json do projeto, com backup do arquivo atual.</summary>
-        public static void Criar(Perfil perfil, string pastaProjeto, Dictionary<string, object> q)
+        /// <summary>Acrescenta as regras ao conversao.json do projeto, com um backup do arquivo atual.</summary>
+        public static void Criar(Perfil perfil, string pastaProjeto, params Dictionary<string, object>[] qs)
         {
-            var nova = Pronta(q);
-            Incluir(new List<RegraConv>(), nova, "regra nova");
             Dictionary<string, object> j;
             List<Dictionary<string, object>> lista = DoProjeto(pastaProjeto, out j);
-            string id = Util.Str(nova, "id");
             var usados = new HashSet<string>(lista.Concat(Cruas(perfil.Pasta)).Select(x => Util.Str(x, "id")), StringComparer.OrdinalIgnoreCase);
-            for (int n = 2; usados.Contains(Util.Str(nova, "id")); n++) nova["id"] = id + "-" + n;
-            lista.Add(nova);
+            foreach (var q in qs)
+            {
+                var nova = Pronta(q);
+                Incluir(new List<RegraConv>(), nova, "regra nova");
+                string id = Util.Str(nova, "id");
+                for (int n = 2; !usados.Add(Util.Str(nova, "id")); n++) nova["id"] = id + "-" + n;
+                lista.Add(nova);
+            }
             GravarRegras(pastaProjeto, j, lista);
+        }
+
+        /// <summary>As regras atuais mais as novas, na ordem em que ficariam se fossem criadas. Nada e gravado.</summary>
+        internal static List<RegraConv> Com(List<RegraConv> regras, IEnumerable<Dictionary<string, object>> novas)
+        {
+            List<RegraConv> r = regras.ToList();
+            int n = 0;
+            foreach (var q in novas)
+            {
+                var x = Pronta(q);
+                x["id"] = "nova:" + n++;
+                Incluir(r, x, "regra nova");
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// Uma copia da lista para cada thread: o cache de linhas sem regra (Livres) e por lista e nao aceita uso simultaneo.
+        /// </summary>
+        internal static System.Threading.ThreadLocal<List<RegraConv>> PorThread(List<RegraConv> regras)
+        {
+            return new System.Threading.ThreadLocal<List<RegraConv>>(() => regras.ToList());
+        }
+
+        /// <summary>So o codigo: comentarios, diretivas e o conteudo dos textos viram espacos, sem mudar as posicoes.</summary>
+        internal static string[] SoCodigo(string[] ls)
+        {
+            var est = new Estado();
+            return ls.Select(s =>
+            {
+                char[] tipo, ctx, r = (s ?? "").ToCharArray();
+                est.Ler(s ?? "", out tipo, out ctx);
+                for (int k = 0; k < r.Length; k++) if (tipo[k] != 'c' && !(tipo[k] == 't' && r[k] == '\'')) r[k] = ' ';
+                return new string(r);
+            }).ToArray();
+        }
+
+        internal static string[] Convertidas(string[] ls, List<RegraConv> regras)
+        {
+            List<Marca>[] m;
+            return Converter(ls, 0, ls.Length, regras, out m);
         }
 
         // ---------- regras do projeto: listar, editar, ligar, desligar e excluir ----------

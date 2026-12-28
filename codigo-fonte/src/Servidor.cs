@@ -373,6 +373,23 @@ namespace Take3
                         return new Dictionary<string, object> { { "projeto", Util.Str(cfg, "nome") }, { "perfil", pf.Nome }, { "regras", Conversor.Listar(pf, Util.Str(cfg, "_pasta")) },
                             { "inventario", UltimoRelatorio(Util.Str(cfg, "_pasta")) } };
                     }
+                case "regras-sugerir":
+                case "regras-simular":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        string pasta = Util.Str(cfg, "_pasta"), ult = UltimoRelatorio(pasta);
+                        if (ult.Length == 0) throw new Exception("Gere o inventário do projeto antes de pedir sugestões.");
+                        List<Dictionary<string, string>> inv = Util.LerCsv(Relatorio.ArqCsv(pasta, ult));
+                        return rota == "regras-sugerir" ? Sugestoes.Sugerir(cfg, pasta, Adaptacoes.Alvos(inv)) : Sugestoes.Simular(cfg, pasta, Sugestoes.ParaSimular(inv), Util.ListaObj(q, "regras"));
+                    }
+                case "regras-criar":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        lock (trava) Sugestoes.Criar(cfg, Util.Str(cfg, "_pasta"), Util.ListaObj(q, "regras"));
+                        return new Dictionary<string, object> { { "ok", true } };
+                    }
                 case "regra-mudar":
                     {
                         var q = p.Json();

@@ -66,6 +66,8 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Na página Arquivos, o botão ⋯ (ou o botão direito) de um arquivo ou pasta marca como resolvido ou ignora, sem abrir o arquivo.
 - Regras de Conversão (menu ⋯ do projeto no painel, ou Ações no relatório): lista as regras gerais e as do projeto, para ligar,
   desligar, editar e excluir. Mudar uma regra geral vale só para o projeto aberto. Depois, atualize o inventário.
+  "Sugerir Regras" lista as trocas que o destino fez 3 vezes ou mais, em 90% das vezes em que o termo aparece. Você marca quais
+  viram regra e vê os conflitos com e sem elas antes de criar. Nada é criado sozinho.
 - Conferir Adaptações (Ações no relatório, ou o botão Adaptações no Comparar e Editar): mostra o que o destino mudou da base onde a
   origem não mexeu, que não aparece como conflito. Primeiro os alertas: valor fixo trocado, atribuição repetida, conversão
   diferente das demais e código comentado. Marque como conferido (volta a pendente se a linha mudar) ou use a base. Não impede

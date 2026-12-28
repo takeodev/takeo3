@@ -55,6 +55,11 @@ tr.off .nm,tr.off .tr,tr.off .tp{opacity:.5}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.f .tudo{grid-column:1/-1}
 .f input,.f select,.f textarea{font-weight:400;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
 .f .cod{font:13px/20px Consolas,monospace}
+#mSg .mcard{width:min(1240px,100%);height:min(860px,94vh);overflow:hidden}
+#sgLista{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px}#sgLista table{min-width:900px}#sgLista th{position:sticky;top:0;background:var(--panel2);z-index:1}
+#sgLista .s1{width:44px}#sgLista .s2{width:31%}#sgLista .s3{width:104px}#sgLista .s4{width:84px}#sgLista .ex{font:12.5px/1.55 Consolas,monospace;overflow-wrap:anywhere}#sgLista .ex i{font:11px "Segoe UI",system-ui,sans-serif;color:var(--mute);display:inline-block;width:50px}
+#sgRes{height:76px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel2);font-size:13px}#sgRes b.pior{color:var(--err)}#sgRes b.melhor{color:var(--ok)}
+#sgConf{width:190px}#sgSim{width:170px}
 /* Os três modos de busca ocupam a mesma altura. */
 #dois,#lista{height:112px}#dois{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-content:start}#lista textarea{flex:1;resize:none;white-space:pre}
 #rTeste{margin:0;height:66px;overflow:auto;font:13px/20px Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);white-space:pre-wrap}
@@ -73,6 +78,7 @@ tr.off .nm,tr.off .tr,tr.off .tp{opacity:.5}
   <div class="tit"><h1>Regras de Conversão</h1><small id="proj">Carregando...</small></div>
   <div class="hb">
     <button class="bt pri" id="btNova">Nova Regra</button>
+    <button class="bt" id="btSug" title="Procura trocas que se repetem entre a base e o destino">Sugerir Regras</button>
     <button class="bt" id="btTema" title="Alternar tema claro e escuro">Tema</button>
     <button class="bt" id="btTour" title="Tour guiado desta tela">Tour Guiado</button>
   </div>
@@ -102,6 +108,12 @@ tr.off .nm,tr.off .tr,tr.off .tp{opacity:.5}
   </div>
   <pre id="rTeste" aria-live="polite"></pre>
   <div class="bts"><button class="bt" id="edNao">Cancelar</button><button class="bt pri" id="edSim">Gravar</button></div>
+</div></div>
+<div class="modal" id="mSg" role="dialog" aria-modal="true" aria-labelledby="sgTit"><div class="mcard">
+  <h3 id="sgTit">Sugerir Regras</h3><p>Trocas que o destino fez 3 vezes ou mais, em pelo menos 90% das vezes em que o termo aparece na base. Nenhuma é criada sozinha: marque as que fazem sentido e confira o efeito nos conflitos.</p>
+  <div id="sgLista"></div>
+  <div id="sgRes" role="status"></div>
+  <div class="bts"><button class="bt" id="sgNao" style="margin-right:auto">Fechar</button><button class="bt" id="sgConf" disabled>Conferir Conflitos</button><button class="bt pri" id="sgSim" title="Disponível depois de conferir os conflitos com as marcadas" disabled>Criar Regras</button></div>
 </div></div>
 <div class="modal" id="mPg" role="dialog" aria-modal="true" aria-labelledby="pgTit" style="z-index:55"><div class="mcard" style="width:min(480px,100%)">
   <h3 id="pgTit"></h3><p id="pgTxt"></p><div class="bts"><button class="bt" id="pgNao">Cancelar</button><button class="bt perigo" id="pgSim">Excluir</button></div>
@@ -172,7 +184,31 @@ function fechar(){clearTimeout(testar.t);ED=null;$('mEd').classList.remove('on')
 $('edNao').onclick=fechar;$('btNova').onclick=()=>editar(null);
 $('edSim').onclick=async()=>{const r=ED.r;$('edSim').disabled=true;try{const q=dados();if(r)await mudar(r.id,'gravar',q);else{await api('regra-criar',q);await carregar();mudou()}
     fechar();toast(r?'Regra gravada neste projeto.':'Regra criada no projeto.')}catch(e){toast(e.message,true);$('edSim').disabled=false}};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('mPg').classList.contains('on'))$('pgNao').click();else if(ED)fechar()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('mPg').classList.contains('on'))$('pgNao').click();else if(ED)fechar();else if(SG)sgFechar()});
+
+/* ---------- Sugerir: o usuário marca, vê os conflitos com e sem as marcadas e só então cria ---------- */
+let SG=null;
+const sgSel=()=>SG.l.filter(x=>x.on);
+function sgTexto(h){$('sgRes').innerHTML=h}
+function sgEstado(){const n=sgSel().length;SG.ok=false;$('sgConf').disabled=!n;$('sgSim').disabled=true;$('sgSim').textContent=n?'Criar '+n+(n>1?' Regras':' Regra'):'Criar Regras';
+  sgTexto(n?n+(n>1?' trocas marcadas':' troca marcada')+'. Confira os conflitos antes de criar.':'Marque as trocas que devem virar regra. Um termo que começa com ponto vale só depois de outro nome, como em <code>Tela.Cor</code>.')}
+async function sugerir(){const eu=SG={l:[]};$('sgLista').innerHTML='<div class="vz">Comparando a base com o destino...</div>';$('sgConf').disabled=$('sgSim').disabled=true;$('sgSim').textContent='Criar Regras';sgTexto('');$('mSg').classList.add('on');$('sgNao').focus();
+  let j;try{j=await api('regras-sugerir',{projeto:PROJ})}catch(e){if(SG===eu)$('sgLista').innerHTML='<div class="vz">'+esc(e.message)+'</div>';return}if(SG!==eu)return;
+  SG.l=j.sugestoes;const l=SG.l;if(!l.length){$('sgLista').innerHTML='<div class="vz">Nenhuma troca nova que se repita o bastante.</div>';return}
+  $('sgLista').innerHTML='<table><thead><tr><th class="s1"><input type="checkbox" id="sgTudo" aria-label="Marcar todas"></th><th class="s2">Troca</th><th class="s3">Vezes</th><th class="s4">Arquivos</th><th>Exemplo</th></tr></thead><tbody>'+l.map((x,i)=>'<tr><td><input type="checkbox" data-i="'+i+'" aria-label="Marcar '+esc(x.de)+'"></td>'+
+    '<td><code>'+esc(x.de)+'</code> → <code>'+esc(x.para)+'</code></td><td>'+x.vezes+' de '+x.total+'</td><td>'+x.arquivos+'</td><td class="ex"><i>Base</i>'+esc(x.antes)+'<br><i>Destino</i>'+esc(x.depois)+'<small>'+esc(x.arquivo)+', linha '+x.linha+'</small></td></tr>').join('')+'</tbody></table>';
+  const cx=[...$('sgLista').querySelectorAll('[data-i]')],tudo=$('sgTudo'),ver=()=>{const n=sgSel().length;tudo.checked=n===l.length;tudo.indeterminate=n>0&&n<l.length;sgEstado()};
+  cx.forEach(c=>c.onchange=()=>{l[+c.dataset.i].on=c.checked;ver()});tudo.onchange=()=>{const v=tudo.checked;l.forEach(x=>x.on=v);cx.forEach(c=>c.checked=v);ver()};sgEstado()}
+const sgDados=()=>sgSel().map(x=>({de:x.de,para:x.para,motivo:'Sugerida: '+x.vezes+' de '+x.total+' vezes no destino.'}));
+$('sgConf').onclick=async()=>{const eu=SG,m=sgDados(),k=JSON.stringify(m),igual=()=>SG===eu&&JSON.stringify(sgDados())===k;$('sgConf').disabled=true;sgTexto('Calculando os conflitos com e sem as marcadas...');
+  try{const j=await api('regras-simular',{projeto:PROJ,regras:m});if(!igual())return;const d=j.depois-j.antes,c=d>0?'pior':d<0?'melhor':'';
+    sgTexto('Conflitos hoje: <b>'+j.antes+'</b> · com '+(m.length>1?'as '+m.length+' marcadas':'a marcada')+': <b class="'+c+'">'+j.depois+'</b> ('+(d?Math.abs(d)+(d>0?' a mais':' a menos'):'sem diferença')+').'+
+      (d>0?' Desmarque as que atrapalham e confira de novo, ou crie assim mesmo.':'')+(j.arquivos.length?'<br>'+j.arquivos.slice(0,30).map(x=>esc(x.arquivo)+': '+x.antes+' → '+x.depois).join(' · ')+(j.arquivos.length>30?' · e mais '+(j.arquivos.length-30):''):''));
+    SG.ok=true;$('sgSim').disabled=false}
+  catch(e){if(SG===eu)sgTexto(esc(e.message))}finally{if(SG===eu)$('sgConf').disabled=!sgSel().length}};
+$('sgSim').onclick=async()=>{if(!SG.ok)return;const m=sgDados();$('sgSim').disabled=true;try{await api('regras-criar',{projeto:PROJ,regras:m});sgFechar();await carregar();mudou();toast(m.length>1?m.length+' regras criadas no projeto.':'Regra criada no projeto.')}catch(e){toast(e.message,true);if(SG)$('sgSim').disabled=false}};
+function sgFechar(){SG=null;$('mSg').classList.remove('on')}
+$('sgNao').onclick=sgFechar;$('btSug').onclick=sugerir;
 
 /* ---------- Inventário: as contagens só mudam depois de atualizar ---------- */
 function mudou(){if(!INV)return;$('brTxt').textContent='As regras mudaram. O comparador e o merge já usam as novas; o relatório, só depois de atualizar o inventário.';$('brAtu').hidden=false;$('brRel').hidden=true;$('barra').classList.add('on')}
@@ -185,6 +221,7 @@ $('brAtu').onclick=async()=>{$('brAtu').disabled=true;try{await api('reprocessar
 const PASSOS=[
  {t:'Regras de Conversão',x:'São as trocas que o Take3 faz no que vem da origem antes de comparar e juntar. Quanto melhores as regras, menos conflitos sobram para você.'},
  {s:'#btNova',t:'Nova Regra',x:'Cria uma regra para este projeto: um <b>texto</b>, uma <b>expressão regular</b> ou uma <b>lista de trocas</b>. O teste mostra o resultado na hora e, se a regra não se aplicar, diz por quê.'},
+ {s:'#btSug',t:'Sugerir Regras',x:'Compara a base com o destino e lista as <b>trocas que se repetem</b> (3 vezes ou mais, 90% iguais), com a contagem e um exemplo. Marque as que quer, veja os <b>conflitos com e sem elas</b> e só então crie. Nada é criado sozinho.'},
  {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro.'},
  {s:'#q',t:'Buscar',x:'Filtra as duas listas pelo nome, pelo texto ou pelo motivo.'},
  {s:'#sProj',t:'Regras do Projeto',x:'As criadas aqui ou pelo <b>Criar Regra</b> do merge assistido. A chave <b>Ligada</b> desliga sem apagar.'},
@@ -192,7 +229,7 @@ const PASSOS=[
  {s:'#btExc',t:'Restaurar Excluídas',x:'Traz de volta as regras gerais que você excluiu deste projeto. Depois de mudar uma regra, uma barra embaixo oferece <b>atualizar o inventário</b>.'},
  {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
 $('btTour').onclick=()=>Take3Tour.iniciar(PASSOS,{aoFechar(){}});
-carregar().catch(e=>{$('proj').textContent=e.message;$('btNova').disabled=true});
+carregar().catch(e=>{$('proj').textContent=e.message;$('btNova').disabled=$('btSug').disabled=true});
 </script>
 </body>
 </html>
