@@ -17,7 +17,8 @@
 copiar, o que se junta sozinho e onde há conflito, para levar alterações de uma versão para outra com segurança.
 Roda em qualquer micro Windows, sem instalar nem configurar nada.
 
-> 🔒 O Take3 só **lê** os fontes. Nada é enviado para fora do seu computador.
+> 🔒 O inventário só **lê** os fontes: eles só mudam quando você manda gravar, sempre com backup. Nada é enviado para fora do
+> seu computador.
 
 ---
 
@@ -66,6 +67,8 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 - Conversão por regras (`conversao.json` do perfil e do projeto) ao levar um trecho da origem para o destino, com prévia.
 - Merge assistido, por arquivo ou no projeto todo: aplica o que não conflita, já convertido, e deixa para você só as decisões.
 - Regras de conversão criadas a partir de um conflito, com teste na hora.
+- Na página Arquivos, marcar como resolvido ou ignorar um arquivo ou uma pasta direto pelo menu (⋯ ou botão direito).
+- No merge assistido, copiar a origem, a base ou o destino e colar no resultado para ajustar.
 - Arquivos resolvidos, conferência final do destino e conclusão do merge (a origem vira a base do próximo).
 - Nova versão do destino em uma pasta datada, sem tocar na versão atual.
 - Associação de arquivos renomeados entre as versões.
@@ -82,7 +85,7 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 1. Dê dois cliques em **Take3.exe**. O painel abre no navegador e o ícone **T3** fica ao lado do relógio.
 2. Selecione as pastas da **Base**, da **Origem** e do **Destino**. A escolha fica salva.
 3. Confira o nome do projeto e o tipo de comparação sugeridos.
-4. Clique em **Gerar Inventário** (ou `Ctrl + Enter`) e abra o relatório.
+4. Clique em **Gerar Inventário** (ou `Ctrl + Enter`) e abra o relatório. No histórico, um clique na linha abre o relatório dela.
 5. Para encerrar, use **Encerrar o Take3** no painel.
 
 Na primeira abertura um **Tour guiado** explica cada botão. Ele pode ser reaberto a qualquer momento.
@@ -141,7 +144,7 @@ O `Take3.exe` é gerado na raiz. Feche o Take3 antes de compilar.
 
 ## <span id="7-notas"></span> 7. Notas Importantes
 
-- O inventário **só lê** os fontes. Eles só mudam quando você grava no comparador, e o original vai antes para o backup do projeto.
+- O inventário **só lê** os fontes. Eles só mudam quando você grava no comparador ou no merge do projeto, e o original vai antes para o backup do projeto.
 - Funciona 100% local: não usa internet, CDN nem telemetria. A pasta `dados` guarda nomes de arquivos dos seus projetos;
   não a publique nem a envie para terceiros.
 - O executável ainda não tem assinatura digital: o Windows (SmartScreen) ou o antivírus pode perguntar na primeira vez.

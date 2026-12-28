@@ -102,7 +102,8 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
 #mMa .mcard{width:min(1400px,100%);height:min(880px,92vh)}
 #mMa .ma3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1 1 0;min-height:110px}#mMa .ma3>div{display:flex;flex-direction:column;gap:4px;min-height:0}
 #mMa pre{margin:0;flex:1;min-height:0;overflow:auto;font:13px/20px Consolas,monospace;tab-size:4;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2)}
-#mMa pre i{font-style:normal;color:var(--mute)}#mMa b{font-size:13px}#mMa textarea{flex:1 1 0;min-height:90px;resize:none}
+#mMa pre i{font-style:normal;color:var(--mute)}#mMa b{font-size:13px}.mac{display:flex;gap:6px;align-items:center}
+.mic{display:inline-flex;padding:3px 5px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer}.mic:hover{background:var(--panel2)}.mic:disabled{opacity:.4;cursor:default}#mMa textarea{flex:1 1 0;min-height:90px;resize:none}
 .manav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.manav .mapos{width:150px;font-weight:700}.manav .maest{width:110px;font-size:12.5px;color:var(--mute)}
 #maMotivo{min-height:20px;font-size:13px;color:var(--mute)}#maMarcas{list-style:none;margin:0;padding:0;height:84px;flex:none;overflow:auto;font-size:13px}#maMarcas li{padding:3px 2px;border-top:1px solid var(--line)}
 #btResolv{width:186px;justify-content:center}
@@ -192,8 +193,8 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
   <div class="manav" id="maNav"><button class="bt" id="maAnt">▲ Anterior</button><button class="bt" id="maProx">▼ Próxima</button><span class="mapos" id="maPos"></span><span class="maest" id="maEst"></span>
     <button class="bt" id="maO"></button><button class="bt" id="maD"></button><button class="bt" id="maOs2">Usar os Dois</button><button class="bt" id="maSug">Usar a Junção Sugerida</button></div>
   <div id="maMotivo"></div>
-  <div class="ma3" id="ma3"><div><b id="maTO"></b><pre id="maPO" tabindex="0"></pre></div><div><b>Base</b><pre id="maPB" tabindex="0"></pre></div><div><b id="maTD"></b><pre id="maPD" tabindex="0"></pre></div></div>
-  <b id="maTR">Como vai ficar (pode editar aqui)</b><textarea id="maTxt" spellcheck="false" aria-label="Como a decisão vai ficar"></textarea>
+  <div class="ma3" id="ma3"><div><div class="mac"><b id="maTO"></b><button class="mic" data-copia="origem" title="Copiar a origem" aria-label="Copiar a origem"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button></div><pre id="maPO" tabindex="0"></pre></div><div><div class="mac"><b>Base</b><button class="mic" data-copia="base" title="Copiar a base" aria-label="Copiar a base"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button></div><pre id="maPB" tabindex="0"></pre></div><div><div class="mac"><b id="maTD"></b><button class="mic" data-copia="destino" title="Copiar o destino" aria-label="Copiar o destino"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button></div><pre id="maPD" tabindex="0"></pre></div></div>
+  <div class="mac" id="maTR"><b>Como vai ficar (pode editar aqui)</b><button class="mic" id="maColar" title="Colar onde está o cursor" aria-label="Colar em Como vai ficar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6v15h12V5h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></button></div><textarea id="maTxt" spellcheck="false" aria-label="Como a decisão vai ficar"></textarea>
   <ul id="maMarcas" tabindex="0" aria-label="Conversões para conferir"></ul>
   <div class="bts"><span class="esq">Nada é gravado aqui: o resultado vai para a comparação, você confere e grava. Compile e teste depois.</span>
     <button class="bt" id="maRegra" title="Abre uma regra preenchida com o antes e o depois desta decisão">Criar Regra</button><button class="bt" id="maNao">Cancelar</button><button class="bt pri" id="maSim">Aplicar</button></div>
@@ -501,7 +502,7 @@ function decisao(i){MA.i=i;const c=MA.r.decisoes[i],D=S.info.rotD,l=MA.r.linhas,
   // Contexto: as 3 linhas do resultado antes do conflito, para situar o trecho.
   const ctx=l.slice(Math.max(i?MA.r.decisoes[i-1].fim:0,c.ini-3),c.ini).map(t=>'<i>'+esc(t)+'</i>\n').join('');
   [['maPO',c.origem],['maPB',c.base],['maPD',c.destino]].forEach(([p,x])=>{$(p).innerHTML=ctx+(x.length?x.map(t=>esc(t)||' ').join('\n'):vz);$(p).scrollTop=0});
-  $('maSug').disabled=!c.sugestao;$('maMotivo').textContent=c.repetido?'O trecho de '+S.info.rotO+' já existe por perto em '+D+': confira antes de repetir.':
+  $('maSug').disabled=!c.sugestao;document.querySelectorAll('#mMa [data-copia]').forEach(b=>b.disabled=!c[b.dataset.copia].length);$('maMotivo').textContent=c.repetido?'O trecho de '+S.info.rotO+' já existe por perto em '+D+': confira antes de repetir.':
     c.sugestao?'Um lado só removeu e o outro só acrescentou: a junção sugerida mantém as duas mudanças.':'Os dois lados mudaram o mesmo ponto.';
   $('maTxt').value=(MA.res[i]||[]).join('\n');estadoMa()}
 function estadoMa(){const n=MA.res.length,falta=MA.res.filter(x=>!x).length,marca=MA.res.some(x=>x&&x.some(t=>/^(<<<<<<<|\|\|\|\|\|\|\||>>>>>>>) /.test(t)));
@@ -513,6 +514,17 @@ function decidir(k){const c=MA.r.decisoes[MA.i],x={o:c.origem,d:c.destino,2:[...
 $('maO').onclick=()=>decidir('o');$('maD').onclick=()=>decidir('d');$('maOs2').onclick=()=>decidir('2');$('maSug').onclick=()=>decidir('s');
 $('maAnt').onclick=()=>decisao(MA.i-1);$('maProx').onclick=()=>decisao(MA.i+1);
 $('maTxt').addEventListener('input',()=>{const v=$('maTxt').value;MA.res[MA.i]=v.length?v.split('\n'):[];MA.op[MA.i]='';estadoMa()});
+// Copiar um dos três lados e colar em "Como vai ficar". Sem acesso à área de transferência, cola o que foi copiado aqui.
+let COPIADO='';
+document.querySelectorAll('#mMa [data-copia]').forEach(b=>b.onclick=async()=>{COPIADO=MA.r.decisoes[MA.i][b.dataset.copia].join('\n');
+  try{await navigator.clipboard.writeText(COPIADO)}catch(e){}
+  // Confirma no próprio ícone: o aviso flutuante cobriria o botão Aplicar.
+  if(b.dataset.ic)return;b.dataset.ic=b.innerHTML;b.textContent='✔';setTimeout(()=>{b.innerHTML=b.dataset.ic;delete b.dataset.ic},900)});
+$('maColar').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}t=(t||COPIADO).replace(/\r\n?/g,'\n');if(!MA)return;
+  if(!t){toast('Nada para colar: use o ícone de copiar de um dos lados.');return}
+  const c=$('maTxt'),a=c.selectionStart,z=c.selectionEnd,v=c.value;
+  // Colando no fim, o trecho entra numa linha nova.
+  c.setRangeText((a===v.length&&v&&!v.endsWith('\n')?'\n':'')+t,a,z,'end');c.focus();c.dispatchEvent(new Event('input'))};
 function fecharMa(){$('mMa').classList.remove('on');MA=null;focar()}
 $('maNao').onclick=fecharMa;
 $('maSim').onclick=()=>{if($('maSim').disabled)return;const {r,res}=MA,ls=r.linhas.slice();for(let i=res.length-1;i>=0;i--)ls.splice(r.decisoes[i].ini,r.decisoes[i].fim-r.decisoes[i].ini,...res[i]);fecharMa();
@@ -645,7 +657,7 @@ const PASSOS=[
  {s:'#btGravar',t:'Gravar',x:'Grava no arquivo (<b>Ctrl + S</b>), com a mesma codificação e o mesmo fim de linha. Antes, o original é copiado para a pasta <b>backup</b> do projeto. Depois, gere um novo inventário.'},
  {s:'#btDif',t:'Só Diferenças',x:'Esconde as linhas iguais e deixa só os trechos diferentes, com 3 linhas de contexto.'},
  {s:'#btLevar',t:'Levar Convertido',x:'Converte o que a origem mudou pelas regras do projeto e mostra a <b>prévia</b> no ponto exato do destino. Também pelo botão <b>⇒</b> do trecho ou <b>Alt + C</b>. <b>Decida</b> marca o que as regras não resolvem. Compile depois de gravar.'},
- {s:'#btMerge',t:'Merge Assistido',x:'Faz o arquivo inteiro de uma vez (<b>Alt + M</b>): tudo o que a origem mudou e não conflita entra no destino, já convertido. Você decide só os conflitos, com a base à vista: usar um lado, os dois ou a <b>junção sugerida</b>. <b>Criar Regra</b> ensina o Take3 a converter sozinho da próxima vez. Nada é gravado até você conferir e gravar.'},
+ {s:'#btMerge',t:'Merge Assistido',x:'Faz o arquivo inteiro de uma vez (<b>Alt + M</b>): tudo o que a origem mudou e não conflita entra no destino, já convertido. Você decide só os conflitos, com a base à vista: usar um lado, os dois ou a <b>junção sugerida</b>, ou copiar qualquer um dos três e colar em <b>Como vai ficar</b> para ajustar. <b>Criar Regra</b> ensina o Take3 a converter sozinho da próxima vez. Nada é gravado até você conferir e gravar.'},
  {s:'#btBase',t:'Ver Base',x:'Mostra como o trecho estava na base, antes das duas alterações. Ajuda a decidir os conflitos.'},
  {s:'#btTrava',t:'Travar a Origem',x:'Impede alterar e gravar a origem por aqui: só o destino muda. Vale para o projeto todo até você destravar.'},
  {s:'#grade',t:'Linhas',x:'Os trechos diferentes ficam coloridos, com o pedaço alterado da linha em destaque. <b>Clique em qualquer linha e digite</b>, dos dois lados. Espaços e TABs das pontas não contam como diferença. Use Shift + roda do mouse para rolar na horizontal.'},

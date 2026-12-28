@@ -561,11 +561,14 @@ async function historico(){
   <div class="kpis" style="margin-top:10px">${k(u.Total,'Itens comparados',a&&a.Total,'')}${k(u.ExigemAcao,'Exigem alguma ação',a&&a.ExigemAcao,'--warn')}${k(u.ArquivosConflito,'Arquivos com conflito',a&&a.ArquivosConflito,'--err')}${k(u.LinhasConflito,'Linhas em conflito',a&&a.LinhasConflito,'--err')}</div>
   <div class="acoes">${u.temHtml?`<a class="bt pri" href="${u.url}">Abrir o Relatório</a>`:''}${u.temCsv?`<a class="bt" href="${u.urlCsv}">Baixar CSV</a>`:''}${HIST.some(x=>x.temCsv)?`<button class="bt" id="btRefTodos" title="Gera de novo todas as execuções cujas pastas ainda existem, com a análise atual">Refazer Todos</button>`:''}</div>
   <table><thead><tr><th>Data</th><th>Versões (Base · Origem · Destino)</th><th class="n">Itens</th><th class="n">Exigem Ação</th><th class="n">Conflitos</th><th class="n">Linhas</th><th></th></tr></thead><tbody>`+
-  HIST.map((x,i)=>`<tr class="ex" data-i="${i}" title="Clique para ver as opções"><td>${esc(x.Data)}${i===0?'<span class="badge">Último</span>':''}${x.Metodo?'':'<span class="badge old" title="Gerado pelo Take3 antigo (PowerShell e Git): o tamanho dos conflitos era superestimado em arquivos grandes">Método antigo</span>'}</td>
+  HIST.map((x,i)=>`<tr class="ex" data-i="${i}" title="${x.temHtml?'Clique para abrir o relatório':'Clique para ver as opções'}"><td>${esc(x.Data)}${i===0?'<span class="badge">Último</span>':''}${x.Metodo?'':'<span class="badge old" title="Gerado pelo Take3 antigo (PowerShell e Git): o tamanho dos conflitos era superestimado em arquivos grandes">Método antigo</span>'}</td>
   <td><div class="ver">${esc(x.Base)}</div><div class="ver">${esc(x.D6)}</div><div class="ver">${esc(x.D13)}</div></td><td class="n">${fmt(x.Total)}</td><td class="n">${fmt(x.ExigemAcao)}</td><td class="n">${fmt(x.ArquivosConflito)}</td><td class="n">${fmt(x.LinhasConflito)}</td>
   <td class="b"><button class="mais-ex" aria-haspopup="menu" aria-label="Opções da execução de ${esc(x.Data)}">⋯</button></td></tr>`).join('')+'</tbody></table>';
   if($('btRefTodos'))$('btRefTodos').onclick=refazerTodos;
-  box.querySelectorAll('tr.ex').forEach(tr=>tr.onclick=e=>{e.stopPropagation();menuExecucao(tr,HIST[tr.dataset.i],e)});
+  // Clique abre o relatório; as opções ficam no botão ⋯ (ou no botão direito). Sem relatório, o clique abre as opções.
+  box.querySelectorAll('tr.ex').forEach(tr=>{const x=HIST[tr.dataset.i];
+    tr.onclick=e=>{e.stopPropagation();if(x.temHtml&&!e.target.closest('.mais-ex'))location.href=x.url;else menuExecucao(tr,x,e)};
+    tr.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();menuExecucao(tr,x,e)}});
 }
 function menuExecucao(tr,x,e){
   const aberto=tr.classList.contains('sel');fecharMenu();if(aberto)return;
@@ -574,7 +577,7 @@ function menuExecucao(tr,x,e){
   m.innerHTML=(x.temHtml?item('rel','Abrir o Relatório'):'')+(x.temCsv?item('csv','Baixar CSV')+item('ref','Refazer'):'')+item('exc','Excluir','perigo');
   document.body.append(m);tr.classList.add('sel');bt.setAttribute('aria-expanded','true');
   // Junto do clique; pelo teclado (sem posicao do mouse), junto do botao da linha.
-  const px=e.detail?e.clientX:rb.right-m.offsetWidth,py=e.detail?e.clientY+4:rb.bottom+4;
+  const px=e.clientX||rb.right-m.offsetWidth,py=e.clientY?e.clientY+4:rb.bottom+4;
   m.style.left=Math.max(8,Math.min(px,innerWidth-m.offsetWidth-8))+'px';
   m.style.top=(py+m.offsetHeight>innerHeight-8?Math.max(8,py-m.offsetHeight-8):py)+'px';
   m.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;fecharMenu();
@@ -631,7 +634,7 @@ const PASSOS=[
  {s:'#avisoEstr .warn-box',t:'Aviso de Estrutura',x:'Aparece quando as versões não têm os mesmos arquivos de código (renomeados, divididos ou movidos). O inventário compara pelo nome e pela pasta, então confira as pastas antes de gerar.'},
  {s:'#s-resultado',t:'Resultado e Histórico',x:'Depois de gerar, aqui aparecem os números e a variação desde a execução anterior. O relatório abre na própria janela e cada execução guarda também o <b>CSV</b> para o Excel. Nada é apagado sem você pedir.'},
  {s:'#btRefTodos',t:'Refazer Inventários',x:'Quando o Take3 melhora a análise, <b>Refazer</b> (no menu de cada linha da tabela) ou <b>Refazer Todos</b> geram de novo as execuções antigas com as mesmas pastas e opções, mantendo a data. Só funciona se as pastas ainda existirem. Melhorias só visuais não precisam disso: o relatório é montado na hora, sempre com o modelo atual.'},
- {s:'#resCard tr.ex',t:'Opções da Execução',x:'Clique em uma linha para <b>abrir o relatório</b>, <b>baixar o CSV</b>, <b>refazer</b> ou <b>excluir</b> aquela execução. Excluir pede confirmação e apaga só ela, com o relatório e o CSV.'},
+ {s:'#resCard tr.ex',t:'Opções da Execução',x:'Clique em uma linha para <b>abrir o relatório</b>. O botão <b>⋯</b> (ou o botão direito) traz <b>baixar o CSV</b>, <b>refazer</b> e <b>excluir</b> aquela execução. Excluir pede confirmação e apaga só ela, com o relatório e o CSV.'},
  {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro, no painel e nos relatórios. A escolha fica salva.'},
  {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio a qualquer momento, é só clicar aqui.'},
  {s:'#btEnc',t:'Encerrar o Take3',x:'Desliga o servidor interno do Take3. Os relatórios já gerados continuam na pasta <b>dados</b> e abrem mesmo sem o programa aberto. Pronto, agora é com você!'}

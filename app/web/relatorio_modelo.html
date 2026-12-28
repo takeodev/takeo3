@@ -144,6 +144,12 @@ th[title]{text-decoration:underline dotted var(--mute)}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.it{cursor:pointer}tr.it:hover td{background:var(--panel2)}
 tr.it.ab td{background:var(--panel2);border-bottom-color:transparent}
+.arq{position:relative}td.arq.cm{padding-right:38px}
+.op{border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:7px;width:26px;height:24px;font-size:17px;line-height:1;padding:0;flex:none}
+.op:hover,.op:focus-visible{background:var(--panel2);color:var(--ink)}.arq .op{position:absolute;right:6px;top:6px}
+.no .op{visibility:hidden;position:sticky;right:0;background:var(--card)}.no:hover .op,.no.sel .op,.no:focus-within .op{visibility:visible}
+.mnu{position:fixed;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px;min-width:230px;display:flex;flex-direction:column}
+.mnu button{border:0;background:none;color:var(--ink);text-align:left;padding:7px 10px;border-radius:7px;cursor:pointer}.mnu button:hover,.mnu button:focus-visible{background:var(--panel2)}
 .arq b{display:block;word-break:break-all}.arq small{color:var(--mute);word-break:break-all}
 td.cl{white-space:nowrap}
 .det td{background:var(--panel2);padding:4px 14px 14px}
@@ -678,13 +684,35 @@ function desenharArquivos(){
     return '<li role="treeitem" aria-expanded="'+(fs?ab:'')+'"><div class="no'+(F.pasta===n.cam?' sel':'')+'" data-cam="'+esc(n.cam)+'">'+
       '<button class="car'+(fs?'':' vz')+'" data-t="1" aria-label="'+(ab?'Recolher':'Expandir')+'" tabindex="'+(fs?0:-1)+'">'+(ab?'▾':'▸')+'</button>'+
       '<button class="nm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>'+
-      '<span>'+esc(n.nome)+'</span><span class="pq" title="pendentes / itens">'+(p&&p<t?'<b>'+fmt(p)+'</b> / ':'')+fmt(t)+'</span></button></div>'+
+      '<span>'+esc(n.nome)+'</span><span class="pq" title="pendentes / itens">'+(p&&p<t?'<b>'+fmt(p)+'</b> / ':'')+fmt(t)+'</span></button>'+(noTake3&&!raiz?'<button class="op" title="Opções da pasta" aria-label="Opções da pasta '+esc(n.nome)+'" aria-haspopup="menu">⋯</button>':'')+'</div>'+
       (fs&&ab?'<ul role="group">'+fs+'</ul>':'')+'</li>'};
   $('arvore').innerHTML='<ul>'+no(RAIZ,true)+'</ul>';
   $('arvore').querySelectorAll('.no').forEach(d=>{const cam=d.dataset.cam;
     d.querySelector('.car').onclick=()=>{abertas.has(cam)?abertas.delete(cam):abertas.add(cam);desenharArquivos()};
-    d.querySelector('.nm').onclick=()=>{F.pasta=cam;abertas.add(cam);F.aberto='';desenharArquivos()}});
+    d.querySelector('.nm').onclick=()=>{F.pasta=cam;abertas.add(cam);F.aberto='';desenharArquivos()};
+    if(noTake3&&cam){const bt=d.querySelector('.op');bt.onclick=e=>{e.stopPropagation();opcoes(itensPasta(cam),bt,e)};d.oncontextmenu=e=>{e.preventDefault();opcoes(itensPasta(cam),bt,e)}}});
   desenharLista(v)}
+// Opções de um arquivo ou pasta (botão ⋯ ou botão direito): resolver sem abrir o comparador, ou tirar da comparação.
+const itensArquivo=r=>{const x=[],e=extDe(r);
+  if(exigeAcao(r))x.push(['Marcar como Resolvido',()=>resolver([r.Arquivo],true)]);else if(r.Classe==='A-resolvido')x.push(['Voltar a Pendente',()=>resolver([r.Arquivo],false)]);
+  x.push(['Ignorar este arquivo',()=>{addIgn(padroesArq(r),nomeDe(r.Arquivo));desenharArquivos()}]);
+  if(e)x.push(['Ignorar todos os *'+e,()=>{addIgn(['*'+e],'todos os *'+e);desenharArquivos()}]);return x};
+const itensPasta=cam=>{const pre=cam.toLowerCase()+'\\',dentro=rows.filter(r=>String(r.Arquivo).toLowerCase().startsWith(pre)),x=[];
+  const lote=(l,v,tit,txt)=>{if(l.length)x.push([tit+' ('+fmt(l.length)+')',async()=>{if(await perguntar(tit,fmt(l.length)+' arquivo(s) de '+cam+' '+txt,tit))await resolver(l.map(r=>r.Arquivo),v)}])};
+  lote(dentro.filter(exigeAcao),true,'Marcar como Resolvidos','saem do que exige ação sem que nada seja gravado neles. Se a origem ou o destino mudar, voltam a pendentes.');
+  lote(dentro.filter(r=>r.Classe==='A-resolvido'),false,'Voltar a Pendente','voltam a exigir ação.');
+  x.push(['Ignorar esta pasta',()=>{addIgn([cam+'\\*'],'pasta '+cam);desenharArquivos()}]);return x};
+let MNU=null;
+function fecharOpcoes(){if(!MNU)return;MNU.m.remove();MNU.bt.removeAttribute('aria-expanded');MNU=null}
+function opcoes(itens,bt,e){fecharOpcoes();const m=el('div',{className:'mnu'});m.setAttribute('role','menu');
+  itens.forEach(([t,f])=>{const b=el('button',{type:'button'},esc(t));b.setAttribute('role','menuitem');b.onclick=()=>{fecharOpcoes();f()};m.append(b)});
+  document.body.append(m);bt.setAttribute('aria-expanded','true');MNU={m,bt};const rb=bt.getBoundingClientRect();
+  // Junto do clique; pelo teclado (sem posição do mouse), junto do botão.
+  const px=e.clientX||rb.left,py=e.clientY?e.clientY+4:rb.bottom+4;
+  m.style.left=Math.max(8,Math.min(px,innerWidth-m.offsetWidth-8))+'px';m.style.top=(py+m.offsetHeight>innerHeight-8?Math.max(8,py-m.offsetHeight-8):py)+'px';
+  m.querySelector('button').focus()}
+addEventListener('pointerdown',e=>{if(MNU&&!MNU.m.contains(e.target))fecharOpcoes()},true);addEventListener('scroll',fecharOpcoes,true);
+addEventListener('keydown',e=>{if(MNU&&e.key==='Escape'){const b=MNU.bt;fecharOpcoes();b.focus()}});
 // Os arquivos da lista como está na tela: filtros, pasta escolhida e ordem.
 function listaAtual(v){v=v||visiveis();
   const pre=F.pasta?F.pasta.toLowerCase()+'\\':'';const lst=v.filter(r=>!pre||String(r.Arquivo).toLowerCase().startsWith(pre));
@@ -696,12 +724,15 @@ function desenharLista(v){const lst=listaAtual(v);
   if(!lst.length)tb.innerHTML='<tr><td class="vazio-t" colspan="'+COLS.length+'">Nenhum arquivo com estes filtros nesta pasta. Use <b>Limpar filtros</b> para ver tudo.</td></tr>';
   const frag=document.createDocumentFragment();
   lst.forEach(r=>{const l=letra(r.Classe),sub=pastaDe(r.Arquivo).slice(F.pasta?F.pasta.length+1:0);
-    const tr=el('tr',{className:'it'+(F.aberto===r.Arquivo?' ab':'')},'<td class="arq"><b>'+esc(nomeDe(r.Arquivo))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+
+    const tr=el('tr',{className:'it'+(F.aberto===r.Arquivo?' ab':'')},'<td class="arq'+(noTake3?' cm':'')+'"><b>'+esc(nomeDe(r.Arquivo))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+
+      (noTake3?'<button class="op" title="Marcar como resolvido ou ignorar" aria-label="Opções de '+esc(r.Arquivo)+'" aria-haspopup="menu">⋯</button>':'')+
       '</td><td class="cl">'+badgeCurto(r.Classe)+'</td><td>'+esc(acaoCurta(r))+'</td><td class="n">'+(r.Classe==='D-conflito'?fmt(num(r.Conflitos))+' blocos · '+
       fmt(num(r.LinConflito))+' linhas':'')+'</td><td>'+esc(lado(r))+'</td>');
     const cmp=comparavel(r);acess(tr,(cmp?'Comparar e Editar ':'Detalhes de ')+r.Arquivo);if(!cmp)tr.setAttribute('aria-expanded',F.aberto===r.Arquivo);
     if(ignorado(r.Arquivo)){tr.classList.add('ign');tr.querySelector('.arq b').insertAdjacentHTML('afterend','<span class="tagIgn">será ignorado</span>')}
     tr.onclick=()=>{if(cmp){F.aberto=r.Arquivo;desenharLista();comparar(r);return}F.aberto=F.aberto===r.Arquivo?'':r.Arquivo;desenharLista()};frag.append(tr);
+    if(noTake3){const bt=tr.querySelector('.op');bt.onclick=e=>{e.stopPropagation();opcoes(itensArquivo(r),bt,e)};bt.onkeydown=e=>e.stopPropagation();
+      tr.oncontextmenu=e=>{e.preventDefault();opcoes(itensArquivo(r),bt,e)}}
     if(F.aberto===r.Arquivo&&!cmp){const dt=detalhe(r);
       dt.querySelectorAll('[data-res]').forEach(b=>b.onclick=e=>{e.stopPropagation();resolver([r.Arquivo],b.dataset.res==='1')});
       dt.querySelectorAll('[data-ign]').forEach(b=>b.onclick=e=>{e.stopPropagation();
@@ -974,9 +1005,9 @@ $('mrSim').onclick=async()=>{if(!refOk)return;$('mRefazer').classList.remove('on
      antes:()=>ir('arquivos')},
    {s:'#btFora',t:'Fora da Comparação',x:'Deixe arquivos ou padrões (ex.: <b>*.ini</b>) fora da comparação, ou tire da lista o que deve voltar. Depois escolha <b>Atualizar Este Inventário</b> ou gerar um novo. Também dá para ignorar um arquivo pelo detalhe dele. '+
      'Depois, <b>Gerar Novo Inventário</b> refaz o inventário na hora, com a mesma configuração.',antes:()=>ir('arquivos')},
-   {s:'#arvore',t:'Pastas',x:'As pastas do projeto, como no Explorer. O número em destaque é o de <b>pendentes</b>; o outro, o total de itens. Clique para abrir a pasta.',
+   {s:'#arvore',t:'Pastas',x:'As pastas do projeto, como no Explorer. O número em destaque é o de <b>pendentes</b>; o outro, o total de itens. Clique para abrir a pasta. O botão <b>⋯</b> (ou o botão direito) marca os pendentes dela como resolvidos ou ignora a pasta.',
      antes:()=>ir('arquivos')},
-   {s:'#lista',t:'Arquivos da Pasta',x:'Os arquivos da pasta escolhida (e das subpastas). <b>Clique em um arquivo</b> para abrir o Comparar e Editar; nos que não são de texto, aparecem os detalhes. Clique no título da coluna para ordenar.',
+   {s:'#lista',t:'Arquivos da Pasta',x:'Os arquivos da pasta escolhida (e das subpastas). <b>Clique em um arquivo</b> para abrir o Comparar e Editar; nos que não são de texto, aparecem os detalhes. O botão <b>⋯</b> (ou o botão direito) marca como <b>resolvido</b> ou <b>ignora</b> sem abrir o arquivo. Clique no título da coluna para ordenar.',
      antes:()=>ir('arquivos')},
    {s:'#lista',t:'Comparar e Editar',x:'Ao clicar em um arquivo de texto, o <b>Comparar e Editar</b> abre outra aba com a situação, o que fazer e os dois lados, como no WinMerge: '+
      'dá para copiar trechos nos dois sentidos, editar e gravar (com backup).',antes:()=>ir('arquivos')},

@@ -5,12 +5,16 @@
 
 - [Add] Perfis de outras linguagens (C#, Dart...) em "_app\perfis_" quando houver uso.
 
-## 2.1.0 (em desenvolvimento)
+## 2.1.0
 
 - [Add] Comparador: "_Merge Assistido_" aplica o arquivo inteiro, já convertido, e pede só as decisões, com a base à vista.
 - [Add] Merge assistido: sugere a junção pronta quando um lado só removeu e o outro só acrescentou ("**Sugerir**").
 - [Add] Relatório: "_Merge Assistido_" do projeto grava os arquivos sem conflito, com backup, e abre os demais para decidir.
 - [Add] Merge do projeto copia arquivos novos e binários da origem para o destino ("**Merge.Aplicar**").
+- [Add] Merge assistido: ícone de copiar na origem, na base e no destino, e de colar em "_Como vai ficar_".
+- [Improve] Histórico: clique na linha abre o relatório; as opções ficam no botão ⋯ ou no botão direito.
+- [Add] Relatório: opções em cada arquivo e pasta (⋯ ou botão direito) para marcar como resolvido ou ignorar.
+- [Remove] Balão "_Take3 em execução_" do Windows ao iniciar; o ícone na bandeja continua.
 - [Fix] Gravar recusa texto com marcador de conflito ("**Comparador.Marcador**").
 - [Fix] Backup: duas gravações no mesmo segundo não trocam mais o mesmo arquivo ("**Comparador.Guardar**").
 - [Add] "_Marcar como Resolvido_": o arquivo sai do que exige ação até a origem ou o destino mudar ("**Resolvidos**").

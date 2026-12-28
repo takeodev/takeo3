@@ -111,9 +111,6 @@ namespace Take3
             try { ic = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { ic = SystemIcons.Application; }
             icone = new NotifyIcon { Icon = ic, Text = "Take3 · inventário de merge em 3 vias", ContextMenuStrip = menu, Visible = true };
             icone.DoubleClick += delegate { AbrirPainel(porta); };
-            icone.BalloonTipTitle = "Take3 em execução";
-            icone.BalloonTipText = "O painel abriu no navegador. Para encerrar, use o botão Encerrar no painel ou este ícone.";
-            icone.ShowBalloonTip(4000);
         }
 
         /// <summary>Chamado pelo painel (botao Encerrar): responde ao navegador e fecha logo depois.</summary>
