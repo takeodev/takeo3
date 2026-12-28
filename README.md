@@ -57,8 +57,13 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 - Painel no navegador com servidor interno só local (`127.0.0.1`), sem janela de prompt e com botão **Encerrar o Take3**.
 - Identificação automática do projeto, da linguagem e da geração de cada pasta.
 - Projetos separados, cada um com histórico, relatórios e configuração próprios (renomear, arquivar e excluir).
-- Relatório em arquivo HTML único (abre em qualquer micro), com tabela para o Excel (CSV).
-- Evolução entre execuções: vermelho é mais trabalho, verde é menos.
+- Relatório montado na hora com o modelo atual (melhorias visuais valem para os inventários antigos), exportável em HTML único.
+- Histórico leve: guarda só o CSV e as opções de cada execução, sem copiar os fontes.
+- Excluir do histórico as execuções que não interessam mais.
+- Refazer inventários antigos com a análise atual, enquanto as pastas das versões existirem.
+- Evolução real entre execuções: o que foi resolvido, o que diminuiu e o que continua pendente.
+- Comparador lado a lado (origem x destino, com a base nos bastidores): copiar trechos nos dois sentidos, editar e gravar com backup.
+- Conversão por regras (`conversao.json` do perfil e do projeto) ao levar um trecho da origem para o destino, com prévia.
 - Comparação e junção em 3 vias próprias (diff mínimo, equivalente a `git diff --minimal`).
 - Tema claro e escuro, Tour guiado no painel e no relatório.
 - Perfis de linguagem em arquivos JSON, sem recompilar.
@@ -130,7 +135,7 @@ O `Take3.exe` é gerado na raiz. Feche o Take3 antes de compilar.
 
 ## <span id="7-notas"></span> 7. Notas Importantes
 
-- O Take3 **nunca altera** os fontes comparados.
+- O inventário **só lê** os fontes. Eles só mudam quando você grava no comparador, e o original vai antes para o backup do projeto.
 - Funciona 100% local: não usa internet, CDN nem telemetria. A pasta `dados` guarda nomes de arquivos dos seus projetos;
   não a publique nem a envie para terceiros.
 - O executável ainda não tem assinatura digital: o Windows (SmartScreen) ou o antivírus pode perguntar na primeira vez.

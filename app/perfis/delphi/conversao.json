@@ -1,0 +1,40 @@
+{
+  "comentario": "tipo: auto (converte), destaque (converte e pede conferencia), aviso (so avisa) ou desligada. onde: codigo, uses, registro (packed record) ou diretiva. Use 'mapa' (nome: novo) ou 'de' (expressao regular) e 'para'. No projeto, o mesmo id substitui a regra do perfil.",
+  "regras": [
+    {
+      "id": "units-clx",
+      "nome": "Unit CLX para FMX",
+      "tipo": "auto",
+      "onde": "uses",
+      "motivo": "",
+      "mapa": {
+        "QForms": "FMX.Forms",
+        "QDialogs": "FMX.Dialogs",
+        "QGraphics": "FMX.Graphics",
+        "QControls": "FMX.Controls",
+        "QStdCtrls": "FMX.StdCtrls"
+      }
+    },
+    {
+      "id": "units-clx-outras",
+      "nome": "Unit CLX sem par definido",
+      "tipo": "aviso",
+      "onde": "uses",
+      "motivo": "Escolha a unit FMX conforme os componentes usados.",
+      "de": "(?<![\\w.])Q(?:ExtCtrls|Types|ComCtrls|Menus|Grids|Buttons|Mask|ImgList|CheckLst|Printers|Clipbrd|Consts|ActnList|DBCtrls|DBGrids|Search|Std|t)\\b"
+    },
+    {
+      "id": "estilo-fonte",
+      "nome": "Estilo de fonte",
+      "tipo": "auto",
+      "onde": "codigo",
+      "motivo": "",
+      "mapa": {
+        "fsBold": "TFontStyle.fsBold",
+        "fsItalic": "TFontStyle.fsItalic",
+        "fsUnderline": "TFontStyle.fsUnderline",
+        "fsStrikeOut": "TFontStyle.fsStrikeOut"
+      }
+    }
+  ]
+}

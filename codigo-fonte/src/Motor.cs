@@ -19,6 +19,10 @@ namespace Take3
         public List<string> Excluir = new List<string>();
         /// <summary>Pasta de dados do projeto (resultados, historico, trabalho).</summary>
         public string PastaProjeto = "";
+        /// <summary>Refazer: nome do relatorio (inventario_*.html) a substituir, mantendo a data original da execucao.</summary>
+        public string Substituir = "";
+        /// <summary>Nao grava trabalho\merge (refazer uma execucao que nao e a mais recente).</summary>
+        public bool SemMerge;
     }
 
     internal sealed class Progresso
@@ -115,8 +119,8 @@ namespace Take3
 
             // 2) Compara e classifica.
             string pastaRes = Path.Combine(op.PastaProjeto, "resultados");
-            string pastaMerge = Path.Combine(op.PastaProjeto, "trabalho", "merge");
-            if (Directory.Exists(pastaMerge)) Directory.Delete(pastaMerge, true);
+            string pastaMerge = op.SemMerge ? null : Path.Combine(op.PastaProjeto, "trabalho", "merge");
+            if (pastaMerge != null && Directory.Exists(pastaMerge)) Directory.Delete(pastaMerge, true);
             Directory.CreateDirectory(pastaRes);
             var chaves = itens.Keys.OrderBy(x => x, StringComparer.Ordinal).ToList();
             var linhas = new List<Dictionary<string, object>>();
@@ -128,7 +132,7 @@ namespace Take3
 
             // 3) Gera CSV, historico e relatorio.
             Fase("Gerando o relatório", 92);
-            return Saidas(linhas, raizes, pastaRes);
+            return Saidas(linhas, raizes, entradas, pastaRes);
         }
 
         Versao Ler(string caminho, ref string tipo)
@@ -194,9 +198,12 @@ namespace Take3
                 else
                 {
                     ResultadoJuncao j = Diff.Juntar(ver[VB].Linhas, ver[VD].Linhas, ver[VO].Linhas, op.RotuloDestino, "BASE", op.RotuloOrigem);
-                    string destino = Path.Combine(pastaMerge, e.Rel);
-                    Directory.CreateDirectory(Path.GetDirectoryName(destino));
-                    File.WriteAllText(destino, string.Join("\r\n", j.Linhas) + "\r\n", Util.Utf8Bom);
+                    if (pastaMerge != null)
+                    {
+                        string destino = Path.Combine(pastaMerge, e.Rel);
+                        Directory.CreateDirectory(Path.GetDirectoryName(destino));
+                        File.WriteAllText(destino, string.Join("\r\n", j.Linhas) + "\r\n", Util.Utf8Bom);
+                    }
                     conf = j.Blocos;
                     confLin = j.LinhasConflito;
                     cls = j.Blocos == 0 ? "C-merge-automatico" : "D-conflito";
@@ -245,7 +252,7 @@ namespace Take3
             "LinConflito", "EncBase", "EncD6", "EncD13", "EolD6", "EolD13", "ExtD6", "ExtD13", "KbD6", "KbD13"
         };
 
-        static readonly string[] ColunasHist =
+        internal static readonly string[] ColunasHist =
         {
             "Data", "Base", "D6", "D13", "Total", "ExigemAcao", "ArquivosConflito", "BlocosConflito", "LinhasConflito", "Relatorio",
             "A", "B", "C", "D", "E", "F", "N", "R", "X", "Metodo"
@@ -265,90 +272,74 @@ namespace Take3
             return leaf.Equals("fontes", StringComparison.OrdinalIgnoreCase) ? Path.GetFileName(Path.GetDirectoryName(fontes)) : leaf;
         }
 
-        Dictionary<string, object> Saidas(List<Dictionary<string, object>> linhas, string[] raizes, string pastaRes)
+        Dictionary<string, object> Saidas(List<Dictionary<string, object>> linhas, string[] raizes, string[] entradas, string pastaRes)
         {
             DateTime agora = DateTime.Now;
-            string stamp = agora.ToString("yyyy-MM-dd_HHmm"), st0 = stamp;
-            int n = 2;
-            while (File.Exists(Path.Combine(pastaRes, "inventario_" + stamp + ".csv"))) stamp = st0 + "_" + (n++);
-            string csv = Path.Combine(pastaRes, "inventario_" + stamp + ".csv");
-            string html = Path.Combine(pastaRes, "inventario_" + stamp + ".html");
-
-            // Inventario anterior (secao Evolucao).
-            var anteriorArq = Directory.GetFiles(pastaRes, "inventario_*.csv").OrderBy(x => Path.GetFileName(x), StringComparer.Ordinal).LastOrDefault();
-            Util.GravarCsv(csv, Colunas, linhas.Cast<IDictionary<string, object>>());
-            var diff = new List<Dictionary<string, object>>();
-            Dictionary<string, object> anterior = null;
-            if (anteriorArq != null)
+            string stamp, data;
+            Dictionary<string, object> metaAnt = null;
+            if (op.Substituir.Length > 0)
             {
-                var prev = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-                foreach (var r in Util.LerCsv(anteriorArq)) if (r.ContainsKey("Arquivo")) prev[r["Arquivo"]] = r;
-                anterior = new Dictionary<string, object>
-                {
-                    { "arquivo", Path.GetFileName(anteriorArq) },
-                    { "data", Path.GetFileNameWithoutExtension(anteriorArq).Substring("inventario_".Length) }
-                };
-                var vistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var r in linhas)
-                {
-                    string arq = (string)r["Arquivo"];
-                    vistos.Add(arq);
-                    Dictionary<string, string> o;
-                    string lin = Convert.ToString(r["LinConflito"], CultureInfo.InvariantCulture);
-                    if (!prev.TryGetValue(arq, out o))
-                        diff.Add(Linha(arq, "(nao existia)", (string)r["Classe"], "", lin));
-                    else if (o["Classe"] != (string)r["Classe"] || Valor(o, "LinConflito") != lin)
-                        diff.Add(Linha(arq, o["Classe"], (string)r["Classe"], Valor(o, "LinConflito"), lin));
-                }
-                foreach (var kv in prev)
-                    if (!vistos.Contains(kv.Key)) diff.Add(Linha(kv.Value["Arquivo"], kv.Value["Classe"], "(nao existe mais)", Valor(kv.Value, "LinConflito"), ""));
+                // Refazer: mesmo nome de arquivo e mesma data da execucao original.
+                stamp = Relatorio.Raiz(op.Substituir).Substring("inventario_".Length);
+                metaAnt = Relatorio.Meta(op.PastaProjeto, op.Substituir);
+                data = Util.Str(metaAnt, "data");
+                if (data.Length == 0) data = agora.ToString("yyyy-MM-dd HH:mm");
             }
+            else
+            {
+                stamp = agora.ToString("yyyy-MM-dd_HHmm");
+                string st0 = stamp;
+                int n = 2;
+                while (File.Exists(Path.Combine(pastaRes, "inventario_" + stamp + ".csv"))) stamp = st0 + "_" + (n++);
+                data = agora.ToString("yyyy-MM-dd HH:mm");
+            }
+            string csv = Path.Combine(pastaRes, "inventario_" + stamp + ".csv");
+            string html = "inventario_" + stamp + ".html";
+            Util.GravarCsv(csv, Colunas, linhas.Cast<IDictionary<string, object>>());
 
-            // Historico: uma linha por execucao.
+            // Dados da execucao: o relatorio e montado a partir deles e do CSV (Relatorio.Montar); servem tambem para refazer.
+            var meta = new Dictionary<string, object>
+            {
+                { "data", data }, { "gerado", Relatorio.DataBr(data) }, { "projeto", op.Projeto }, { "rotO", op.RotuloOrigem },
+                { "rotD", op.RotuloDestino }, { "modo", op.Modo }, { "pacote", op.SomentePacote }, { "titulo", op.Titulo },
+                { "perfilId", perfil.Id }, { "perfil", perfil.Nome }, { "excluir", op.Excluir }, { "metodo", Metodo }, { "versaoTake3", App.Versao },
+                { "entradas", new Dictionary<string, object> { { "base", entradas[VB] }, { "origem", entradas[VO] }, { "destino", entradas[VD] } } },
+                // Tambem relativo a pasta do Take3: refazer acha as pastas se o Take3 e os fontes mudarem juntos de lugar (outro disco ou micro).
+                { "entradasRel", new Dictionary<string, object> { { "base", Util.Relativo(entradas[VB]) }, { "origem", Util.Relativo(entradas[VO]) },
+                    { "destino", Util.Relativo(entradas[VD]) } } },
+                { "caminhos", new Dictionary<string, object> { { "base", raizes[VB] }, { "origem", raizes[VO] }, { "destino", raizes[VD] } } },
+                { "versoes", new Dictionary<string, object> { { "base", NomeVersao(raizes[VB]) }, { "d6", NomeVersao(raizes[VO]) }, { "d13", NomeVersao(raizes[VD]) } } }
+            };
+            if (metaAnt != null)
+            {
+                meta["refeito"] = agora.ToString("dd/MM/yyyy HH:mm");
+                string vo = Util.Str(metaAnt, "versaoOriginal");
+                if (vo.Length == 0) vo = Util.Str(metaAnt, "versaoTake3");
+                if (vo.Length > 0) meta["versaoOriginal"] = vo;
+            }
+            Util.GravarJson(Path.Combine(pastaRes, "inventario_" + stamp + ".json"), meta);
+            // Relatorio gravado por versoes antigas: deixa de ser usado (o Take3 monta na hora).
+            string htmlAntigo = Path.Combine(pastaRes, html);
+            if (File.Exists(htmlAntigo)) File.Delete(htmlAntigo);
+
+            // Historico: uma linha por execucao (refazer substitui a linha no mesmo lugar).
             string histArq = Path.Combine(op.PastaProjeto, "historico.csv");
             var conf = linhas.Where(r => (string)r["Classe"] == "D-conflito").ToList();
             var h = new Dictionary<string, object>
             {
-                { "Data", agora.ToString("yyyy-MM-dd HH:mm") }, { "Base", NomeVersao(raizes[VB]) }, { "D6", NomeVersao(raizes[VO]) },
+                { "Data", data }, { "Base", NomeVersao(raizes[VB]) }, { "D6", NomeVersao(raizes[VO]) },
                 { "D13", NomeVersao(raizes[VD]) }, { "Total", linhas.Count },
                 { "ExigemAcao", linhas.Count(r => ExigeAcao((string)r["Classe"])) }, { "ArquivosConflito", conf.Count },
                 { "BlocosConflito", conf.Sum(r => Num(r["Conflitos"])) }, { "LinhasConflito", conf.Sum(r => Num(r["LinConflito"])) },
-                { "Relatorio", Path.GetFileName(html) }
+                { "Relatorio", html }
             };
             foreach (char l in "ABCDEFNRX") h[l.ToString()] = linhas.Count(r => ((string)r["Classe"]).Length > 0 && ((string)r["Classe"])[0] == l);
             h["Metodo"] = Metodo;
-            var hist = Util.LerCsv(histArq).Where(x => Valor(x, "Relatorio") != (string)h["Relatorio"])
-                .Select(x => x.ToDictionary(k => k.Key, k => (object)k.Value)).ToList();
-            hist.Add(h);
+            var hist = Util.LerCsv(histArq).Select(x => x.ToDictionary(k => k.Key, k => (object)k.Value)).ToList();
+            int pos = hist.FindIndex(x => Convert.ToString(x.ContainsKey("Relatorio") ? x["Relatorio"] : "") == html);
+            if (pos >= 0) hist[pos] = h;
+            else hist.Add(h);
             Util.GravarCsv(histArq, ColunasHist, hist.Cast<IDictionary<string, object>>());
-            var histJs = hist.Select(x => x.ToDictionary(k => k.Key, k => (object)Convert.ToString(k.Value, CultureInfo.InvariantCulture))).ToList();
-
-            // Relatorio HTML (arquivo unico, com imagens embutidas: abre em qualquer micro, sem o Take3).
-            string leia = Path.Combine(App.PastaApp, "LEIA-ME.txt");
-            string guia = "";
-            if (op.Modo == "migracao")
-            {
-                string g = Path.Combine(op.PastaProjeto, "guia-adaptacao.html");
-                if (!File.Exists(g)) g = perfil.GuiaCaminho();
-                if (g.Length > 0 && File.Exists(g)) guia = File.ReadAllText(g, Encoding.UTF8);
-            }
-            var info = new Dictionary<string, object>
-            {
-                { "gerado", agora.ToString("dd/MM/yyyy HH:mm") }, { "base", NomeVersao(raizes[VB]) }, { "d6", NomeVersao(raizes[VO]) },
-                { "d13", NomeVersao(raizes[VD]) }, { "readme", File.Exists(leia) ? File.ReadAllText(leia, Encoding.UTF8) : "" },
-                { "anterior", anterior }, { "projeto", op.Projeto }, { "rotO", op.RotuloOrigem }, { "rotD", op.RotuloDestino },
-                { "modo", op.Modo }, { "pacote", op.SomentePacote }, { "titulo", op.Titulo }, { "perfil", perfil.Nome },
-                { "temGuia", guia.Length > 0 }, { "versaoTake3", App.Versao },
-                { "pastaDados", "dados\\projetos\\" + Path.GetFileName(op.PastaProjeto) },
-                { "icone", Img("take3-256.png", "image/png") }, { "logo", Img("logo.png", "image/png") }, { "logoEscuro", Img("logo-escuro.png", "image/png") },
-                { "avatar", Img("avatar.jpg", "image/jpeg") }, { "foto", Img("foto.jpg", "image/jpeg") }
-            };
-            string tpl = File.ReadAllText(Path.Combine(App.PastaWeb, "relatorio_modelo.html"), Encoding.UTF8);
-            tpl = tpl.Replace("/*__DADOS__*/[]", Util.JsonScript(linhas)).Replace("/*__INFO__*/{}", Util.JsonScript(info))
-                .Replace("/*__HIST__*/[]", Util.JsonScript(histJs)).Replace("/*__DIFF__*/[]", Util.JsonScript(diff))
-                .Replace("<!--__GUIA__-->", guia)
-                .Replace("/*__TOUR__*/", File.ReadAllText(Path.Combine(App.PastaWeb, "tour.js"), Encoding.UTF8));
-            Util.GravarTexto(html, tpl, Util.Utf8);
 
             var resumo = new Dictionary<string, object>(h);
             resumo["Csv"] = Path.GetFileName(csv);
@@ -356,17 +347,6 @@ namespace Take3
         }
 
         static string Valor(Dictionary<string, string> d, string k) { string v; return d.TryGetValue(k, out v) ? v : ""; }
-
-        static Dictionary<string, object> Linha(string arq, string antes, string agora, string linAntes, string linAgora)
-        {
-            return new Dictionary<string, object> { { "Arquivo", arq }, { "Antes", antes }, { "Agora", agora }, { "LinAntes", linAntes }, { "LinAgora", linAgora } };
-        }
-
-        static string Img(string nome, string mime)
-        {
-            string f = Path.Combine(App.PastaWeb, "assets", nome);
-            return File.Exists(f) ? "data:" + mime + ";base64," + Convert.ToBase64String(File.ReadAllBytes(f)) : "";
-        }
     }
 }
 // Hash: a1acd94f9aa84f55e775a45efebc9cc2: 6db3a0d37641ce96c2ccd86fd5c24af0 | bac953e88f6d79514b0b6fc42eb6f3b7: 43a6da8ce435f585b4e067c2b153bc99

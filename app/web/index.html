@@ -7,6 +7,7 @@
 <title>Take3 · Painel</title>
 <link rel="icon" href="/favicon.ico">
 <style>
+[hidden]{display:none!important}
 :root{--bg:#f3f5f9;--panel:#fff;--panel2:#f7f9fc;--ink:#18212f;--mute:#5b6678;--line:#dde3ec;--acc:#2f6df6;--acc2:#7b6cff;--cy:#22b8ff;
   --ok:#14915f;--okbg:#e6f6ee;--err:#d23f3f;--errbg:#fdecec;--warn:#c27a00;--warnbg:#fff4de;--shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.06);
   --side:#101c33;--side2:#17274a;--sideink:#dbe5f7;--sidemute:#8fa3c7;--ring:rgba(47,109,246,.35)}
@@ -20,8 +21,18 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
 
 /* Barra lateral */
-aside{width:272px;flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:var(--sideink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:20px 16px;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
+aside{width:var(--asw,272px);transition:width .2s;overflow:hidden;flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:var(--sideink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:20px 16px;gap:14px}
+.topo{display:flex;align-items:center;gap:4px}
+.ib{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--sideink);cursor:pointer;flex:none}
+.ib:hover{background:rgba(255,255,255,.09)}.ib svg{width:20px;height:20px}
+html[data-menu=fechado]{--asw:76px}
+html[data-menu=fechado] aside{padding:16px 10px}
+html[data-menu=fechado] .topo{flex-direction:column;gap:10px}
+html[data-menu=fechado] .brand>div,html[data-menu=fechado] .side-t,html[data-menu=fechado] .rot,html[data-menu=fechado] .pj>span:not(.av),
+html[data-menu=fechado] .pjw .mais,html[data-menu=fechado] .autor>div,html[data-menu=fechado] .autor img.lg,html[data-menu=fechado] .arqh .rot{display:none}
+html[data-menu=fechado] .novo{padding:10px 0}html[data-menu=fechado] .sb{justify-content:center}html[data-menu=fechado] .pj{justify-content:center;padding:8px 0}
+html[data-menu=fechado] .autor{justify-content:center;background:transparent;padding:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px;min-width:0}
 .brand img{width:40px;height:40px;border-radius:10px}
 .brand .t3{font-size:26px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#8f82ff,#35c4ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
 .brand small{display:block;color:var(--sidemute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
@@ -83,6 +94,7 @@ h2{font-size:17px;margin:0 0 4px}
 .lig svg{width:34px;height:18px}
 .fonte{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:border-color .2s}
 .fonte:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.salvar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.nomeLbl{font-size:18px;font-weight:700;padding:6px 0}.fonte{cursor:pointer}.fonte:hover{border-color:var(--acc)}.fonte .campo{cursor:text}
 .fonte.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
 .fonte.er{border-color:color-mix(in srgb,var(--err) 55%,var(--line))}
 .fonte .tit{display:flex;align-items:center;gap:8px;margin-top:4px}
@@ -170,6 +182,9 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
 .badge.old{background:#9a6448}
 .vazio{color:var(--mute);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
 .vazio b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.warn-box{background:var(--warnbg);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.warn-box ul{margin:6px 0 0;padding-left:18px}.warn-box .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;font-size:12.5px}
+.warn-box code{font-size:12px;word-break:break-all}
 .err-box{background:var(--errbg);border:1px solid var(--err);border-radius:12px;padding:12px 14px;margin-top:12px}
 
 /* Avisos, modal e tour */
@@ -181,6 +196,9 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
 .modal .card{max-width:460px}
 .modal h3{margin:0 0 6px}.modal .bts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .bt.perigo{background:var(--err);border-color:var(--err);color:#fff}
+tr.ex{cursor:pointer}tr.ex:hover td,tr.ex.sel td{background:var(--panel2)}
+.mais-ex{border:0;background:transparent;color:var(--mute);cursor:pointer;border-radius:8px;width:30px;height:28px;font-size:18px;line-height:1}
+tr.ex:hover .mais-ex,tr.ex.sel .mais-ex{color:var(--ink)}
 .fim{max-width:560px;margin:14vh auto;text-align:center;color:var(--ink)}
 .fim .t3{font-size:54px;font-weight:800;background:linear-gradient(90deg,#8f82ff,#35c4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (max-width:1100px){.fontes{grid-template-columns:1fr}.lig{display:none}.dois{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.tipos,.avc{grid-template-columns:1fr}.avc .w2{grid-column:auto}}
@@ -190,14 +208,15 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
 </head>
 <body>
 <aside>
-  <div class="brand"><img src="/assets/take3-256.png" alt=""><div><span class="t3">Take3</span><small>Inventário de Merge em 3 Vias</small></div></div>
-  <button class="novo" id="btNovo" title="Começar uma comparação para outro projeto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nova Comparação</button>
+  <div class="topo"><button class="ib" id="btMenu" aria-expanded="true" title="Recolher o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="brand"><img src="/assets/take3-256.png" alt="Take3"><div><span class="t3">Take3</span><small>Inventário de Merge em 3 Vias</small></div></div></div>
+  <button class="novo" id="btNovo" title="Começar uma comparação para outro projeto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="rot">Nova Comparação</span></button>
   <div class="side-t">Projetos</div>
   <div id="projs" data-tour="projs"></div>
   <div class="side-bt">
-    <button class="sb" id="btTema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span id="tTema">Tema Escuro</span></button>
-    <button class="sb" id="btTour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg>Tour Guiado</button>
-    <button class="sb enc" id="btEnc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.4 6.6a8 8 0 1011.2 0"/></svg>Encerrar o Take3</button>
+    <button class="sb" id="btTema" title="Tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span class="rot" id="tTema">Tema Escuro</span></button>
+    <button class="sb" id="btTour" title="Tour Guiado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg><span class="rot">Tour Guiado</span></button>
+    <button class="sb enc" id="btEnc" title="Encerrar o Take3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.4 6.6a8 8 0 1011.2 0"/></svg><span class="rot">Encerrar o Take3</span></button>
     <div class="autor"><img class="av" src="/assets/avatar.jpg" alt=""><div><small>Criado por</small><b>Takeo</b></div><img class="lg" src="/assets/logo-escuro.png" alt="FTM Takeo"></div>
   </div>
 </aside>
@@ -242,8 +261,7 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
       <div class="dois">
         <div data-tour="nome">
           <label class="l" for="nome">Nome do Projeto</label>
-          <input class="campo" id="nome" list="listaProj" placeholder="Identificado pelas pastas" autocomplete="off">
-          <datalist id="listaProj"></datalist>
+          <div class="nomeLbl" id="nomeLbl" hidden></div><span id="nomeInp"><input class="campo" id="nome" placeholder="Identificado pelas pastas" autocomplete="off"></span>
           <div class="dica" id="nomeDica"></div>
           <div id="chips" style="margin-top:8px"></div>
         </div>
@@ -271,6 +289,7 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
             <input class="campo" id="excluir" spellcheck="false" placeholder="Ex.: Backup*, *.tmp">
             <div class="dica">Separe por vírgula. <b>*</b> vale por qualquer sequência de letras e <b>?</b> por uma letra. O padrão é comparado com o caminho dentro da pasta: <b>Backup*</b> ignora tudo que começa com Backup; <b>*.tmp</b> ignora todos os arquivos .tmp.</div>
           </div>
+          <div class="w2 salvar"><button class="bt" id="btSalvar" type="button">Salvar Ajustes</button><span class="dica" style="margin:0">Guarda estes ajustes e as três pastas no projeto, sem gerar o inventário. Eles também são salvos ao gerar.</span></div>
           <div class="w2">
             <label class="interr"><input type="checkbox" id="pacote"><span><b>Somente Pacote</b><span class="dica" style="display:block;margin-top:2px">Use quando a pasta de origem tem <b>apenas os arquivos alterados</b> (por exemplo, um colega enviou só o que mexeu). Sem esta opção, tudo o que não veio na origem apareceria como “removido”. Com ela, esses arquivos ficam como “fora do pacote” e não exigem ação.</span></span></label>
             <div class="exemplo"><div class="cab">Exemplo: um colega enviou só os 2 arquivos que alterou (a pasta de produção tem 4)</div>
@@ -281,6 +300,7 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
       </details>
     </div>
 
+    <div id="avisoEstr"></div>
     <div class="cta" id="cta">
       <div class="checks" id="checks"></div>
       <button class="bt pri gerar" id="btGerar" title="Atalho: Ctrl + Enter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Gerar Inventário</button>
@@ -291,7 +311,7 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
 
   <section id="s-resultado">
     <h2>Resultado e Histórico <span id="histNome" style="color:var(--mute);font-weight:400"></span></h2>
-    <p class="sub">Cada execução gera um relatório completo (HTML) e a tabela para o Excel (CSV). Nada é apagado.</p>
+    <p class="sub">Cada execução gera um relatório completo (HTML) e a tabela para o Excel (CSV). Nada é apagado sem você pedir.</p>
     <div class="card" id="resCard"></div>
   </section>
 </main>
@@ -301,6 +321,14 @@ td.b{white-space:nowrap;text-align:right}td.b .bt{margin-left:4px}
   <h3>Encerrar o Take3?</h3>
   <p>O servidor interno será desligado e este painel deixará de responder. Os relatórios gerados continuam na pasta <b>dados</b> e abrem sem o Take3.</p>
   <div class="bts"><button class="bt" id="mNao">Cancelar</button><button class="bt perigo" id="mSim">Encerrar</button></div>
+</div></div>
+<div class="modal" id="modalProg" role="alertdialog" aria-live="polite"><div class="card" style="text-align:center;min-width:380px">
+  <h3 id="mgTit">Refazendo Inventários</h3><div class="prog" style="display:block;margin-top:12px"><div class="barra"><div id="mgBarra"></div></div>
+  <div class="txt" id="mgTxt">Iniciando</div></div><p class="dica">Os fontes só são lidos. Pode levar alguns minutos.</p>
+</div></div>
+<div class="modal" id="modalRef"><div class="card" style="max-width:620px">
+  <h3 id="mrTit">Refazer Inventário</h3><div id="mrCorpo"></div>
+  <div class="bts"><button class="bt" id="mrNao">Cancelar</button><button class="bt pri" id="mrSim">Refazer</button></div>
 </div></div>
 <div class="modal" id="modalProj"><div class="card">
   <h3 id="mpTit"></h3><div id="mpCorpo"></div>
@@ -319,7 +347,7 @@ async function api(rota,dados){
   if(!r.ok)throw new Error(j&&j.erro||('Erro '+r.status));return j}
 function toast(m,ok){const t=document.createElement('div');t.className='toast'+(ok?' ok':'');t.textContent=m;$('toasts').append(t);setTimeout(()=>t.remove(),ok?3500:7000)}
 
-let ESTADO=null,IDENT=null,SAVED=null,nomeManual=false,tId=null,tProg=null,HIST=[],rodando=false;
+let ESTADO=null,IDENT=null,SAVED=null,nomeManual=false,projAtual=null,tId=null,tProg=null,HIST=[],rodando=false;
 const PREF={};
 const campos=()=>({base:$('pBase').value.trim(),origem:$('pOrigem').value.trim(),destino:$('pDestino').value.trim()});
 const modoAtual=()=>document.querySelector('input[name=modo]:checked')?.value||'migracao';
@@ -328,6 +356,12 @@ const modoAtual=()=>document.querySelector('input[name=modo]:checked')?.value||'
 function aplicarTema(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('take3.tema',t)}catch(e){}$('tTema').textContent=t==='dark'?'Tema Claro':'Tema Escuro'}
 $('btTema').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';aplicarTema(t);api('preferencia',{chave:'tema',valor:t}).catch(()=>{})};
 
+/* ---------- Menu lateral retrátil (começa aberto) ---------- */
+function menu(e){document.documentElement.dataset.menu=e;$('btMenu').setAttribute('aria-expanded',e==='aberto');
+  $('btMenu').title=e==='aberto'?'Recolher o menu':'Abrir o menu';try{localStorage.setItem('take3.painel.menu',e)}catch(x){}}
+{let m=null;try{m=localStorage.getItem('take3.painel.menu')}catch(x){}menu(m==='fechado'?'fechado':'aberto')}
+$('btMenu').onclick=()=>menu(document.documentElement.dataset.menu==='fechado'?'aberto':'fechado');
+
 /* ---------- Carga inicial ---------- */
 async function carregar(){
   ESTADO=await api('estado');Object.assign(PREF,ESTADO.preferencias||{});
@@ -335,7 +369,7 @@ async function carregar(){
   const ult=ESTADO.projetos.find(p=>p.nome===ESTADO.ultimoProjeto);const sel=ESTADO.selecao||{};
   if(sel.base||sel.origem||sel.destino){$('pBase').value=sel.base||'';$('pOrigem').value=sel.origem||'';$('pDestino').value=sel.destino||''}
   else if(ult)aplicarConfig(ult.config);
-  if(ult){$('nome').value=ult.nome;nomeManual=true;SAVED=ult.config}
+  if(ult){$('nome').value=ult.nome;nomeManual=true;projAtual=ult.nome;SAVED=ult.config}
   await identificar(true);
   await historico();
   if(ESTADO.progresso&&ESTADO.progresso.rodando)acompanhar();
@@ -348,24 +382,24 @@ let mostrarArq=false;
 const dataCurta=s=>(s||'').slice(0,10).split('-').reverse().join('/');
 function itemProjeto(p){
   const w=document.createElement('div');w.className='pjw'+(p.arquivado?' arq':'');const atual=$('nome').value.trim().toLowerCase();
-  w.innerHTML=`<button class="pj${p.nome.toLowerCase()===atual?' on':''}"><span class="av">${esc(p.nome.charAt(0).toUpperCase())}</span><span><b>${esc(p.nome)}</b><small>${p.execucoes?plural(p.execucoes,'execução','execuções')+' · '+dataCurta(p.ultima):'sem execuções'}</small></span></button><button class="mais" aria-label="Opções do projeto ${esc(p.nome)}" aria-haspopup="true" aria-expanded="false">⋯</button>`;
-  w.querySelector('.pj').onclick=async()=>{$('nome').value=p.nome;nomeManual=true;aplicarConfig(p.config);SAVED=p.config;await identificar(true);await historico()};
+  w.innerHTML=`<button title="${esc(p.nome)}" class="pj${p.nome.toLowerCase()===atual?' on':''}"><span class="av">${esc(p.nome.charAt(0).toUpperCase())}</span><span><b>${esc(p.nome)}</b><small>${p.execucoes?plural(p.execucoes,'execução','execuções')+' · '+dataCurta(p.ultima):'sem execuções'}</small></span></button><button class="mais" aria-label="Opções do projeto ${esc(p.nome)}" aria-haspopup="true" aria-expanded="false">⋯</button>`;
+  w.querySelector('.pj').onclick=async()=>{$('nome').value=p.nome;nomeManual=true;projAtual=p.nome;aplicarConfig(p.config);SAVED=p.config;await identificar(true);await historico()};
   w.querySelector('.mais').onclick=e=>{e.stopPropagation();abrirMenu(w,p)};return w}
 function desenharProjetos(){
   const box=$('projs');box.innerHTML='';
-  $('listaProj').innerHTML=ESTADO.projetos.map(p=>`<option value="${esc(p.nome)}">`).join('');
   const ativos=ESTADO.projetos.filter(p=>!p.arquivado),arq=ESTADO.projetos.filter(p=>p.arquivado);
   if(!ESTADO.projetos.length){box.innerHTML='<div class="vazio-s">Os projetos aparecem aqui depois da primeira execução.</div>';return}
   if(!ativos.length)box.innerHTML='<div class="vazio-s">Nenhum projeto ativo.</div>';
   ativos.forEach(p=>box.append(itemProjeto(p)));
-  if(arq.length){const h=document.createElement('button');h.className='arqh';h.setAttribute('aria-expanded',mostrarArq);h.textContent=(mostrarArq?'▾ ':'▸ ')+'Arquivados ('+arq.length+')';h.onclick=()=>{mostrarArq=!mostrarArq;desenharProjetos()};box.append(h);if(mostrarArq)arq.forEach(p=>box.append(itemProjeto(p)))}}
-function fecharMenu(){document.querySelectorAll('.menu').forEach(m=>m.remove());document.querySelectorAll('.mais[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+  if(arq.length){const h=document.createElement('button');h.className='arqh';h.setAttribute('aria-expanded',mostrarArq);h.innerHTML=(mostrarArq?'▾ ':'▸ ')+'<span class="rot">Arquivados ('+arq.length+')</span>';h.title='Arquivados ('+arq.length+')';h.onclick=()=>{mostrarArq=!mostrarArq;desenharProjetos()};box.append(h);if(mostrarArq)arq.forEach(p=>box.append(itemProjeto(p)))}}
+function fecharMenu(){document.querySelectorAll('.menu').forEach(m=>m.remove());document.querySelectorAll('.mais[aria-expanded=true],.mais-ex[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));document.querySelectorAll('tr.ex.sel').forEach(t=>t.classList.remove('sel'))}
+addEventListener('scroll',()=>{if(document.querySelector('tr.ex.sel'))fecharMenu()},true);
 function abrirMenu(w,p){const aberto=w.querySelector('.mais').getAttribute('aria-expanded')==='true';fecharMenu();if(aberto)return;
   const bt=w.querySelector('.mais'),r=bt.getBoundingClientRect(),m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
   m.innerHTML=`<button role="menuitem" data-a="ren">Renomear</button><button role="menuitem" data-a="arq">${p.arquivado?'Restaurar':'Arquivar'}</button><button role="menuitem" class="perigo" data-a="exc">Excluir</button>`;
   document.body.append(m);m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';m.style.top=(r.bottom+4)+'px';bt.setAttribute('aria-expanded','true');
   m.onclick=e=>{const a=e.target.dataset.a;if(!a)return;fecharMenu();if(a==='ren')renomearProjeto(p);else if(a==='arq')arquivarProjeto(p);else excluirProjeto(p)};m.querySelector('button').focus()}
-document.addEventListener('click',fecharMenu);document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharMenu()});
+document.addEventListener('click',fecharMenu);document.addEventListener('keydown',e=>{if(e.key==='Escape'){fecharMenu();$('modalRef').style.display='none'}});
 function perguntar(titulo,corpo,ok,perigo,temInput){return new Promise(res=>{const m=$('modalProj');$('mpTit').textContent=titulo;$('mpCorpo').innerHTML=corpo;
   const sim=$('mpSim');sim.textContent=ok;sim.className='bt '+(perigo?'perigo':'pri');m.style.display='flex';
   const inp=temInput?$('mpIn'):null;if(inp){inp.focus();inp.select()}else sim.focus();
@@ -376,16 +410,16 @@ async function recarregarProjetos(){ESTADO=await api('estado');desenharProjetos(
 async function renomearProjeto(p){
   const v=await perguntar('Renomear Projeto',`<label class="l" for="mpIn">Novo nome</label><input class="campo" id="mpIn" value="${esc(p.nome)}" autocomplete="off"><div class="dica">A pasta do projeto também é renomeada. Os relatórios já gerados mantêm o nome antigo dentro deles.</div>`,'Renomear',false,true);
   if(v==null||!v.trim()||v.trim()===p.nome)return;
-  try{await api('projeto-renomear',{pasta:p.pasta,nome:v.trim()});if($('nome').value.trim().toLowerCase()===p.nome.toLowerCase()){$('nome').value=v.trim();nomeManual=true}
+  try{await api('projeto-renomear',{pasta:p.pasta,nome:v.trim()});if(projAtual&&projAtual.toLowerCase()===p.nome.toLowerCase()){$('nome').value=v.trim();nomeManual=true;projAtual=v.trim()}
     toast('Projeto renomeado.',true);await recarregarProjetos();await historico()}catch(e){toast(e.message)}}
 async function arquivarProjeto(p){
   try{await api('projeto-arquivar',{pasta:p.pasta,arquivado:!p.arquivado});toast(p.arquivado?'Projeto restaurado.':'Projeto arquivado. Ele continua guardado em "Arquivados".',true);await recarregarProjetos()}catch(e){toast(e.message)}}
 async function excluirProjeto(p){
   const v=await perguntar('Excluir Projeto',`<p>O projeto <b>${esc(p.nome)}</b> será excluído junto com todo o histórico e os relatórios. <b>Não é possível desfazer.</b></p><p class="dica">Prefere guardar sem perder nada? Use <b>Arquivar</b>.</p>`,'Excluir',true,false);
   if(!v)return;
-  try{await api('projeto-excluir',{pasta:p.pasta});if($('nome').value.trim().toLowerCase()===p.nome.toLowerCase()){$('nome').value='';nomeManual=false;SAVED=null;await identificar(false)}
+  try{await api('projeto-excluir',{pasta:p.pasta});if(projAtual&&projAtual.toLowerCase()===p.nome.toLowerCase()){$('nome').value='';nomeManual=false;projAtual=null;SAVED=null;await identificar(false)}
     toast('Projeto excluído.',true);await recarregarProjetos();await historico()}catch(e){toast(e.message)}}
-$('btNovo').onclick=()=>{['pBase','pOrigem','pDestino','nome'].forEach(i=>$(i).value='');nomeManual=false;SAVED=null;IDENT=null;
+$('btNovo').onclick=()=>{['pBase','pOrigem','pDestino','nome'].forEach(i=>$(i).value='');nomeManual=false;projAtual=null;SAVED=null;IDENT=null;
   ['dBase','dOrigem','dDestino'].forEach(i=>$(i).innerHTML='');identificar(false);historico();$('pBase').focus();scrollTo({top:0})};
 /* ---------- Identificação ---------- */
 function estadoCard(id,card,d,cam){
@@ -395,9 +429,20 @@ function estadoCard(id,card,d,cam){
   c.classList.add('ok');
   el.innerHTML=`<div class="vf"><span class="dot">✓</span><div><b>${esc(d.versao)}</b><small>${fmt(d.arquivos)} arquivos${d.produto?' · '+esc(d.produto):''}</small></div></div><div>${d.geracao?`<span class="tag g">${esc(d.geracao)}</span>`:''}${d.perfil?`<span class="tag">${esc(d.perfil)}</span>`:''}</div>`}
 
+/* Aviso antes de gerar: versões com arquivos de código diferentes (renomeados, divididos ou movidos) */
+function lados(){const e=IDENT&&IDENT.estrutura;if(!e)return[];
+  return[['destino','Destino',$('rotuloDestino').value||'Destino'],['origem','Origem',$('rotuloOrigem').value||'Origem']]
+    .filter(([k])=>e[k]&&e[k].nivel&&!(k==='origem'&&$('pacote').checked)).map(([k,n,r])=>({k,n,r,x:e[k]}))}
+function avisoEstrutura(){const box=$('avisoEstr');const ls=lados();if(!ls.length){box.innerHTML='';return}const e=IDENT.estrutura;
+  const lst=a=>a.length?'<ul>'+a.map(f=>'<li><code>'+esc(f)+'</code></li>').join('')+'</ul>':'<div class="dica">nenhum</div>';
+  box.innerHTML='<div class="warn-box" role="status"><b>Atenção: as versões não têm os mesmos arquivos de código</b>'+ls.map(({n,r,x})=>
+    `<p style="margin:8px 0 0">Só <b>${fmt(x.comum)} de ${fmt(e.base)}</b> arquivos de código da Base (${x.pct}%) existem no <b>${esc(n)} (${esc(r)})</b> com o mesmo nome e pasta.
+    ${fmt(x.qtSoBase)} vão aparecer como removidos e ${fmt(x.qtSoLado)} como novos.${x.movidos?` ${fmt(x.movidos)} existem com o mesmo nome em outra pasta.`:''}</p>
+    <div class="cols"><div>Só na Base (exemplos)${lst(x.soBase)}</div><div>Só no ${esc(n)} (exemplos)${lst(x.soLado)}</div></div>`).join('')+
+    '<p class="dica" style="margin-top:8px">O inventário compara arquivo por arquivo, pelo nome e pela pasta. Se a versão foi reorganizada (arquivos renomeados, divididos ou movidos), ele vai mostrar pouco para juntar. Confira se escolheu as pastas certas (por exemplo, a pasta <b>Fontes</b> no mesmo nível nas três versões).</p></div>'}
 async function identificar(manter){
   const c=campos();
-  try{IDENT=await api('identificar',c)}catch(e){return}
+  try{IDENT=await api('identificar',manter&&SAVED&&SAVED.excluir?{...c,excluir:SAVED.excluir}:c)}catch(e){return}
   estadoCard('dBase','card-base',IDENT.base,c.base);estadoCard('dOrigem','card-origem',IDENT.origem,c.origem);estadoCard('dDestino','card-destino',IDENT.destino,c.destino);
   const ps=$('perfil');const salvo=(manter&&SAVED&&SAVED.perfil)?SAVED.perfil:null;
   ps.innerHTML=IDENT.perfis.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');ps.value=salvo||IDENT.perfil||ps.value;
@@ -407,7 +452,7 @@ async function identificar(manter){
   $('rotuloOrigem').value=o.rotuloOrigem||'';$('rotuloDestino').value=o.rotuloDestino||'';$('titulo').value=o.titulo||'';$('pacote').checked=!!o.somentePacote;
   document.querySelector(`input[name=modo][value=${o.modo==='versoes'?'versoes':'migracao'}]`).checked=true;
   desenharRegras(o.excluir,usaSalvo?SAVED.regrasVistas:null);
-  atualizar();desenharProjetos();finalVisivel();
+  avisoEstrutura();atualizar();desenharProjetos();finalVisivel();
 }
 function desenharRegras(salvos,vistas){
   const regras=(IDENT&&IDENT.regras&&IDENT.regras[$('perfil').value])||[];
@@ -431,8 +476,8 @@ function atualizar(){
   $('rotB').textContent=modo==='migracao'?'Ponto de partida comum: a última versão que já foi incorporada no destino.':'Versão de onde os dois lados partiram.';
   $('rotO').textContent=modo==='migracao'?`Versão ${rO} que traz as alterações a levar.`:'Versão que traz as alterações a levar.';
   $('rotD').textContent=modo==='migracao'?`Versão ${rD} que vai receber as alterações.`:'Versão que vai receber as alterações.';
-  const ex=ESTADO&&ESTADO.projetos.find(p=>p.nome.toLowerCase()===nome.toLowerCase());
-  $('nomeDica').innerHTML=!nome?'Escolha as pastas para o Take3 identificar o projeto.':ex?'Projeto existente: o relatório mostra a evolução desde a última execução.':`Projeto novo: será criada a pasta <b>dados\\projetos\\${esc(nome)}</b>.`;
+  const ex=ESTADO&&ESTADO.projetos.find(p=>p.nome.toLowerCase()===nome.toLowerCase());$('nomeInp').hidden=!!projAtual;$('nomeLbl').hidden=!projAtual;$('nomeLbl').textContent=projAtual||'';
+  $('nomeDica').innerHTML=!nome?'Escolha as pastas para o Take3 identificar o projeto.':ex?'O relatório mostra a evolução desde a última execução.':`Projeto novo: será criada a pasta <b>dados\\projetos\\${esc(nome)}</b>.`;
   $('h1').textContent=nome||'Nova Comparação';$('histNome').textContent=nome?'· '+nome:'';
   const n=['base','origem','destino'].filter(k=>c[k]).length;
   const cks=[[ok,ok?'Três pastas válidas':`Pastas escolhidas: ${n} de 3`],[!!nome,nome?'Projeto nomeado':'Falta o nome do projeto']];
@@ -450,31 +495,46 @@ function desenharExemplo(){
 function finalVisivel(){['pBase','pOrigem','pDestino'].forEach(i=>{const e=$(i);e.title=e.value;if(document.activeElement!==e)e.scrollLeft=e.scrollWidth})}
 ['pBase','pOrigem','pDestino'].forEach(id=>{$(id).addEventListener('input',()=>{clearTimeout(tId);tId=setTimeout(()=>{nomeManual=nomeManual&&$('nome').value.trim()!=='';identificar(false)},500)});$(id).addEventListener('blur',finalVisivel)});
 ['rotuloOrigem','rotuloDestino','titulo','pacote','excluir'].forEach(id=>$(id).addEventListener('input',atualizar));
+['rotuloOrigem','rotuloDestino','pacote'].forEach(id=>$(id).addEventListener('input',avisoEstrutura));
 document.querySelectorAll('input[name=modo]').forEach(i=>i.addEventListener('input',atualizar));
 $('perfil').addEventListener('input',()=>{desenharRegras(null);atualizar()});
 $('nome').addEventListener('input',()=>{nomeManual=$('nome').value.trim()!=='';atualizar();desenharProjetos();clearTimeout(tId);tId=setTimeout(historico,400)});
 
+document.querySelectorAll('.fonte').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('input,button'))return;c.querySelector('[data-sel]').click()}));
 document.querySelectorAll('[data-sel]').forEach(b=>b.onclick=async()=>{
   const inp=$(b.dataset.sel);b.disabled=true;
   try{let ini=inp.value.trim();if(!ini){const o=['pBase','pOrigem','pDestino'].map(x=>$(x).value.trim()).find(Boolean);if(o)ini=o.replace(/\\[^\\]+\\?$/,'')}
     const r=await api('pasta',{titulo:b.dataset.t,inicial:ini});if(r.caminho){inp.value=r.caminho;nomeManual=nomeManual&&$('nome').value.trim()!=='';await identificar(false)}}
   catch(e){toast(e.message)}finally{b.disabled=false}});
 
+/* ---------- Salvar ajustes ---------- */
+$('btSalvar').onclick=async()=>{
+  const nome=$('nome').value.trim();if(!nome){toast('Informe o nome do projeto antes de salvar.');return}
+  try{await api('projeto-salvar',dadosProjeto());projAtual=nome;nomeManual=true;await recarregarProjetos();SAVED=(ESTADO.projetos.find(p=>p.nome===nome)||{}).config||SAVED;toast('Ajustes salvos no projeto.',true)}
+  catch(e){toast(e.message)}};
+
 /* ---------- Gerar ---------- */
 $('btGerar').onclick=gerar;
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'&&!$('btGerar').disabled)gerar()});
+const dadosProjeto=()=>Object.assign(campos(),{projeto:$('nome').value.trim(),rotuloOrigem:$('rotuloOrigem').value.trim(),rotuloDestino:$('rotuloDestino').value.trim(),
+  modo:modoAtual(),titulo:$('titulo').value.trim(),perfil:$('perfil').value,somentePacote:$('pacote').checked,excluir:excluirAtual(),regrasVistas:regrasVistas()});
 async function gerar(){
-  const d=Object.assign(campos(),{projeto:$('nome').value.trim(),rotuloOrigem:$('rotuloOrigem').value.trim(),rotuloDestino:$('rotuloDestino').value.trim(),
-    modo:modoAtual(),titulo:$('titulo').value.trim(),perfil:$('perfil').value,somentePacote:$('pacote').checked,excluir:excluirAtual(),regrasVistas:regrasVistas()});
+  const d=dadosProjeto();
+  const ls=lados().filter(l=>l.x.nivel==='alto');
+  if(ls.length&&!await perguntar('Gerar Mesmo Assim?','<p>'+ls.map(l=>'Só <b>'+l.x.pct+'%</b> dos arquivos de código da Base existem no <b>'+esc(l.n)+'</b> com o mesmo nome e pasta.').join('<br>')+
+    '</p><p class="dica">O inventário vai mostrar a maior parte como removida ou nova. Veja os exemplos no aviso acima do botão Gerar.</p>','Gerar Mesmo Assim'))return;
   $('msgErro').innerHTML='';
   try{await api('executar',d);acompanhar()}catch(e){erroGerar(e.message)}}
-function acompanhar(){
+function acompanhar(tit){
   rodando=true;$('cta').classList.add('rodando');atualizar();clearInterval(tProg);
+  if(tit){$('mgTit').textContent=tit;$('mgBarra').style.width='0';$('mgTxt').textContent='Iniciando';$('modalProg').style.display='flex'}
   tProg=setInterval(async()=>{let p;try{p=await api('progresso')}catch(e){return}
     $('barra').style.width=(p.pct||0)+'%';$('progTxt').textContent=(p.fase||'')+(p.pct?' · '+p.pct+'%':'');
-    if(p.concluido||!p.rodando){clearInterval(tProg);rodando=false;$('cta').classList.remove('rodando');
-      if(p.erro)erroGerar(p.erro);else if(p.resumo)toast('Inventário gerado.',true);
-      ESTADO=await api('estado');await historico();desenharProjetos();atualizar();
+    $('mgBarra').style.width=(p.pct||0)+'%';$('mgTxt').textContent=(p.fase||'')+(p.pct?' · '+p.pct+'%':'');
+    if(p.concluido||!p.rodando){clearInterval(tProg);rodando=false;$('cta').classList.remove('rodando');$('modalProg').style.display='none';
+      if(p.erro){erroGerar(p.erro);toast(p.erro)}else if(p.resumo)toast(p.resumo.mensagem||'Inventário gerado.',true);
+      ESTADO=await api('estado');if(p.resumo&&!p.erro){const n=$('nome').value.trim();if(ESTADO.projetos.some(x=>x.nome===n)){projAtual=n;nomeManual=true}}
+      await historico();desenharProjetos();atualizar();
       if(p.resumo&&!p.erro)$('s-resultado').scrollIntoView({behavior:'smooth'})}},500)}
 function erroGerar(m){$('msgErro').innerHTML='<div class="err-box"><b>Não foi possível gerar o inventário.</b><br>'+esc(m)+'</div>';atualizar()}
 
@@ -490,12 +550,55 @@ async function historico(){
   const k=(v,t,av,c)=>`<div class="kpi"><b${c?` style="color:var(${c})"`:''}>${fmt(v)}${a?dl(av,v):''}</b><span>${t}</span></div>`;
   box.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><b style="font-size:15px">Última Execução</b><span class="dica" style="margin:0">${esc(u.Data)}${a?' · variação desde a execução anterior (vermelho aumentou, verde diminuiu)':''}</span></div>
   <div class="kpis" style="margin-top:10px">${k(u.Total,'Itens comparados',a&&a.Total,'')}${k(u.ExigemAcao,'Exigem alguma ação',a&&a.ExigemAcao,'--warn')}${k(u.ArquivosConflito,'Arquivos com conflito',a&&a.ArquivosConflito,'--err')}${k(u.LinhasConflito,'Linhas em conflito',a&&a.LinhasConflito,'--err')}</div>
-  <div class="acoes">${u.temHtml?`<a class="bt pri" href="${u.url}">Abrir o Relatório</a>`:''}${u.temCsv?`<a class="bt" href="${u.urlCsv}">Baixar CSV</a>`:''}</div>
+  <div class="acoes">${u.temHtml?`<a class="bt pri" href="${u.url}">Abrir o Relatório</a>`:''}${u.temCsv?`<a class="bt" href="${u.urlCsv}">Baixar CSV</a>`:''}${HIST.some(x=>x.temCsv)?`<button class="bt" id="btRefTodos" title="Gera de novo todas as execuções cujas pastas ainda existem, com a análise atual">Refazer Todos</button>`:''}</div>
   <table><thead><tr><th>Data</th><th>Versões (Base · Origem · Destino)</th><th class="n">Itens</th><th class="n">Exigem Ação</th><th class="n">Conflitos</th><th class="n">Linhas</th><th></th></tr></thead><tbody>`+
-  HIST.map((x,i)=>`<tr><td>${esc(x.Data)}${i===0?'<span class="badge">Último</span>':''}${x.Metodo?'':'<span class="badge old" title="Gerado pelo Take3 antigo (PowerShell e Git): o tamanho dos conflitos era superestimado em arquivos grandes">Método antigo</span>'}</td>
+  HIST.map((x,i)=>`<tr class="ex" data-i="${i}" title="Clique para ver as opções"><td>${esc(x.Data)}${i===0?'<span class="badge">Último</span>':''}${x.Metodo?'':'<span class="badge old" title="Gerado pelo Take3 antigo (PowerShell e Git): o tamanho dos conflitos era superestimado em arquivos grandes">Método antigo</span>'}</td>
   <td><div class="ver">${esc(x.Base)}</div><div class="ver">${esc(x.D6)}</div><div class="ver">${esc(x.D13)}</div></td><td class="n">${fmt(x.Total)}</td><td class="n">${fmt(x.ExigemAcao)}</td><td class="n">${fmt(x.ArquivosConflito)}</td><td class="n">${fmt(x.LinhasConflito)}</td>
-  <td class="b">${x.temHtml?`<a class="bt mini" href="${x.url}">Relatório</a>`:'<span class="ver">sem relatório</span>'}${x.temCsv?`<a class="bt mini" href="${x.urlCsv}">CSV</a>`:''}</td></tr>`).join('')+'</tbody></table>';
+  <td class="b"><button class="mais-ex" aria-haspopup="menu" aria-label="Opções da execução de ${esc(x.Data)}">⋯</button></td></tr>`).join('')+'</tbody></table>';
+  if($('btRefTodos'))$('btRefTodos').onclick=refazerTodos;
+  box.querySelectorAll('tr.ex').forEach(tr=>tr.onclick=e=>{e.stopPropagation();menuExecucao(tr,HIST[tr.dataset.i],e)});
 }
+function menuExecucao(tr,x,e){
+  const aberto=tr.classList.contains('sel');fecharMenu();if(aberto)return;
+  const m=document.createElement('div'),bt=tr.querySelector('.mais-ex'),rb=bt.getBoundingClientRect();m.className='menu';m.setAttribute('role','menu');
+  const item=(a,t,c)=>`<button role="menuitem" data-a="${a}"${c?` class="${c}"`:''}>${t}</button>`;
+  m.innerHTML=(x.temHtml?item('rel','Abrir o Relatório'):'')+(x.temCsv?item('csv','Baixar CSV')+item('ref','Refazer'):'')+item('exc','Excluir','perigo');
+  document.body.append(m);tr.classList.add('sel');bt.setAttribute('aria-expanded','true');
+  // Junto do clique; pelo teclado (sem posicao do mouse), junto do botao da linha.
+  const px=e.detail?e.clientX:rb.right-m.offsetWidth,py=e.detail?e.clientY+4:rb.bottom+4;
+  m.style.left=Math.max(8,Math.min(px,innerWidth-m.offsetWidth-8))+'px';
+  m.style.top=(py+m.offsetHeight>innerHeight-8?Math.max(8,py-m.offsetHeight-8):py)+'px';
+  m.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;fecharMenu();
+    if(a==='rel')location.href=x.url;else if(a==='csv')location.href=x.urlCsv;else if(a==='ref')pedirRefazer(x.Relatorio);else excluirExecucao(x)};
+  m.querySelector('button').focus()}
+async function excluirExecucao(x){
+  if(ocupado())return;const projeto=$('nome').value.trim();
+  if(!await perguntar('Excluir Execução',`<p>A execução de <b>${esc(x.Data)}</b> sai do histórico junto com o relatório e o CSV dela. <b>Não é possível desfazer.</b></p><p class="dica">Os fontes e as outras execuções não mudam.</p>`,'Excluir',true,false))return;
+  try{await api('execucao-excluir',{projeto,relatorio:x.Relatorio||'',data:x.Data});toast('Execução excluída.',true);await recarregarProjetos();await historico()}catch(e){toast(e.message)}}
+
+/* ---------- Refazer inventários (mesmas pastas e opções, análise atual; substitui o CSV da execução) ---------- */
+let REF=null;
+const ocupado=()=>{if(rodando){toast('Aguarde: já há um inventário em andamento.');return true}return false};
+async function pedirRefazer(rel){
+  if(ocupado())return;const projeto=$('nome').value.trim();let r;
+  try{r=await api('refazer-info',{projeto,relatorio:rel})}catch(e){toast(e.message);return}
+  REF={projeto,rel};const ex=r.existe||{};
+  const lin=(k,n)=>`<div class="campo" style="margin:8px 0"><label style="font-weight:600">${n} ${ex[k]?'<span style="color:var(--ok)">✓</span>':'<span style="color:var(--err)">não encontrada</span>'}</label>
+    <div style="display:flex;gap:8px"><input id="mr_${k}" value="${esc(r[k]||'')}" spellcheck="false" style="flex:1"><button class="bt" data-mrsel="${k}">Selecionar</button></div></div>`;
+  $('mrCorpo').innerHTML=`<p>Gera de novo o inventário de <b>${esc(r.data)}</b> com a análise atual do Take3 e substitui o CSV dessa execução. A data original é mantida e os fontes não são alterados.</p>`+
+    (r.antigo?'<p class="dica">Esta execução é antiga e guardou só o nome das pastas. Confira os caminhos abaixo.</p>':'')+
+    lin('base','Base')+lin('origem','Origem')+lin('destino','Destino');
+  $('mrCorpo').querySelectorAll('[data-mrsel]').forEach(b=>b.onclick=async()=>{const k=b.dataset.mrsel;
+    try{const x=await api('pasta',{titulo:'Pasta '+k.toUpperCase()+' desta execução',inicial:$('mr_'+k).value});if(x.caminho)$('mr_'+k).value=x.caminho}catch(e){toast(e.message)}});
+  $('modalRef').style.display='flex';$('mrSim').focus()}
+$('mrNao').onclick=()=>{$('modalRef').style.display='none'};
+$('mrSim').onclick=async()=>{if(!REF||ocupado())return;const d={projeto:REF.projeto,relatorio:REF.rel};['base','origem','destino'].forEach(k=>d[k]=$('mr_'+k).value.trim());
+  $('mrSim').disabled=true;
+  try{await api('refazer',d);$('modalRef').style.display='none';acompanhar('Refazendo o Inventário')}catch(e){toast(e.message)}finally{$('mrSim').disabled=false}};
+async function refazerTodos(){
+  if(ocupado())return;const projeto=$('nome').value.trim();
+  if(!await perguntar('Refazer Todos os Inventários','<p>Gera de novo todas as execuções deste projeto com a análise atual do Take3. Cada uma usa as mesmas pastas e opções da época e mantém a data original.</p><p class="dica">As execuções cujas pastas não existem mais ficam como estão. Os fontes não são alterados.</p>','Refazer Todos'))return;
+  try{await api('refazer-todos',{projeto});acompanhar('Refazendo Todos os Inventários')}catch(e){toast(e.message)}}
 
 /* ---------- Encerrar ---------- */
 $('btEnc').onclick=()=>{$('modal').style.display='flex';$('mNao').focus()};
@@ -505,17 +608,21 @@ $('mSim').onclick=async()=>{try{await api('encerrar',{})}catch(e){}
 
 /* ---------- Tour guiado ---------- */
 const PASSOS=[
- {t:'Bem-vindo ao Take3',x:'O Take3 compara <b>três versões</b> do mesmo fonte e mostra, arquivo por arquivo, o que copiar, o que se junta sozinho e onde há conflito. Ele só lê: <b>nenhum fonte é alterado</b>. Vamos conhecer cada parte em poucos passos.'},
- {s:'#projs',t:'Projetos',x:'Cada projeto tem histórico, relatórios e pastas salvas próprios. Clique em um projeto para voltar de onde parou. Passe o mouse sobre ele e use o botão <b>⋯</b> para <b>renomear</b>, <b>arquivar</b> (guarda sem perder nada) ou <b>excluir</b>.'},
+ {t:'Bem-vindo ao Take3',x:'O Take3 compara <b>três versões</b> do mesmo fonte e mostra, arquivo por arquivo, o que copiar, o que se junta sozinho e onde há conflito. O inventário só lê os fontes: eles só mudam se você gravar no <b>comparador</b> do relatório, sempre com backup. Vamos conhecer cada parte em poucos passos.'},
+ {s:'#btMenu',t:'Menu',x:'Recolhe o menu para ganhar espaço (fica só com os ícones) e abre de novo. A escolha fica salva.'},
+ {s:'#projs',antes:()=>menu('aberto'),t:'Projetos',x:'Cada projeto tem histórico, relatórios e pastas salvas próprios. Clique em um projeto para voltar de onde parou. Passe o mouse sobre ele e use o botão <b>⋯</b> para <b>renomear</b>, <b>arquivar</b> (guarda sem perder nada) ou <b>excluir</b>.'},
  {s:'#btNovo',t:'Nova Comparação',x:'Limpa a tela para começar a comparar outro projeto, sem perder nada do que já foi gerado.'},
- {s:'#card-base',t:'Base',x:'O <b>ponto de partida comum</b>: a última versão que já foi incorporada no destino. Clique em <b>Selecionar</b> ou cole o caminho. O Take3 confere a pasta e mostra se está tudo certo.'},
+ {s:'#card-base',t:'Base',x:'O <b>ponto de partida comum</b>: a última versão que já foi incorporada no destino. Clique no cartão (ou em <b>Selecionar</b>) ou cole o caminho. O Take3 confere a pasta e mostra se está tudo certo.'},
  {s:'#card-origem',t:'Origem',x:'A versão que <b>traz as alterações</b> a levar. Comparada com a base, mostra o que mudou desde a partida.'},
  {s:'#card-destino',t:'Destino',x:'A versão que <b>vai receber</b> as alterações. A escolha das três pastas fica salva para a próxima abertura.'},
- {s:'[data-tour=nome]',t:'Nome do Projeto',x:'O Take3 identifica o projeto pelas pastas e sugere o nome. Se quiser, troque: é ele que separa o histórico e os relatórios de cada projeto.'},
+ {s:'[data-tour=nome]',t:'Nome do Projeto',x:'O Take3 identifica o projeto pelas pastas e sugere o nome, que separa o histórico e os relatórios de cada projeto. Depois de criado, ele vira um rótulo: para renomear, use o botão <b>⋯</b> do projeto na barra lateral.'},
  {s:'[data-tour=tipo]',t:'Tipo de Comparação',x:'<b>Migração entre Gerações</b>: as pastas são de gerações diferentes (versão antiga e nova). <b>Comparação de Versões</b>: as três são da mesma geração, como a versão de um colega contra a de produção. O Take3 já sugere o tipo certo.'},
- {s:'#avancado',t:'Ajustes Avançados',x:'Aqui ficam os <b>rótulos</b> dos lados, o que fica <b>fora da comparação</b> (já vem marcado o que costuma ser desnecessário) e o <b>pacote parcial</b>, com um exemplo que muda conforme você marca a opção.',antes:()=>{$('avancado').open=true}},
+ {s:'#avancado',t:'Ajustes Avançados',x:'Aqui ficam os <b>rótulos</b> dos lados, o que fica <b>fora da comparação</b> (já vem marcado o que costuma ser desnecessário) e o <b>pacote parcial</b>, com um exemplo que muda conforme você marca a opção. Use <b>Salvar Ajustes</b> para guardar no projeto sem gerar o inventário.',antes:()=>{$('avancado').open=true}},
  {s:'#btGerar',t:'Gerar Inventário',x:'Quando as três pastas estiverem válidas e o projeto nomeado, o botão libera. Também funciona com <b>Ctrl + Enter</b>. Uma barra mostra o andamento.'},
- {s:'#s-resultado',t:'Resultado e Histórico',x:'Depois de gerar, aqui aparecem os números e a variação desde a execução anterior. O relatório abre na própria janela e cada execução guarda também o <b>CSV</b> para o Excel. Nada é apagado.'},
+ {s:'#avisoEstr .warn-box',t:'Aviso de Estrutura',x:'Aparece quando as versões não têm os mesmos arquivos de código (renomeados, divididos ou movidos). O inventário compara pelo nome e pela pasta, então confira as pastas antes de gerar.'},
+ {s:'#s-resultado',t:'Resultado e Histórico',x:'Depois de gerar, aqui aparecem os números e a variação desde a execução anterior. O relatório abre na própria janela e cada execução guarda também o <b>CSV</b> para o Excel. Nada é apagado sem você pedir.'},
+ {s:'#btRefTodos',t:'Refazer Inventários',x:'Quando o Take3 melhora a análise, <b>Refazer</b> (no menu de cada linha da tabela) ou <b>Refazer Todos</b> geram de novo as execuções antigas com as mesmas pastas e opções, mantendo a data. Só funciona se as pastas ainda existirem. Melhorias só visuais não precisam disso: o relatório é montado na hora, sempre com o modelo atual.'},
+ {s:'#resCard tr.ex',t:'Opções da Execução',x:'Clique em uma linha para <b>abrir o relatório</b>, <b>baixar o CSV</b>, <b>refazer</b> ou <b>excluir</b> aquela execução. Excluir pede confirmação e apaga só ela, com o relatório e o CSV.'},
  {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro, no painel e nos relatórios. A escolha fica salva.'},
  {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio a qualquer momento, é só clicar aqui.'},
  {s:'#btEnc',t:'Encerrar o Take3',x:'Desliga o servidor interno do Take3. Os relatórios já gerados continuam na pasta <b>dados</b> e abrem mesmo sem o programa aberto. Pronto, agora é com você!'}

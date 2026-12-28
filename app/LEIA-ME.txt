@@ -2,7 +2,8 @@
 Criado por Takeo.
 
 Compara três versões do mesmo fonte e mostra, arquivo por arquivo, o que precisa ser feito para levar as alterações de
-uma versão para outra. Não altera nenhum fonte: apenas lê e compara.
+uma versão para outra. O inventário só lê os fontes. Eles só mudam quando você grava no comparador (Comparar e Editar),
+e antes o original é copiado para dados\projetos\<projeto>\backup.
 
 # Como Abrir
 - Dê dois cliques em Take3.exe. Não precisa instalar nem configurar nada (usa o .NET Framework que já vem no Windows 10 e 11).
@@ -42,14 +43,37 @@ uma versão para outra. Não altera nenhum fonte: apenas lê e compara.
 
 # Resultado
 - Pasta dados\projetos\<projeto>\resultados, dois arquivos por execução (data e hora no nome):
-- inventario_AAAA-MM-DD_HHMM.html: relatório visual, completo em um arquivo só (abre em qualquer micro, até sem o Take3).
-- inventario_AAAA-MM-DD_HHMM.csv: a mesma tabela para o Excel (separador ponto e vírgula). Nas colunas, D6 = origem e
-  D13 = destino.
-- dados\projetos\<projeto>\historico.csv: uma linha por execução. Não apagar: alimenta a seção "Evolução".
+- inventario_AAAA-MM-DD_HHMM.csv: a tabela do inventário, também para o Excel (separador ponto e vírgula). Nas colunas, D6 =
+  origem e D13 = destino.
+- inventario_AAAA-MM-DD_HHMM.json: as pastas e opções usadas na execução (servem para refazê-la).
+- O relatório é montado na hora, a partir desses arquivos, sempre com o modelo atual do Take3: as melhorias visuais valem também
+  para os inventários antigos. Para enviar a alguém, use "Exportar HTML" no relatório (arquivo único, abre sem o Take3).
+- Os fontes não são copiados: o histórico continua mesmo que as pastas das versões sejam apagadas.
+- Refazer: no histórico do painel, clique na linha e escolha "Refazer", que gera de novo uma execução com a análise atual (mesmas pastas e opções, mesma data) e
+  "Refazer Todos" faz isso com todas as execuções cujas pastas ainda existem. O relatório também tem o botão "Refazer Inventário".
+- dados\projetos\<projeto>\historico.csv: uma linha por execução. Não apagar: alimenta a página "Evolução".
 - dados\projetos\<projeto>\trabalho\merge: os arquivos juntados da última execução, com as marcações de conflito
   (<<<<<<< destino / ||||||| BASE / ======= / >>>>>>> origem), para consulta.
 - dados\projetos\<projeto>\guia-adaptacao.html (opcional): guia de adaptação mostrado no relatório do projeto.
-- O painel lista o histórico do projeto. O relatório abre na mesma aba (botão "Voltar ao Painel" dentro dele) e tem seu próprio Tour Guiado.
+- Clique em uma linha do histórico para abrir o relatório, baixar o CSV, refazer ou excluir. "Excluir" apaga só aquela execução
+  (relatório e CSV), com confirmação. Os fontes não mudam.
+- O painel lista o histórico do projeto. O relatório abre na mesma aba (clique no Take3, no menu, para voltar ao painel) e tem seu
+  próprio Tour Guiado.
+- O relatório tem páginas: Resumo, Arquivos (árvore de pastas), Onde Está o Esforço, Evolução, Guia de Adaptação e Ajuda.
+- Cada relatório é completo: lista todas as pendências de agora. A "Evolução" conta só o que foi resolvido ou mudou de verdade.
+- Clique em uma das três pastas, no topo do relatório, para abri-la no Explorer (só com o Take3 aberto).
+- "Fora da Comparação" acrescenta ou tira padrões. "Atualizar Este Inventário" aplica neste mesmo inventário (mesma data, lendo as
+  pastas como estão agora); "Gerar Novo Inventário" guarda este e cria outro no histórico.
+- No Comparar e Editar, "Próxima" na última diferença oferece o próximo arquivo que exige ação, e "Anterior" na primeira volta ao
+  anterior, na ordem, pasta e filtros da lista do relatório. "Não perguntar mais neste inventário" passa direto. Alt + Page Down e
+  Alt + Page Up trocam de arquivo a qualquer momento.
+- "Travar", no topo da coluna da origem, impede alterar e gravar a origem por aqui (vale para o projeto).
+- Comparar e Editar (abre ao clicar no arquivo, com o Take3 aberto; traz a situação e o que fazer): origem e destino lado a lado, como no WinMerge. Azul: só a
+  origem mudou; roxo: só o destino mudou; vermelho: conflito. Copie trechos nos dois sentidos (Alt + setas), clique e digite
+  para editar e grave com Ctrl + S (mesma codificação e fim de linha; o original vai para a pasta backup do projeto).
+- Levar Convertido (botão =>, no comparador): converte o que a origem mudou pelas regras do perfil (app\perfis\<id>\conversao.json) e
+  do projeto (dados\projetos\<projeto>\conversao.json) e mostra a prévia antes de aplicar. Compile e teste depois de gravar.
+- Fora da Comparação (página Arquivos): ignore um arquivo ou um padrão (ex.: *.ini) e gere um novo inventário na hora.
 
 # Levar para Outro Computador
 - Copie a pasta Take3 inteira (Take3.exe, app e dados). O histórico vai junto.
@@ -70,7 +94,7 @@ uma versão para outra. Não altera nenhum fonte: apenas lê e compara.
 
 # Merge Periódico
 - Depois de concluir um merge: usar a versão incorporada como BASE na próxima execução.
-- Rodar o Take3 também durante o merge (ao fim de cada onda): a seção "Evolução" mostra o trabalho diminuindo.
+- Rodar o Take3 também durante o merge (ao fim de cada onda): a página "Evolução" mostra o que foi resolvido de verdade.
 
 # Automação (Opcional)
 - Sem abrir o painel, pela linha de comando (o resultado fica em dados\ultimo-inventario.log):

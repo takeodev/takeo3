@@ -29,7 +29,7 @@ namespace Take3
     {
         public string Id, Nome, Pasta, PrefixoLixo, GuiaArquivo;
         public int Prioridade;
-        public List<string> Indicadores, PastasFonte, ExtTexto, ExtBuild, ExtTela, PastasIgnoradas, Excluir, ArquivosProjeto;
+        public List<string> Indicadores, PastasFonte, ExtTexto, ExtCodigo, ExtBuild, ExtTela, PastasIgnoradas, Excluir, ArquivosProjeto;
         public List<Geracao> Geracoes = new List<Geracao>();
         public List<Regra> Regras = new List<Regra>();
         public bool TextoPorPadrao;
@@ -53,6 +53,7 @@ namespace Take3
                     Indicadores = Util.Lista(d, "indicadores"),
                     PastasFonte = Util.Lista(d, "pastasFonte"),
                     ExtTexto = Minusculas(Util.Lista(d, "extensoesTexto")),
+                    ExtCodigo = Minusculas(Util.Lista(d, "extensoesCodigo")),
                     ExtBuild = Minusculas(Util.Lista(d, "extensoesGeradas")),
                     ExtTela = Minusculas(Util.Lista(d, "extensoesTela")),
                     PastasIgnoradas = Util.Lista(d, "pastasIgnoradas"),
@@ -187,7 +188,7 @@ namespace Take3
         }
 
         /// <summary>Sugere projeto, rotulos e modo a partir das tres pastas.</summary>
-        public static Dictionary<string, object> Identificar(string pBase, string pOrigem, string pDestino)
+        public static Dictionary<string, object> Identificar(string pBase, string pOrigem, string pDestino, List<string> excluir)
         {
             var perfis = Perfil.Carregar();
             InfoPasta b = Pasta(pBase, perfis), o = Pasta(pOrigem, perfis), d = Pasta(pDestino, perfis);
@@ -228,8 +229,70 @@ namespace Take3
                 { "excluir", perfil == null ? new List<string>() : perfil.Regras.Where(x => x.Ativa).Select(x => x.Padrao).ToList() },
                 { "regras", perfis.ToDictionary(p => p.Id, p => (object)p.Regras.Select(x => new Dictionary<string, object> { { "id", x.Id }, { "nome", x.Nome }, { "padrao", x.Padrao }, { "descricao", x.Descricao }, { "ativa", x.Ativa } }).ToList()) },
                 { "rotuloOrigem", rotO }, { "rotuloDestino", rotD }, { "modo", modo }, { "titulo", titulo },
-                { "perfis", perfis.Select(p => new Dictionary<string, object> { { "id", p.Id }, { "nome", p.Nome } }).ToList() }
+                { "perfis", perfis.Select(p => new Dictionary<string, object> { { "id", p.Id }, { "nome", p.Nome } }).ToList() },
+                { "estrutura", Estrutura(b, o, d, perfil, excluir) }
             };
+        }
+
+        /// <summary>
+        /// Confere, antes de gerar, se as versoes tem os mesmos arquivos de codigo (mesmo nome e pasta). O inventario casa os arquivos
+        /// pelo caminho: se o destino ou a origem foi reorganizado (arquivos renomeados, divididos ou movidos), quase tudo aparece como
+        /// removido ou novo, e o painel avisa antes.
+        /// </summary>
+        static Dictionary<string, object> Estrutura(InfoPasta b, InfoPasta o, InfoPasta d, Perfil perfil, List<string> excluir)
+        {
+            if (perfil == null || b.Erro.Length > 0 || o.Erro.Length > 0 || d.Erro.Length > 0) return null;
+            try
+            {
+                // Sem configuracao salva, valem as regras de exclusao que ja vem marcadas no perfil.
+                var fora = (excluir ?? perfil.Regras.Where(x => x.Ativa).Select(x => x.Padrao)).Where(x => x.Trim().Length > 0)
+                    .Select(x => Util.Curinga(x.Trim())).ToList();
+                var kb = Codigo(b.Fontes, perfil, fora);
+                if (kb.Count == 0) return null;
+                var r = new Dictionary<string, object> { { "base", kb.Count } };
+                // Exemplos: primeiro as telas e a extensao mais comum (as units, no Delphi), depois os demais arquivos.
+                string principal = kb.Values.Select(x => Path.GetExtension(x).ToLowerInvariant()).GroupBy(x => x).OrderByDescending(g => g.Count()).First().Key;
+                Func<string, int> peso = x => x.EndsWith(" (tela)") || Path.GetExtension(x).ToLowerInvariant() == principal ? 0 : 1;
+                foreach (var lado in new[] { new { Nome = "origem", Info = o }, new { Nome = "destino", Info = d } })
+                {
+                    var k = Codigo(lado.Info.Fontes, perfil, fora);
+                    int comum = kb.Keys.Count(k.ContainsKey);
+                    var nomes = new HashSet<string>(k.Keys.Select(x => x.Substring(x.LastIndexOf('\\') + 1)));
+                    int movidos = kb.Keys.Count(x => !k.ContainsKey(x) && nomes.Contains(x.Substring(x.LastIndexOf('\\') + 1)));
+                    int pct = (int)Math.Round(100.0 * comum / kb.Count);
+                    r[lado.Nome] = new Dictionary<string, object>
+                    {
+                        { "total", k.Count }, { "comum", comum }, { "pct", pct }, { "movidos", movidos },
+                        { "nivel", pct < 50 ? "alto" : pct < 75 ? "medio" : "" },
+                        { "soBase", kb.Where(x => !k.ContainsKey(x.Key)).Select(x => x.Value).OrderBy(peso).ThenBy(x => x, StringComparer.OrdinalIgnoreCase).Take(8).ToList() },
+                        { "soLado", k.Where(x => !kb.ContainsKey(x.Key)).Select(x => x.Value).OrderBy(peso).ThenBy(x => x, StringComparer.OrdinalIgnoreCase).Take(8).ToList() },
+                        { "qtSoBase", kb.Count - comum }, { "qtSoLado", k.Count - comum }
+                    };
+                }
+                return r;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>Arquivos de codigo e telas da pasta (chave sem maiusculas; tela agrupada pelo nome, como no inventario).</summary>
+        static Dictionary<string, string> Codigo(string raiz, Perfil perfil, List<Regex> fora)
+        {
+            var r = new Dictionary<string, string>(StringComparer.Ordinal);
+            var ign = perfil.PastasIgnoradas.Select(x => "\\" + x.ToLowerInvariant() + "\\").ToList();
+            foreach (string f in Directory.EnumerateFiles(raiz, "*", SearchOption.AllDirectories))
+            {
+                string rel = f.Substring(raiz.Length).TrimStart('\\');
+                string low = "\\" + rel.ToLowerInvariant();
+                if (ign.Any(low.Contains) || fora.Any(x => x.IsMatch(rel))) continue;
+                string ext = Path.GetExtension(f);
+                string tipo = perfil.Tipo(ext);
+                if (tipo != "texto" && tipo != "form") continue;
+                // Configuracao do projeto (.cfg, .dof...) muda de uma geracao para outra e nao indica reorganizacao do codigo.
+                if (tipo == "texto" && perfil.ExtCodigo.Count > 0 && !perfil.ExtCodigo.Contains(ext.ToLowerInvariant())) continue;
+                string chave = tipo == "form" ? rel.Substring(0, rel.Length - ext.Length).ToLowerInvariant() + "._form_" : rel.ToLowerInvariant();
+                r[chave] = tipo == "form" ? rel.Substring(0, rel.Length - ext.Length) + " (tela)" : rel;
+            }
+            return r;
         }
     }
 }

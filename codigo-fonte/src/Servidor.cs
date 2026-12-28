@@ -130,7 +130,7 @@ namespace Take3
             }
             string cl;
             int tam = p.Cab.TryGetValue("Content-Length", out cl) ? Util.Int(cl) : 0;
-            if (tam > 4 * 1024 * 1024) return null;
+            if (tam > 24 * 1024 * 1024) return null;
             var corpo = new MemoryStream();
             corpo.Write(todos, fim + 4, todos.Length - fim - 4);
             while (corpo.Length < tam)
@@ -163,9 +163,9 @@ namespace Take3
 
             if (p.Caminho.StartsWith("/api/"))
             {
-                // Acoes so com o cabecalho proprio do painel (um site externo nao consegue envia-lo).
+                // Fora as rotas so de leitura, exige POST e o cabecalho proprio do painel (um site externo nao consegue envia-lo).
                 string marca;
-                if (p.Metodo == "POST" && (!p.Cab.TryGetValue("X-Take3", out marca) || marca != "1")) { st = 403; corpo = J("origem"); return; }
+                if (Array.IndexOf(RotasLeitura, p.Caminho.Substring(5)) < 0 && (p.Metodo != "POST" || !p.Cab.TryGetValue("X-Take3", out marca) || marca != "1")) { st = 403; corpo = J("origem"); return; }
                 corpo = J(Api(p));
                 return;
             }
@@ -173,7 +173,26 @@ namespace Take3
             {
                 string[] partes = p.Caminho.Substring(3).Split('/');
                 string arq = partes.Length == 2 ? Path.Combine(App.PastaProjetos, partes[0], "resultados", partes[1]) : "";
-                if (!Dentro(arq, App.PastaProjetos) || !File.Exists(arq)) { st = 404; tipo = "text/plain; charset=utf-8"; corpo = Util.Utf8.GetBytes("Relatório não encontrado."); return; }
+                // Relatorio montado na hora (CSV + dados da execucao), sempre com o modelo atual. "?baixar=1" exporta o HTML unico.
+                if (partes.Length == 2 && !partes[0].Contains("..") && Relatorio.NomeValido(partes[1]) && Dentro(arq, App.PastaProjetos))
+                {
+                    string montado = Relatorio.Montar(Path.Combine(App.PastaProjetos, partes[0]), partes[1]);
+                    if (montado != null)
+                    {
+                        tipo = "text/html; charset=utf-8";
+                        extra = "Cache-Control: no-store\r\n";
+                        if (p.Param("baixar") == "1")
+                            extra += "Content-Disposition: attachment; filename=\"" + Util.NomeSeguro(partes[0]) + " - " + partes[1] + "\"\r\n";
+                        corpo = Util.Utf8.GetBytes(montado);
+                        // HTML gravado por versoes antigas: nao e mais usado (o CSV tem os dados e o relatorio e montado na hora).
+                        try { if (File.Exists(arq)) File.Delete(arq); } catch { }
+                        return;
+                    }
+                }
+                // So arquivos da pasta resultados do proprio projeto (nunca "..\projeto.json" e afins).
+                if (partes.Length != 2 || partes[0].Contains("..") || partes[1].IndexOfAny(new[] { '\\', ':' }) >= 0 || partes[1].Contains("..") ||
+                    !Dentro(arq, Path.Combine(App.PastaProjetos, partes[0], "resultados")) || !File.Exists(arq))
+                { st = 404; tipo = "text/plain; charset=utf-8"; corpo = Util.Utf8.GetBytes("Relatório não encontrado."); return; }
                 tipo = Mime(arq);
                 if (arq.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) extra = "Content-Disposition: attachment; filename=\"" + Path.GetFileName(arq) + "\"\r\n";
                 corpo = File.ReadAllBytes(arq);
@@ -212,6 +231,9 @@ namespace Take3
         }
 
         // ---------- API do painel ----------
+        /// <summary>Unicas rotas aceitas por GET: nao gravam nem mudam nada.</summary>
+        static readonly string[] RotasLeitura = { "estado", "progresso", "historico" };
+
         object Api(Pedido p)
         {
             string rota = p.Caminho.Substring(5);
@@ -224,6 +246,50 @@ namespace Take3
                 case "progresso": return progresso.ParaJson();
                 case "preferencia": return Preferencia(p.Json());
                 case "historico": return Historico(p.Param("projeto"));
+                case "execucao-excluir": return ExcluirExecucao(p.Json());
+                case "abrir-pasta": return AbrirPasta(p.Json());
+                case "reprocessar": return Reprocessar(p.Json());
+                case "refazer-info": return RefazerInfo(p.Json());
+                case "refazer": return Refazer(p.Json());
+                case "refazer-todos": return RefazerTodos(p.Json());
+                case "comparar":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        var r = Comparador.Abrir(cfg, Util.Str(q, "arquivo"));
+                        r["projeto"] = Util.Str(cfg, "nome");
+                        r["rotO"] = Padrao(Util.Str(cfg, "rotuloOrigem"), "Origem");
+                        r["rotD"] = Padrao(Util.Str(cfg, "rotuloDestino"), "Destino");
+                        r["travaOrigem"] = Util.Bool(cfg, "travarOrigem");
+                        r["converte"] = Util.Str(r, "tipo") != "form" && Conversor.Tem(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")),
+                            Path.Combine(App.PastaProjetos, Util.NomeSeguro(Util.Str(q, "projeto"))));
+                        return r;
+                    }
+                case "comparar-diff":
+                    {
+                        var q = p.Json();
+                        return Comparador.Calcular(Util.Lista(q, "base").ToArray(), Util.Lista(q, "origem").ToArray(), Util.Lista(q, "destino").ToArray());
+                    }
+                case "comparar-levar":
+                    {
+                        var q = p.Json();
+                        string nome = Util.Str(q, "projeto");
+                        var cfg = ConfigProjeto(nome);
+                        return Conversor.Levar(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")), Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)),
+                            Padrao(Util.Str(cfg, "rotuloOrigem"), "Origem"), Padrao(Util.Str(cfg, "rotuloDestino"), "Destino"),
+                            Util.Lista(q, "base").ToArray(), Util.Lista(q, "origem").ToArray(), Util.Lista(q, "destino").ToArray(),
+                            Util.Int(Util.Str(q, "i0")), Util.Int(Util.Str(q, "i1")), Util.Int(Util.Str(q, "j0")), Util.Int(Util.Str(q, "j1")));
+                    }
+                case "comparar-gravar":
+                    {
+                        var q = p.Json();
+                        string nome = Util.Str(q, "projeto");
+                        lock (trava)
+                            return Comparador.Gravar(ConfigProjeto(nome), Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)), Util.Str(q, "arquivo"),
+                                Util.Str(q, "lado"), Util.Lista(q, "linhas"), Util.Str(q, "hash"));
+                    }
+                case "projeto-travar": return TravarOrigem(p.Json());
+                case "projeto-salvar": return SalvarProjeto(p.Json());
                 case "projeto-renomear": return RenomearProjeto(p.Json());
                 case "projeto-arquivar": return ArquivarProjeto(p.Json());
                 case "projeto-excluir": return ExcluirProjeto(p.Json());
@@ -296,7 +362,7 @@ namespace Take3
                 Directory.CreateDirectory(App.PastaDados);
                 Util.GravarJson(ArqConfig, cfg);
             }
-            return Identificador.Identificar(b, o, d);
+            return Identificador.Identificar(b, o, d, q.ContainsKey("excluir") ? Util.Lista(q, "excluir") : null);
         }
 
         object Executar(Dictionary<string, object> q)
@@ -317,12 +383,14 @@ namespace Take3
                 };
                 if (op.RotuloOrigem.Equals(op.RotuloDestino, StringComparison.OrdinalIgnoreCase)) throw new Exception("Os rótulos de origem e destino precisam ser diferentes.");
                 Directory.CreateDirectory(pasta);
+                bool travada = Util.Bool(Util.LerJsonArquivo(Path.Combine(pasta, "projeto.json")), "travarOrigem");
                 var pj = new Dictionary<string, object>
                 {
                     { "nome", nome }, { "base", op.Base }, { "origem", op.Origem }, { "destino", op.Destino },
                     { "rotuloOrigem", op.RotuloOrigem }, { "rotuloDestino", op.RotuloDestino }, { "modo", op.Modo }, { "titulo", op.Titulo },
                     { "perfil", op.PerfilId }, { "somentePacote", op.SomentePacote }, { "excluir", op.Excluir }, { "regrasVistas", Util.Lista(q, "regrasVistas") }
                 };
+                if (travada) pj["travarOrigem"] = true;
                 Util.GravarJson(Path.Combine(pasta, "projeto.json"), ComRelativos(pj));
                 var cfg = Util.LerJsonArquivo(ArqConfig);
                 cfg["ultimoProjeto"] = nome;
@@ -379,13 +447,43 @@ namespace Take3
                 rel = rel ?? "";
                 string csv = rel.EndsWith(".html") ? rel.Substring(0, rel.Length - 5) + ".csv" : "";
                 var d = h.ToDictionary(k => k.Key, k => (object)k.Value);
-                d["temHtml"] = rel.Length > 0 && File.Exists(Path.Combine(pasta, "resultados", rel));
+                d["temHtml"] = rel.Length > 0 && (File.Exists(Path.Combine(pasta, "resultados", rel)) || File.Exists(Path.Combine(pasta, "resultados", csv)));
                 d["temCsv"] = csv.Length > 0 && File.Exists(Path.Combine(pasta, "resultados", csv));
                 d["url"] = "/r/" + Uri.EscapeDataString(Path.GetFileName(pasta)) + "/" + Uri.EscapeDataString(rel);
                 d["urlCsv"] = "/r/" + Uri.EscapeDataString(Path.GetFileName(pasta)) + "/" + Uri.EscapeDataString(csv);
                 itens.Add(d);
             }
             return new Dictionary<string, object> { { "itens", itens }, { "pasta", pasta } };
+        }
+
+        /// <summary>Exclui uma execucao: a linha do historico e os arquivos dela em resultados (os fontes nao sao tocados).</summary>
+        object ExcluirExecucao(Dictionary<string, object> q)
+        {
+            string pasta = PastaDoProjeto(Util.NomeSeguro(Util.Str(q, "projeto").Trim()));
+            string rel = Util.Str(q, "relatorio"), data = Util.Str(q, "data");
+            lock (trava)
+            {
+                if (progresso.Rodando) throw new Exception("Aguarde: há um inventário em andamento.");
+                string arqHist = Path.Combine(pasta, "historico.csv");
+                var hist = Util.LerCsv(arqHist);
+                string v;
+                int pos = hist.FindIndex(h => (h.TryGetValue("Relatorio", out v) ? v : "") == rel && (h.TryGetValue("Data", out v) ? v : "") == data);
+                if (pos < 0) throw new Exception("Execução não encontrada no histórico.");
+                hist.RemoveAt(pos);
+                // O CSV sai primeiro: se estiver aberto em outro programa, nada e alterado.
+                // Arquivos ainda usados por outra linha do historico ficam.
+                bool apagar = Relatorio.NomeValido(rel) && !hist.Any(h => (h.TryGetValue("Relatorio", out v) ? v : "") == rel);
+                if (apagar)
+                {
+                    try { File.Delete(Relatorio.ArqCsv(pasta, rel)); }
+                    catch (IOException) { throw new Exception("Feche o CSV desta execução (ele está aberto em outro programa) e tente de novo."); }
+                }
+                Util.GravarCsv(arqHist, Motor.ColunasHist, hist.Select(h => h.ToDictionary(k => k.Key, k => (object)k.Value)).Cast<IDictionary<string, object>>());
+                if (apagar)
+                    foreach (string f in new[] { Relatorio.ArqMeta(pasta, rel), Path.Combine(pasta, "resultados", rel) })
+                        try { File.Delete(f); } catch { }
+            }
+            return new Dictionary<string, object> { { "ok", true } };
         }
 
         // ---------- Gerenciar projetos: renomear, arquivar e excluir ----------
@@ -402,6 +500,287 @@ namespace Take3
         {
             if (progresso.Rodando && string.Equals(progresso.Projeto, pasta, StringComparison.OrdinalIgnoreCase))
                 throw new Exception("Este projeto está gerando um inventário agora. Aguarde terminar.");
+        }
+
+        /// <summary>Configuracao salva do projeto (projeto.json), com os caminhos restaurados.</summary>
+        static Dictionary<string, object> ConfigProjeto(string nome)
+        {
+            nome = (nome ?? "").Trim();
+            string arq = Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome), "projeto.json");
+            if (nome.Length == 0 || !File.Exists(arq)) throw new Exception("Projeto não encontrado: " + nome);
+            return Restaurado(Util.LerJsonArquivo(arq));
+        }
+
+        /// <summary>
+        /// Acrescenta e remove padroes de "Fora da comparacao" do projeto. Com "relatorio", atualiza esse inventario (mesmo arquivo e data);
+        /// sem ele, gera um novo com a configuracao salva.
+        /// </summary>
+        object Reprocessar(Dictionary<string, object> q)
+        {
+            string nome = Util.Str(q, "projeto").Trim();
+            if (nome.Length == 0) throw new Exception("Projeto não informado.");
+            string rel = Util.Str(q, "relatorio");
+            Dictionary<string, object> pj;
+            lock (trava)
+            {
+                string arq = Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome), "projeto.json");
+                if (!File.Exists(arq)) throw new Exception("Projeto não encontrado: " + nome);
+                if (rel.Length > 0 && (!Relatorio.NomeValido(rel) || !File.Exists(Relatorio.ArqCsv(Path.GetDirectoryName(arq), rel))))
+                    throw new Exception("Inventário não encontrado.");
+                if (progresso.Rodando) throw new Exception("Já existe um inventário em andamento.");
+                pj = Util.LerJsonArquivo(arq);
+                var lista = Util.Lista(pj, "excluir");
+                foreach (string pd in Util.Lista(q, "adicionar"))
+                {
+                    string t = pd.Trim();
+                    if (t.Length > 0 && !lista.Any(x => x.Equals(t, StringComparison.OrdinalIgnoreCase))) lista.Add(t);
+                }
+                var sair = Util.Lista(q, "remover").Select(x => x.Trim()).ToList();
+                lista.RemoveAll(x => sair.Any(y => y.Equals(x, StringComparison.OrdinalIgnoreCase)));
+                pj["excluir"] = lista;
+                Util.GravarJson(arq, pj);
+            }
+            if (rel.Length > 0)
+            {
+                string pasta = Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome));
+                var op = OpcoesRefazer(pasta, rel, PastasDaExecucao(pasta, rel, Relatorio.Meta(pasta, rel)), UltimoRelatorio(pasta));
+                op.Excluir = Util.Lista(pj, "excluir");
+                return Rodar(pasta, new List<Opcoes> { op }, new List<string>());
+            }
+            var cfg = Restaurado(pj);
+            cfg["projeto"] = Util.Str(pj, "nome").Length > 0 ? Util.Str(pj, "nome") : nome;
+            return Executar(cfg);
+        }
+
+        // ---------- Refazer inventarios (mesmas pastas e opcoes, analise atual) ----------
+        /// <summary>Pastas usadas por uma execucao, achadas automaticamente quando o caminho guardado nao existe mais.</summary>
+        static string[] PastasDaExecucao(string pastaProj, string rel, Dictionary<string, object> meta)
+        {
+            var r = new string[3];
+            string[] ks = { "base", "origem", "destino" }, kv = { "base", "d6", "d13" };
+            var ent = Util.Obj(meta, "entradas");
+            var cam = Util.Obj(meta, "caminhos");
+            var ver = Util.Obj(meta, "versoes");
+            var pj = Restaurado(Util.LerJsonArquivo(Path.Combine(pastaProj, "projeto.json")));
+            for (int i = 0; i < 3; i++)
+            {
+                // 1) caminho guardado; 2) o mesmo caminho relativo a pasta do Take3 (Take3 e fontes movidos juntos);
+                // 3) pasta com o nome da versao ao lado das pastas atuais do projeto.
+                string c = Util.Str(ent, ks[i]);
+                if (c.Length == 0) c = Util.Str(cam, ks[i]);
+                string guardado = c;
+                if (c.Length > 0 && !PastaOk(c))
+                {
+                    string rest = Util.Restaurar(c, Util.Str(Util.Obj(meta, "entradasRel"), ks[i]));
+                    c = PastaOk(rest) ? rest : "";
+                }
+                if (c.Length == 0)
+                {
+                    string nome = Util.Str(ver, kv[i]), atual = Util.Str(pj, ks[i]);
+                    if (nome.Length > 0 && atual.Length > 0)
+                    {
+                        try
+                        {
+                            string pai = Path.GetDirectoryName(atual.TrimEnd('\\'));
+                            if (Path.GetFileName(atual.TrimEnd('\\')).Equals(nome, StringComparison.OrdinalIgnoreCase)) c = atual;
+                            else if (pai != null && Directory.Exists(Path.Combine(pai, nome))) c = Path.Combine(pai, nome);
+                            else if (pai != null && Directory.Exists(Path.Combine(pai, nome, "Fontes"))) c = Path.Combine(pai, nome);
+                        }
+                        catch { }
+                    }
+                }
+                if (c.Length == 0) c = guardado; // nao achou: mostra o caminho guardado como "nao encontrada"
+                r[i] = c;
+            }
+            return r;
+        }
+
+        static bool PastaOk(string c) { return c.Length > 0 && !c.StartsWith("\\\\") && Directory.Exists(c); }
+
+        static Dictionary<string, object> Pastas(string[] c)
+        {
+            return new Dictionary<string, object>
+            {
+                { "base", c[0] }, { "origem", c[1] }, { "destino", c[2] },
+                { "existe", new Dictionary<string, object> { { "base", PastaOk(c[0]) }, { "origem", PastaOk(c[1]) }, { "destino", PastaOk(c[2]) } } }
+            };
+        }
+
+        object RefazerInfo(Dictionary<string, object> q)
+        {
+            string pasta = PastaDoProjeto(Util.NomeSeguro(Util.Str(q, "projeto").Trim()));
+            string rel = Util.Str(q, "relatorio");
+            if (!Relatorio.NomeValido(rel) || !File.Exists(Relatorio.ArqCsv(pasta, rel))) throw new Exception("Inventário não encontrado.");
+            var meta = Relatorio.Meta(pasta, rel);
+            var r = Pastas(PastasDaExecucao(pasta, rel, meta));
+            r["data"] = Util.Str(meta, "gerado");
+            r["antigo"] = Util.Bool(meta, "antigo");
+            r["versoes"] = Util.Obj(meta, "versoes");
+            return r;
+        }
+
+        /// <summary>Opcoes para refazer uma execucao: as mesmas da execucao (ou do projeto, nas antigas), com as pastas informadas.</summary>
+        Opcoes OpcoesRefazer(string pasta, string rel, string[] c, string ultimo)
+        {
+            var meta = Relatorio.Meta(pasta, rel);
+            var pj = Util.LerJsonArquivo(Path.Combine(pasta, "projeto.json"));
+            string[] nomes = { "BASE", "ORIGEM", "DESTINO" };
+            for (int i = 0; i < 3; i++) if (!PastaOk(c[i])) throw new Exception("Pasta " + nomes[i] + " não encontrada: " + (c[i].Length > 0 ? c[i] : "(não informada)"));
+            return new Opcoes
+            {
+                Projeto = Util.Str(pj, "nome").Length > 0 ? Util.Str(pj, "nome") : Util.Str(meta, "projeto"),
+                Base = c[0], Origem = c[1], Destino = c[2],
+                RotuloOrigem = Padrao(Util.Str(meta, "rotO"), "Origem"), RotuloDestino = Padrao(Util.Str(meta, "rotD"), "Destino"),
+                Modo = Util.Str(meta, "modo") == "migracao" ? "migracao" : "versoes", Titulo = Util.Str(meta, "titulo"),
+                PerfilId = Util.Str(meta, "perfilId"), SomentePacote = Util.Bool(meta, "pacote"), Excluir = Util.Lista(meta, "excluir"),
+                PastaProjeto = pasta, Substituir = rel, SemMerge = rel != ultimo
+            };
+        }
+
+        static string UltimoRelatorio(string pasta)
+        {
+            var h = Util.LerCsv(Path.Combine(pasta, "historico.csv"));
+            string v;
+            return h.Count > 0 && h[h.Count - 1].TryGetValue("Relatorio", out v) ? v : "";
+        }
+
+        object Refazer(Dictionary<string, object> q)
+        {
+            string pasta = PastaDoProjeto(Util.NomeSeguro(Util.Str(q, "projeto").Trim()));
+            string rel = Util.Str(q, "relatorio");
+            if (!Relatorio.NomeValido(rel) || !File.Exists(Relatorio.ArqCsv(pasta, rel))) throw new Exception("Inventário não encontrado.");
+            var meta = Relatorio.Meta(pasta, rel);
+            var c = PastasDaExecucao(pasta, rel, meta);
+            // Pastas informadas pelo usuario (execucoes antigas ou pastas que mudaram de lugar).
+            string[] ks = { "base", "origem", "destino" };
+            for (int i = 0; i < 3; i++) if (Util.Str(q, ks[i]).Trim().Length > 0) c[i] = Util.Str(q, ks[i]).Trim();
+            var op = OpcoesRefazer(pasta, rel, c, UltimoRelatorio(pasta));
+            return Rodar(pasta, new List<Opcoes> { op }, new List<string>());
+        }
+
+        /// <summary>Refaz todas as execucoes cujas pastas ainda existem; as outras ficam como estao.</summary>
+        object RefazerTodos(Dictionary<string, object> q)
+        {
+            string pasta = PastaDoProjeto(Util.NomeSeguro(Util.Str(q, "projeto").Trim()));
+            string ultimo = UltimoRelatorio(pasta);
+            var fila = new List<Opcoes>();
+            var pulados = new List<string>();
+            foreach (var h in Util.LerCsv(Path.Combine(pasta, "historico.csv")))
+            {
+                string rel, data;
+                h.TryGetValue("Relatorio", out rel);
+                h.TryGetValue("Data", out data);
+                if (!Relatorio.NomeValido(rel) || !File.Exists(Relatorio.ArqCsv(pasta, rel))) continue;
+                try { fila.Add(OpcoesRefazer(pasta, rel, PastasDaExecucao(pasta, rel, Relatorio.Meta(pasta, rel)), ultimo)); }
+                catch (Exception ex) { pulados.Add(Relatorio.DataBr(data) + ": " + ex.Message); }
+            }
+            if (fila.Count == 0) throw new Exception("Nenhum inventário pode ser refeito: as pastas não existem mais." +
+                (pulados.Count > 0 ? "\n" + string.Join("\n", pulados) : ""));
+            return Rodar(pasta, fila, pulados);
+        }
+
+        /// <summary>Executa a fila em segundo plano, com o mesmo acompanhamento (api/progresso) do Gerar Inventario.</summary>
+        object Rodar(string pasta, List<Opcoes> fila, List<string> pulados)
+        {
+            lock (trava)
+            {
+                if (progresso.Rodando) throw new Exception("Já existe um inventário em andamento.");
+                progresso.Rodando = true; progresso.Concluido = false; progresso.Erro = ""; progresso.Relatorio = ""; progresso.Resumo = null;
+                progresso.Projeto = Path.GetFileName(pasta); progresso.Fase = "Iniciando"; progresso.Pct = 0;
+                var t = new Thread(delegate ()
+                {
+                    var feitos = new List<string>();
+                    try
+                    {
+                        Dictionary<string, object> res = null;
+                        for (int i = 0; i < fila.Count; i++)
+                        {
+                            var pr = fila.Count == 1 ? progresso : new Progresso();
+                            var op = fila[i];
+                            Thread vigia = null;
+                            if (fila.Count > 1)
+                            {
+                                int n = i;
+                                vigia = new Thread(delegate ()
+                                {
+                                    while (!pr.Concluido)
+                                    {
+                                        progresso.Fase = "Refazendo " + (n + 1) + " de " + fila.Count + " · " + pr.Fase;
+                                        progresso.Pct = (int)((n * 100.0 + pr.Pct) / fila.Count);
+                                        Thread.Sleep(200);
+                                    }
+                                }) { IsBackground = true };
+                                vigia.Start();
+                            }
+                            try { res = new Motor(op, pr).Executar(); feitos.Add(Util.Str(res, "Data")); }
+                            finally { if (pr != progresso) pr.Concluido = true; }
+                            if (vigia != null) vigia.Join();
+                        }
+                        string url = "/r/" + Uri.EscapeDataString(Path.GetFileName(pasta)) + "/" + Uri.EscapeDataString(fila.Count == 1 ? fila[0].Substituir : UltimoRelatorio(pasta));
+                        progresso.Relatorio = url;
+                        string msg = feitos.Count == 1 ? "Inventário de " + Relatorio.DataBr(feitos[0]) + " refeito." : feitos.Count + " inventários refeitos.";
+                        if (pulados.Count > 0) msg += " " + pulados.Count + (pulados.Count == 1 ? " ficou como estava" : " ficaram como estavam") + " (pastas não encontradas).";
+                        progresso.Resumo = new Dictionary<string, object> { { "mensagem", msg }, { "refeitos", feitos.Count }, { "pulados", pulados }, { "url", url } };
+                        progresso.Fase = "Concluído"; progresso.Pct = 100;
+                    }
+                    catch (Exception ex) { progresso.Erro = (feitos.Count > 0 ? feitos.Count + " refeito(s) antes do erro. " : "") + ex.Message; progresso.Fase = "Erro"; }
+                    finally { progresso.Concluido = true; progresso.Rodando = false; }
+                }, 64 * 1024 * 1024) { IsBackground = true, Name = "Take3-refazer" };
+                t.Start();
+                return new Dictionary<string, object> { { "ok", true } };
+            }
+        }
+
+        /// <summary>Abre uma pasta local no Explorer (usado pelo relatorio). Recusa caminhos de rede e pastas inexistentes.</summary>
+        object AbrirPasta(Dictionary<string, object> q)
+        {
+            string c = Util.Str(q, "caminho").Trim();
+            if (c.Length == 0 || c.StartsWith("\\\\") || c.StartsWith("//") || !Path.IsPathRooted(c)) throw new Exception("Caminho inválido.");
+            string cheio = Path.GetFullPath(c);
+            if (!Directory.Exists(cheio)) throw new Exception("A pasta não existe mais neste computador: " + cheio);
+            Process.Start(new ProcessStartInfo("explorer.exe", "\"" + cheio + "\"") { UseShellExecute = false });
+            return new Dictionary<string, object> { { "ok", true } };
+        }
+
+        /// <summary>Grava os ajustes e as tres pastas no projeto, sem gerar inventario (cria o projeto se ainda nao existir).</summary>
+        object SalvarProjeto(Dictionary<string, object> q)
+        {
+            string nome = Util.Str(q, "projeto").Trim();
+            if (nome.Length == 0) throw new Exception("Informe o nome do projeto.");
+            string rotO = Padrao(Util.Str(q, "rotuloOrigem"), "Origem"), rotD = Padrao(Util.Str(q, "rotuloDestino"), "Destino");
+            if (rotO.Equals(rotD, StringComparison.OrdinalIgnoreCase)) throw new Exception("Os rótulos de origem e destino precisam ser diferentes.");
+            lock (trava)
+            {
+                string pasta = Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome));
+                NaoEstaRodando(Path.GetFileName(pasta));
+                Directory.CreateDirectory(pasta);
+                string arq = Path.Combine(pasta, "projeto.json");
+                var antigo = Util.LerJsonArquivo(arq);
+                var pj = new Dictionary<string, object>
+                {
+                    { "nome", nome }, { "base", Util.Str(q, "base") }, { "origem", Util.Str(q, "origem") }, { "destino", Util.Str(q, "destino") },
+                    { "rotuloOrigem", rotO }, { "rotuloDestino", rotD }, { "modo", Util.Str(q, "modo") == "migracao" ? "migracao" : "versoes" },
+                    { "titulo", Util.Str(q, "titulo") }, { "perfil", Util.Str(q, "perfil") }, { "somentePacote", Util.Bool(q, "somentePacote") },
+                    { "excluir", Util.Lista(q, "excluir") }, { "regrasVistas", Util.Lista(q, "regrasVistas") }
+                };
+                if (Util.Bool(antigo, "arquivado")) pj["arquivado"] = true;
+                if (Util.Bool(antigo, "travarOrigem")) pj["travarOrigem"] = true;
+                Util.GravarJson(arq, ComRelativos(pj));
+            }
+            return new Dictionary<string, object> { { "ok", true } };
+        }
+
+        /// <summary>Liga ou desliga a trava que impede o comparador de gravar na origem.</summary>
+        object TravarOrigem(Dictionary<string, object> q)
+        {
+            string arq = Path.Combine(PastaDoProjeto(Util.NomeSeguro(Util.Str(q, "projeto").Trim())), "projeto.json");
+            lock (trava)
+            {
+                var pj = Util.LerJsonArquivo(arq);
+                if (Util.Bool(q, "travar")) pj["travarOrigem"] = true; else pj.Remove("travarOrigem");
+                Util.GravarJson(arq, pj);
+            }
+            return new Dictionary<string, object> { { "ok", true } };
         }
 
         object RenomearProjeto(Dictionary<string, object> q)

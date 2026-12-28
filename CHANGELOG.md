@@ -7,6 +7,96 @@
 
 ## 2.1.0 (em desenvolvimento)
 
+- [Improve] Comparador: legenda no rodapé, sempre visível, com a data da última alteração de cada arquivo.
+- [Improve] Comparador: tema e Tour no topo.
+- [Fix] Tour: passos na ordem em que aparecem na tela (comparador e painel).
+- [Improve] Relatório: a árvore encolhe (mínimo de _220 px_) e rola na horizontal; a lista nunca rola para o lado.
+- [Fix] Relatório: "_Fora da Comparação_" volta à linha dos filtros e a lista não rola na horizontal.
+- [Improve] Relatório: "_Ocultar ignorados_" só aparece com "_Só o que exige ação_" desmarcado.
+- [Add] Relatório: "_Fora da Comparação_" permite tirar padrões da lista.
+- [Add] "_Atualizar Este Inventário_" no relatório e no comparador, sem criar outro no histórico.
+- [Fix] Comparador e Relatório: itens não mudam de lugar quando só o conteúdo muda; só o tamanho da janela reorganiza.
+- [Improve] Relatório: "_Só o que exige ação_" vem marcado em Arquivos.
+- [Fix] Comparador: trocar o tema não desloca mais os itens do cabeçalho.
+- [Fix] Telas: botões e avisos ocultos não aparecem mais (ex.: "_Gravar e Avançar_" sem alteração no arquivo).
+- [Fix] Junção: a mesma inserção nos dois lados não entra mais duas vezes ("**Diff.Trechos**", "**Diff.Assentar**").
+- [Improve] Junção: bloco da origem que já existe por perto no destino vira conflito ("**Diff.JaExiste**").
+- [Fix] Servidor: rotas que alteram algo só aceitam "_POST_" com o cabeçalho do painel ("**Rotear**").
+- [Fix] Conversor: regra que atravessa um texto entre aspas passa a ser aplicada ("**Conversor.Vale**").
+- [Fix] Aviso de estrutura conta só código e telas e respeita "_Fora da comparação_" ("**Estrutura**", "_extensoesCodigo_").
+- [Add] Comparador: "_Travar_" impede alterar e gravar a origem, por projeto.
+- [Add] Testes de regressão da junção e do conversor ("_codigo-fonte\testar.bat_").
+- [Add] Comparador: "_Próxima_" na última diferença e "_Anterior_" na primeira passam a outro arquivo que exige ação.
+- [Add] Comparador: opção "_Não perguntar mais neste inventário_" e atalhos "_Alt + Page Up_" e "_Alt + Page Down_".
+- [Improve] Comparador: cabeçalho em uma linha, com a legenda, liberando mais linhas de código.
+- [Improve] Relatório: página Arquivos com cabeçalho compacto e a árvore e a lista até o fim da janela.
+- [Add] Painel: "_Excluir_" uma execução do histórico, com confirmação ("**ExcluirExecucao**").
+- [Improve] Painel: opções da execução em um menu ao clicar na linha do histórico.
+- [Improve] Relatório montado na hora ("**Relatorio.Montar**") a partir do CSV, sempre com o modelo atual, inclusive nos antigos.
+- [Improve] Cada execução grava "_inventario_*.json_" (pastas e opções) no lugar do HTML; o HTML antigo é apagado ao abrir.
+- [Add] Relatório: botão "_Exportar HTML_" (arquivo único, abre sem o Take3).
+- [Add] "_Refazer_" no histórico do painel e no relatório: gera de novo a execução com a análise atual, mantendo a data.
+- [Add] "_Refazer todos_": refaz as execuções cujas pastas ainda existem; as outras ficam como estão.
+- [Add] Rotas "_refazer-info_", "_refazer_" e "_refazer-todos_"; execuções antigas pedem as pastas (sugere pelo nome da versão).
+- [Improve] Evolução calculada ao abrir, contra o inventário anterior a cada execução; relatório antigo não mostra os seguintes.
+- [Improve] Refazer uma execução que não é a mais recente não altera "_trabalho\merge_".
+- [Fix] Rota "_/r/_" só serve arquivos da pasta "_resultados_" do próprio projeto.
+- [Improve] Refazer acha as pastas sozinho: caminho guardado, depois relativo ao Take3 ("_entradasRel_"), depois pelo nome da versão.
+- [Add] Painel: aviso antes de gerar quando as versões não têm os mesmos arquivos de código ("**Estrutura**").
+- [Add] Painel: confirmação "_Gerar mesmo assim_" quando menos da metade dos arquivos da base existe no outro lado.
+- [Fix] Painel: "_Refazer_" e "_Refazer todos_" mostram o progresso numa janela e não aceitam um segundo clique.
+- [Improve] Relatório: "_Baixar CSV_", "_Exportar HTML_" e "_Refazer_" passam para o botão flutuante "_Ações_".
+- [Fix] Relatório: menu lateral sem barra de rolagem interna e mais compacto em telas baixas.
+- [Add] Comparador "_Comparar e editar_" ("_comparar.html_"): origem x destino lado a lado, com a base nos bastidores.
+- [Add] Comparador: cores por quem mudou desde a base ("_só origem_", "_só destino_", "_conflito_") e destaque dentro da linha.
+- [Add] Comparador: copiar trechos nos dois sentidos, desfazer, "_Só diferenças_", "_Ver base_" e mapa lateral.
+- [Add] Comparador: gravar com backup em "_dados\projetos\<projeto>\backup_", mantendo codificação, fim de linha e quebra final.
+- [Add] Comparador: recusa gravar se o arquivo mudou fora do Take3 depois de aberto, e caminhos fora das pastas do projeto.
+- [Fix] Comparador: espaços e TABs das pontas não contam como diferença; blocos com recuo diferente ficam lado a lado.
+- [Improve] Comparador: legenda "_só espaços_" e marca discreta nas linhas que só mudam o recuo.
+- [Improve] "**Diff.Marcas**": ancora nas linhas únicas dos dois lados, para não juntar blocos sem relação.
+- [Improve] "**Comparador.Pares**": dentro do trecho diferente, só linhas parecidas são comparadas entre si.
+- [Add] Comparador: edição direta nos dois lados (clicar e digitar), com seleção, copiar, colar, recuo e comparação ao vivo.
+- [Add] Comparador: "_Refazer_" ("_Ctrl + Y_"); desfazer continua disponível depois de gravar.
+- [Remove] Comparador: botão "_Editar Trecho_" e janela de edição, trocados pela edição direta.
+- [Add] Comparador: "_Levar Convertido_" ("_⇒_" ou "_Alt + C_") converte o que a origem mudou, com prévia editável antes de aplicar.
+- [Add] Classe "**Conversor**" e rota "**comparar-levar**": regras só no código (não em textos e comentários) e junção em 3 vias.
+- [Add] Regras em "_conversao.json_": as gerais no perfil Delphi e as próprias em "_dados\projetos\<projeto>_".
+- [Improve] Relatório: clicar em um arquivo de texto ou tela abre direto o "_Comparar e editar_".
+- [Improve] Comparador: botão "_Situação e o que fazer_" abre classe, números e "_Ignorar_" sobre a tela.
+- [Remove] Relatório: botão "_Comparar e editar_" do detalhe do arquivo.
+- [Fix] Comparador: a lista acompanha a altura da janela, sem cortar o final com avisos ou painel abertos.
+- [Add] Rotas "**comparar**", "**comparar-diff**" e "**comparar-gravar**" e classe "**Comparador**".
+- [Add] "**Diff.Marcas**" e "**Diff.Correspondencia**" para o comparador.
+- [Improve] Servidor aceita pedidos de até "_24 MB_" ("~~_4 MB_~~"), para arquivos grandes no comparador.
+- [Improve] Textos: o inventário só lê os fontes; gravação só pelo comparador, com backup.
+- [Add] Painel: menu lateral retrátil, iniciado aberto, com o estado salvo.
+- [Add] Relatório: "_Fora da comparação_" e "_Ignorar este arquivo_"/"_Ignorar todos os *.ext_" geram um novo inventário na hora.
+- [Add] Rota "**reprocessar**": acrescenta padrões a "_Fora da comparação_" do projeto e refaz o inventário com a configuração salva.
+- [Fix] Evolução: arquivo que passou a ficar fora da comparação não conta mais como "_resolvido_" ("_(ignorado)_").
+- [Improve] Relatório dividido em páginas: "_Resumo_", "_Arquivos_", "_Onde está o esforço_", "_Evolução_", "_Guia_" e "_Ajuda_".
+- [Improve] Relatório: menu lateral retrátil, iniciado fechado (só ícones), com o estado salvo.
+- [Add] Relatório: clicar no "_Take3_" do menu volta ao painel.
+- [Add] Relatório: clicar em uma das três pastas pergunta se abre no Explorer (rota "**abrir-pasta**", recusa caminhos de rede).
+- [Add] Caminhos completos das três pastas gravados no relatório ("_INFO.caminhos_").
+- [Improve] Relatório: "_Evolução real_" conta resolvidas, conflito reduzido, novas, conflito aumentou e pendências que continuam.
+- [Improve] Relatório: sem evolução real, o resumo informa "_Sem evolução real_" (antes mostrava só "_0_").
+- [Improve] Relatório: tabela de arquivos em árvore de pastas, com pendentes por pasta e detalhe do arquivo ao clicar.
+- [Improve] Relatório: tabela com colunas essenciais ("_Arquivo_", "_Classe_", "_O que fazer_", "_Conflito_", "_Ponto de trabalho_").
+- [Add] Relatório: filtro "_Ocultar ignorados (X)_", ligado por padrão.
+- [Fix] Relatório: clicar em uma classe não levava à tabela; agora abre "_Arquivos_" já filtrado.
+- [Improve] Relatório: "_Onde está o esforço_" mostra os 10 maiores, com "_Mostrar todos_".
+- [Improve] Relatório: tour atualizado para as páginas novas.
+- [Fix] Relatório, "_Evolução_": texto "_0 arquivo(s) mudaram..._" => "_Nenhum arquivo mudou..._" (singular e plural corretos).
+- [Improve] Relatório: tour não abre mais sozinho; aviso discreto "_Fazer o tour_" no primeiro acesso.
+- [Add] Relatório: "_Por onde começar_" com as ações por prioridade (conflitos, telas, removidos, novos, merge, cópia), filtrando a tabela.
+- [Improve] Relatório: cabeçalho da tabela fixo na rolagem, botão "_Limpar filtros_" e mensagem de tabela vazia.
+- [Improve] Relatório: acessibilidade por teclado (barra de classes, cartões, barras e colunas) e "_aria-sort_" nas colunas.
+- [Improve] Relatório: percentual em "_exigem alguma ação_" e contraste do texto nas classes "_A_" e "_X_".
+- [Improve] Cartões "_Base_", "_Origem_" e "_Destino_" inteiros clicáveis, com a ação de "_Selecionar_" (exceto o campo do caminho).
+- [Improve] "_Nome do projeto_" sem lista de seleção e vira rótulo depois de criado (renomear e criar pelo menu da barra lateral).
+- [Improve] Dica do nome: "~~_Projeto existente: o relatório mostra..._~~" => "_O relatório mostra a evolução desde a última execução._".
+- [Add] Botão "_Salvar ajustes_" em "_Ajustes avançados_" e rota "**projeto-salvar**": guarda ajustes e pastas sem gerar inventário.
 - [Improve] Relatório com o mesmo layout do painel: barra lateral de navegação, tema claro e escuro, "_Baixar CSV_" e "_Voltar ao Painel_".
 - [Add] Tour guiado do relatório, com abertura no primeiro acesso e reabertura em "_Tour guiado_".
 - [Improve] Relatório abre na mesma aba do painel ("~~_nova aba_~~" => "_mesma aba_").

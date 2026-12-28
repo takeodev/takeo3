@@ -1,0 +1,550 @@
+<!doctype html>
+<!-- Hash: 6486f78bf8412240c6e10e7c4027919d: 8e171bda1389bf6a88fbb32757b77fff | e3fe6d057f44794ab6098de4ada86d80: 4f6a086bc020299bc1605cd6b8ac1cde -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take3 · Comparar</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f3f5f9;--panel:#fff;--panel2:#f2f5fa;--ink:#18212f;--mute:#5b6678;--line:#dde3ec;--acc:#2f6df6;--acc2:#7b6cff;--ok:#1f8a5b;--warn:#b26f00;
+  --err:#d64545;--ring:rgba(47,109,246,.35);--shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.06);
+  --o:#2f6df6;--d:#7a5cc4;--c:#d64545;--x:#8792a5;--ob:rgba(47,109,246,.13);--db:rgba(122,92,196,.14);--cb:rgba(214,69,69,.14);--xb:rgba(135,146,165,.14);
+  --vz:repeating-linear-gradient(135deg,transparent 0 6px,rgba(120,130,150,.10) 6px 12px);--mk:rgba(255,196,0,.45);--hd:#13233f}
+html[data-theme=dark]{--bg:#0c1424;--panel:#131f36;--panel2:#18274a;--ink:#e8eefb;--mute:#9db0d1;--line:#27395e;--acc:#5b8dff;--acc2:#8f82ff;--ok:#2fb27a;
+  --warn:#ffc15c;--err:#ef6a6a;--ring:rgba(91,141,255,.45);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  --o:#5b8dff;--d:#9a82e6;--c:#ef6a6a;--x:#7f8ba0;--ob:rgba(91,141,255,.16);--db:rgba(154,130,230,.17);--cb:rgba(239,106,106,.17);--xb:rgba(127,139,160,.15);
+  --mk:rgba(255,196,0,.32);--hd:#080f1e}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+header{background:linear-gradient(135deg,#13233f,#1d3463);color:#fff;padding:5px 18px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+header img{width:26px;height:26px;border-radius:7px}
+.tit{flex:1;min-width:200px}
+.tit h1{margin:0;font-size:15px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
+/* Largura fixa: o texto muda com o tema e não pode empurrar o resto do cabeçalho. */
+#btTema{min-width:104px;justify-content:center}
+.hb{display:flex;gap:6px;flex-wrap:wrap}
+.hb .bt{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+.hb .bt:hover{background:rgba(255,255,255,.2)}
+.bt{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 11px;font-weight:600;
+  cursor:pointer;white-space:nowrap;font-size:13px}
+.bt:hover{border-color:var(--acc)}.bt:disabled{opacity:.45;cursor:default}
+.bt.pri{background:var(--acc);border-color:var(--acc);color:#fff}.bt.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bt svg{width:15px;height:15px}
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.leg{display:flex;gap:12px;font-size:12.5px;color:var(--mute);white-space:nowrap}
+/* Rodapé fora da rolagem: data de cada arquivo sob a sua coluna e a legenda no centro. */
+#rodape{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 16px;padding:5px 18px;background:var(--panel);border-top:1px solid var(--line)}
+.mod{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.mod.dir{text-align:right}
+@media (max-width:1000px){#rodape{grid-template-columns:1fr 1fr}#rodape .leg{grid-row:1;grid-column:1/-1;justify-content:center}}
+.leg b{display:inline-block;min-width:4ch;font-variant-numeric:tabular-nums}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sep{width:1px;height:24px;background:var(--line)}
+.pos{font-size:12.5px;color:var(--mute);width:250px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cab{display:grid;grid-template-columns:1fr 64px 1fr 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.lado{padding:6px 12px;display:flex;align-items:center;gap:8px;min-width:0}
+.lado b{white-space:nowrap}.lado b.o{color:var(--o)}.lado b.d{color:var(--d)}
+.lado .cam{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;direction:rtl;text-align:left}
+.lado .inf{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.lado .bt{padding:1px 8px;font-size:12px;border-radius:7px}
+.lado .suj{color:var(--warn);font-weight:700;font-size:12px;white-space:nowrap}
+.lado .inf{min-width:92px;text-align:right}.lado .suj[hidden]{display:inline!important;visibility:hidden}
+#btTrava{width:92px;justify-content:center;flex:none}
+#btLevar[hidden]{display:inline-flex!important;visibility:hidden}
+.area{flex:1;display:grid;grid-template-columns:1fr 14px;grid-template-rows:minmax(0,1fr);min-height:0}
+#grade{overflow-y:scroll;overflow-x:hidden;position:relative;outline:none;font:13px/20px Consolas,"Cascadia Mono",monospace}
+#alto{position:relative}
+.ln{position:absolute;left:0;right:0;height:20px;display:grid;grid-template-columns:52px 1fr 64px 52px 1fr}
+.ln .n{color:var(--mute);text-align:right;padding-right:8px;font-size:12px;user-select:none;background:var(--panel2)}
+#grade{user-select:none}
+.ln .t{overflow:hidden;white-space:pre;tab-size:4;padding-left:6px;cursor:text;position:relative}
+.ln .t span{display:inline-block;position:relative;transform:translateX(calc(-1 * var(--sx,0px)))}
+.ln .t .sel,.ln .t .car{position:absolute;top:0;height:20px;transform:translateX(calc(-1 * var(--sx,0px)))}
+.ln .t .sel{background:var(--ring)}
+.ln .t .car{width:2px;background:var(--ink);display:none;animation:pisca 1.1s steps(1) infinite}
+#grade.foco .car{display:block}
+@keyframes pisca{50%{opacity:0}}
+#tec{position:fixed;left:0;top:0;width:2px;height:20px;padding:0;border:0;outline:0;opacity:0;resize:none;overflow:hidden;white-space:pre;z-index:-1;
+  font:13px/20px Consolas,"Cascadia Mono",monospace}
+.ln .g{display:flex;align-items:center;justify-content:center;gap:2px;background:var(--panel2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.ln .g button{border:1px solid var(--line);background:var(--panel);border-radius:6px;width:18px;height:17px;line-height:1;font-size:12px;padding:0;cursor:pointer;color:var(--ink)}
+.ln .g button:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ln.h-o .t{background:var(--ob)}.ln.h-d .t{background:var(--db)}.ln.h-c .t{background:var(--cb)}.ln.h-x .t{background:var(--xb)}
+.ln.h-o .n{box-shadow:inset 3px 0 0 var(--o)}.ln.h-d .n{box-shadow:inset 3px 0 0 var(--d)}.ln.h-c .n{box-shadow:inset 3px 0 0 var(--c)}
+.ln .t.vz{background:var(--vz)!important}
+.ln.cur .t{outline:1px solid var(--acc);outline-offset:-1px}
+.ln.ini{border-top:1px solid var(--line)}
+.ln mark{background:var(--mk);color:inherit;border-radius:2px}
+.ln mark.e{background:var(--xb)}
+.ln.gap{display:flex;align-items:center;justify-content:center;color:var(--mute);font:12px "Segoe UI",system-ui,sans-serif;background:var(--panel2)}
+#mapa{min-height:0;overflow:hidden;background:var(--panel2);border-left:1px solid var(--line);cursor:pointer;position:relative}
+#mapa canvas{width:100%;height:100%;display:block}
+#vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(6,10,24,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(980px,100%);max-height:92vh;display:flex;flex-direction:column;
+  gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mcard h3{margin:0}.mcard p{margin:0;color:var(--mute);font-size:13px}
+.mcard textarea{flex:1;min-height:260px;font:13px/20px Consolas,monospace;tab-size:4;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  background:var(--bg);resize:vertical;white-space:pre;overflow:auto}
+.lvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}.lvs>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lvs b{font-size:13px}.lvs pre{margin:0;flex:1;height:300px;overflow:auto;font:13px/20px Consolas,monospace;tab-size:4;border:1px solid var(--line);
+  border-radius:10px;padding:8px 10px;background:var(--panel2)}.lvs pre i{font-style:normal;color:var(--mute)}
+#mLv .mcard{width:min(1280px,100%)}#lvMarcas{list-style:none;margin:0;padding:0;max-height:170px;overflow:auto;font-size:13px}
+#lvMarcas li{padding:4px 2px;border-top:1px solid var(--line)}#lvMarcas code{font:12.5px Consolas,monospace;background:var(--panel2);border-radius:4px;padding:1px 4px}
+#lvMarcas small{color:var(--mute)}.tag{display:inline-block;min-width:78px;text-align:center;border-radius:6px;padding:1px 6px;margin-right:6px;font-size:11.5px;
+  font-weight:700;color:#fff;background:var(--ok)}.tag.destaque{background:var(--acc)}.tag.aviso{background:var(--warn)}html[data-theme=dark] .tag.aviso{color:#241a00}
+.lvs mark{background:var(--mk);color:inherit}
+#lvAlerta{color:var(--err);font-weight:600;font-size:13px}
+.bts{display:flex;justify-content:flex-end;gap:8px;align-items:center}.bts .esq{margin-right:auto;font-size:12.5px;color:var(--mute)}
+#sobre{position:relative;flex:none;font-size:13px;width:330px}#sobre summary:after{margin-left:auto}#sobre summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);border-radius:10px;padding:4px 10px;font-weight:600}
+#sobre summary::-webkit-details-marker{display:none}#sobre summary:after{content:"▾"}#sobre[open] summary:after{content:"▴"}
+.selo{max-width:150px;overflow:hidden;text-overflow:ellipsis;background:var(--acc);color:#fff;border-radius:6px;padding:0 8px;font-weight:700;white-space:nowrap}
+.sbc{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(640px,92vw);max-height:70vh;overflow:auto;padding:12px 16px;background:var(--panel);
+  color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45)}.sbc p{margin:0 0 6px}.sbg{display:flex;flex-wrap:wrap;gap:6px 26px;margin:8px 0}
+.sbg span{display:block;color:var(--mute);font-size:11.5px}.sbb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sbb small{color:var(--mute)}
+/* O aviso fica por cima, sem empurrar as linhas. */
+#aviso{display:none;position:fixed;left:18px;right:40px;bottom:44px;z-index:30;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--panel2);border:1px solid var(--line);
+  border-left:4px solid var(--acc);border-radius:10px;box-shadow:var(--shadow);font-size:13px}
+#aviso.on{display:flex}#aviso span{flex:1;min-width:240px}
+#toast{position:fixed;right:18px;bottom:44px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;
+  padding:10px 14px;box-shadow:var(--shadow);display:none;z-index:60;max-width:520px;font-size:13px;word-break:break-word}
+#toast.er{border-left-color:var(--err)}
+#carga{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:40;color:var(--mute);font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/assets/take3-256.png" alt="Take3">
+  <div class="tit"><h1 id="arq" onmouseenter="this.title=this.textContent">Carregando...</h1></div>
+<details id="sobre" hidden><summary><b>Situação e o Que Fazer</b><span class="selo" id="sbSelo"></span></summary>
+  <div class="sbc"><p id="sbSit"></p><p><b>O que fazer:</b> <span id="sbAcao"></span></p><div class="sbg" id="sbItens"></div>
+    <div class="sbb"><button class="bt" id="sbIgnArq">Ignorar este arquivo</button><button class="bt" id="sbIgnExt"></button><small id="sbData"></small></div></div></details>
+  <div class="hb">
+    <button class="bt" id="btTema" title="Alternar tema claro e escuro">Tema</button>
+    <button class="bt" id="btTour" title="Tour guiado desta tela">Tour Guiado</button>
+  </div>
+</header>
+<div class="barra" id="barra">
+  <button class="bt" id="btAnt" title="Diferença anterior (Alt + ↑). Na primeira, volta ao arquivo anterior.">▲ Anterior</button>
+  <button class="bt" id="btProx" title="Próxima diferença (Alt + ↓). Na última, vai para o próximo arquivo.">▼ Próxima</button>
+  <span class="pos" id="pos"></span>
+  <span class="sep"></span>
+  <button class="bt" id="btParaD" title="Copiar o trecho atual da origem para o destino (Alt + →)">Origem → Destino</button>
+  <button class="bt" id="btParaO" title="Copiar o trecho atual do destino para a origem (Alt + ←)">Origem ← Destino</button>
+  <span class="sep"></span>
+  <button class="bt" id="btDesf" title="Desfazer (Ctrl + Z)" disabled>Desfazer</button>
+  <button class="bt" id="btRef" title="Refazer o que foi desfeito (Ctrl + Y)" disabled>Refazer</button>
+  <button class="bt pri" id="btGravar" title="Gravar as alterações (Ctrl + S). O original vai para o backup do projeto." disabled>Gravar</button>
+  <span class="sep"></span>
+  <button class="bt" id="btDif" title="Mostrar só os trechos diferentes, com 3 linhas de contexto">Só Diferenças</button>
+  <button class="bt" id="btLevar" title="Converter o trecho atual pelas regras do projeto e ver a prévia antes de aplicar (Alt + C)" hidden>Levar Convertido</button>
+  <button class="bt" id="btBase" title="Ver como o trecho atual estava na base">Ver Base</button>
+</div>
+<div id="aviso"><span id="avTxt"></span><button class="bt" id="avAtu" hidden>Atualizar Este Inventário</button><button class="bt" id="avInv" hidden>Gerar Novo Inventário</button><button class="bt" id="avFechar">Fechar</button></div>
+<div class="cab">
+  <div class="lado" id="ladoO"><b class="o" id="rO">Origem</b><span class="cam" id="camO"></span><span class="inf" id="infO"></span><span class="suj" id="sujO" hidden>● não gravado</span><button class="bt" id="btTrava" aria-pressed="false"></button></div>
+  <div></div>
+  <div class="lado" id="ladoD"><b class="d" id="rD">Destino</b><span class="cam" id="camD"></span><span class="inf" id="infD"></span><span class="suj" id="sujD" hidden>● não gravado</span></div>
+  <div></div>
+</div>
+<div class="area">
+  <div id="grade" aria-label="Comparação linha a linha"><div id="alto"></div></div>
+  <div id="mapa" title="Mapa das diferenças: clique para ir"><canvas id="cv"></canvas></div>
+</div>
+
+<footer id="rodape">
+  <span class="mod" id="dtO"></span>
+  <div class="leg" id="leg"></div>
+  <span class="mod dir" id="dtD"></span>
+</footer>
+
+<div class="modal" id="mLv" role="dialog" aria-modal="true" aria-labelledby="lvTit"><div class="mcard">
+  <h3 id="lvTit">Levar</h3><p id="lvSub"></p>
+  <div class="lvs"><div><b id="lvHoje"></b><pre id="lvD"></pre></div><div><b>Como vai ficar (pode editar aqui)</b><textarea id="lvTxt" spellcheck="false" aria-label="Resultado"></textarea></div></div>
+  <div id="lvAlerta" hidden></div><ul id="lvMarcas"></ul>
+  <div class="bts"><span class="esq">As regras não substituem a compilação: compile e teste depois de gravar.</span>
+    <button class="bt" id="lvNao">Cancelar</button><button class="bt pri" id="lvSim">Aplicar</button></div>
+</div></div>
+<div class="modal" id="mPassar" role="dialog" aria-modal="true" aria-labelledby="paTit"><div class="mcard" style="width:min(560px,100%)">
+  <h3 id="paTit"></h3><p id="paTxt" style="word-break:break-word"></p>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="paSem"> Não perguntar mais neste inventário</label>
+  <div class="bts"><button class="bt" id="paNao">Cancelar</button><button class="bt" id="paSim"></button><button class="bt pri" id="paGravar" hidden></button></div>
+</div></div>
+<div class="modal" id="mBase" role="dialog" aria-modal="true" aria-labelledby="bTit"><div class="mcard">
+  <h3 id="bTit">Base deste Trecho</h3><p>Como as linhas estavam na base, antes das alterações dos dois lados.</p>
+  <textarea id="bTxt" readonly spellcheck="false"></textarea>
+  <div class="bts"><button class="bt pri" id="bOk">Fechar</button></div>
+</div></div>
+<div id="carga">Carregando a comparação...</div>
+<textarea id="tec" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Edição do arquivo: digite para alterar"></textarea>
+<div id="toast" role="alert"></div>
+<script src="/tour.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const Q=new URLSearchParams(location.search);const PROJ=Q.get('projeto')||'',ARQ=Q.get('arquivo')||'';
+const RH=20,CTX=3;
+const S={o:[],d:[],b:[],diff:null,hash:{origem:'',destino:''},sujo:{origem:false,destino:false},undo:[],redo:[],gravado:{origem:0,destino:0},cx:null,rows:[],hunks:[],V:[],pos:[],cur:-1,soDif:false};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function toast(m,er){const t=$('toast');t.textContent=m;t.className=er?'er':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',er?9000:5000)}
+async function api(rota,dados){const r=await fetch('/api/'+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Take3':'1'},body:JSON.stringify(dados)});
+  const j=await r.json();if(!r.ok)throw new Error(j&&j.erro||'Erro '+r.status);return j}
+
+/* ---------- Tema ---------- */
+(function(){let t=null;try{t=localStorage.getItem('take3.tema')}catch(e){}
+  const ap=x=>{document.documentElement.dataset.theme=x;$('btTema').textContent=x==='dark'?'Tema Claro':'Tema Escuro';try{localStorage.setItem('take3.tema',x)}catch(e){}desenharMapa()};
+  ap(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  $('btTema').onclick=()=>ap(document.documentElement.dataset.theme==='dark'?'light':'dark')})();
+
+/* ---------- Outro arquivo: no fim (ou no início) das diferenças, segue pela lista do relatório, só entre os que exigem ação ---------- */
+const FILA=(function(){let f=null;try{f=JSON.parse(sessionStorage.getItem('take3.fila'))}catch(e){}if(!f||f.projeto!==PROJ)return null;
+  const at=f.itens.findIndex(x=>x.a===ARQ),com=f.itens.map((x,i)=>x.i?i:-1).filter(i=>i>=0);if(!com.length)return null;
+  const num=i=>com.indexOf(i)+1,item=i=>i===undefined?null:{...f.itens[i],n:num(i)};
+  return {inventario:f.inventario||'',id:PROJ+'|'+(f.inventario||''),total:com.length,n:num(at),ant:item(com.filter(i=>i<at).pop()),prox:item(com.find(i=>i>at))}})();
+// "Não perguntar mais" vale só para o inventário aberto: um novo volta a perguntar.
+const semPergunta={ler(){try{return JSON.parse(localStorage.getItem('take3.semPergunta'))||[]}catch(e){return []}},tem(){return !!FILA&&this.ler().includes(FILA.id)},
+  por(){try{localStorage.setItem('take3.semPergunta',JSON.stringify([...this.ler().filter(x=>x!==FILA.id),FILA.id].slice(-20)))}catch(e){}}};
+const sujo=()=>S.sujo.origem||S.sujo.destino;
+function irArquivo(x,dir){try{sessionStorage.setItem('take3.entrar',dir<0?'fim':'')}catch(e){}S.saindo=true;
+  location.replace('/comparar.html?projeto='+encodeURIComponent(PROJ)+'&arquivo='+encodeURIComponent(x.a)+'#'+encodeURIComponent(JSON.stringify(x.i)))}
+function passar(dir,direto){if(!S.info&&!direto)return;const x=FILA&&(dir>0?FILA.prox:FILA.ant);
+  if(!x){toast(!FILA?(dir>0?'Esta é a última diferença do arquivo.':'Esta é a primeira diferença do arquivo.'):
+    dir>0?'Fim da lista: não há próximo arquivo que exija ação.':'Início da lista: não há arquivo anterior que exija ação.');return}
+  if(!sujo()&&(direto||semPergunta.tem())){irArquivo(x,dir);return}
+  const v=dir>0?'Avançar':'Voltar',sj=sujo();S.passar={x,dir};
+  $('paTit').textContent=direto?(dir>0?'Ir para o Próximo Arquivo':'Voltar ao Arquivo Anterior'):dir>0?'Fim das Diferenças deste Arquivo':'Início das Diferenças deste Arquivo';
+  $('paTxt').innerHTML=(dir>0?'Avançar para o próximo':'Voltar para o anterior')+' arquivo que exige ação?<br><b>'+esc(x.a)+'</b> ('+x.n+' de '+FILA.total+')'+
+    (sj?'<br><br>Este arquivo tem alterações <b>não gravadas</b>.':'');
+  $('paSem').checked=semPergunta.tem();$('paGravar').hidden=!sj;$('paGravar').textContent='Gravar e '+v;$('paSim').textContent=sj?v+' sem Gravar':v;
+  $('paSim').className='bt'+(sj?'':' pri');$('mPassar').classList.add('on');$(sj?'paGravar':'paSim').focus()}
+function fecharPassar(){$('mPassar').classList.remove('on');focar()}
+function confirmarPassar(){const p=S.passar;if($('paSem').checked)semPergunta.por();$('mPassar').classList.remove('on');irArquivo(p.x,p.dir)}
+$('paNao').onclick=fecharPassar;$('paSim').onclick=confirmarPassar;
+$('paGravar').onclick=async()=>{$('paGravar').disabled=true;await gravar();$('paGravar').disabled=false;if(sujo())fecharPassar();else confirmarPassar()};
+
+/* ---------- Situação do arquivo (vem do relatório, depois do "#" do endereço, que não é enviado ao servidor) ---------- */
+(function(){let x=null;try{x=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}if(!x||!x.situacao)return;const s=$('sobre');s.hidden=false;
+  const selo=$('sbSelo');selo.textContent=x.l+' · '+x.nome;selo.title=selo.textContent;if(x.cor){selo.style.background=x.cor;selo.style.color=x.claro?'#18212f':'#fff'}
+  $('sbSit').textContent=x.situacao.charAt(0).toUpperCase()+x.situacao.slice(1);$('sbAcao').textContent=x.acao;$('sbData').textContent=x.data?'Conforme o inventário de '+x.data+'.':'';
+  $('sbItens').innerHTML=(x.itens||[]).map(([t,v])=>'<div><span>'+esc(t)+'</span>'+esc(v)+'</div>').join('');
+  // Painel flutuante: nao toma espaco das linhas. Fecha com clique fora ou Esc.
+  document.addEventListener('pointerdown',e=>{if(!s.contains(e.target))s.open=false},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&s.open){s.open=false;e.stopPropagation()}},true);
+  const canal=window.BroadcastChannel?new BroadcastChannel('take3'):null;let espera=0,pedido='';
+  if(canal)canal.onmessage=e=>{const m=e.data||{};if(m.tipo==='ok'&&m.id===pedido){clearTimeout(espera);toast('Marcado no relatório. Na aba dele, gere o novo inventário para aplicar.')}};
+  const ignorar=(padroes,rotulo)=>{const falhou=()=>toast('A aba do relatório não está aberta. Abra o relatório e use Fora da Comparação.',true);
+    if(!canal){falhou();return}pedido=String(Math.random());clearTimeout(espera);espera=setTimeout(falhou,1500);canal.postMessage({tipo:'ignorar',id:pedido,projeto:PROJ,padroes,rotulo})};
+  $('sbIgnArq').onclick=()=>ignorar(x.ign,ARQ.split('\\').pop());$('sbIgnExt').hidden=!x.ext;$('sbIgnExt').textContent='Ignorar todos os *'+x.ext;
+  $('sbIgnExt').onclick=()=>ignorar(['*'+x.ext],'todos os *'+x.ext)})();
+
+/* ---------- Carga ---------- */
+async function carregar(){
+  if(!PROJ||!ARQ){$('carga').textContent='Abra o comparador pelo relatório (botão Comparar e Editar no detalhe do arquivo).';return}
+  let r;try{r=await api('comparar',{projeto:PROJ,arquivo:ARQ})}catch(e){$('carga').textContent=/fetch/i.test(e.message)?'O Take3 não está aberto.':e.message;return}
+  S.b=r.base.linhas||[];S.o=r.origem.linhas||[];S.d=r.destino.linhas||[];S.diff=lerDiff(r.diff);S.hash.origem=r.origem.hash;S.hash.destino=r.destino.hash;S.info=r;
+  $('arq').textContent=ARQ;document.title='Take3 · '+ARQ.split('\\').pop();
+  $('rO').textContent=r.rotO;$('rD').textContent=r.rotD;
+  $('camO').textContent=r.origem.existe?r.origem.caminho:'(não existe)';$('camO').title=r.origem.caminho;
+  $('camD').textContent=r.destino.existe?r.destino.caminho:'(não existe)';$('camD').title=r.destino.caminho;
+  const inf=x=>x.existe?(x.enc||'')+' · '+x.eol:'';$('infO').textContent=inf(r.origem);$('infD').textContent=inf(r.destino);
+  dataDe('origem',r.origem.data);dataDe('destino',r.destino.data);
+  $('btParaD').textContent=r.rotO+' → '+r.rotD;$('btParaO').textContent=r.rotO+' ← '+r.rotD;
+  if(!r.origem.existe||!r.destino.existe)aviso('O arquivo não existe '+(r.origem.existe?'no '+r.rotD:'na '+r.rotO)+
+    '. Copie o conteúdo do outro lado e grave para criá-lo'+(r.tipo==='form'?' (telas em formato diferente precisam ser feitas no editor da linguagem).':'.'));
+  medir();S.cx={lado:'destino',l:0,c:0,al:0,ac:0};$('btLevar').hidden=!r.converte;$('btLevar').textContent='Levar Convertido para '+r.rotD;montar();$('carga').remove();travar(!!r.travaOrigem);
+  let fim=false;try{fim=sessionStorage.getItem('take3.entrar')==='fim';sessionStorage.removeItem('take3.entrar')}catch(e){}
+  irPara(fim?S.hunks.length-1:S.hunks.length?0:-1);focar()}
+
+/* ---------- Trava da origem (vale para o projeto; o servidor também recusa a gravação) ---------- */
+function travar(v){S.trava=v;const b=$('btTrava');b.textContent=v?'🔒 Travada':'🔓 Travar';b.setAttribute('aria-pressed',v);b.classList.toggle('on',v);
+  b.title=v?'A origem não pode ser alterada por aqui. Clique para destravar.':'Impedir alterações e gravação na origem';posicao();desenhar()}
+function barrado(lado){if(lado!=='origem'||!S.trava)return false;toast('A origem está travada. Para alterar, clique em Travada, no topo da coluna.',true);return true}
+$('btTrava').onclick=async()=>{if(!S.trava&&S.sujo.origem){toast('Grave ou desfaça as alterações da origem antes de travar.',true);return}
+  try{await api('projeto-travar',{projeto:PROJ,travar:!S.trava});travar(!S.trava)}catch(e){toast(e.message,true)}focar()};
+
+// Última alteração do arquivo no disco (informativo); atualiza ao gravar.
+function dataDe(lado,d){const o=lado==='origem',el=$(o?'dtO':'dtD'),rot=S.info[o?'rotO':'rotD'];el.textContent=rot+(d?' alterado em '+d:' não existe');el.title=el.textContent}
+
+/* ---------- Diferenças ---------- */
+// Cada trecho diferente recebe uma cor conforme quem mudou desde a base: só a origem, só o destino ou os dois (conflito).
+// Linhas iguais (sem contar os espaços das pontas) ficam lado a lado; dentro do trecho diferente, só as parecidas são comparadas entre si.
+const lerDiff=x=>({mo:Array.from(x.mo,Number),md:Array.from(x.md,Number),par:x.par,bo:x.bo,bd:x.bd});
+function montar(){const O=S.o,D=S.d,{mo,md,par,bo,bd}=S.diff;const rows=[],hunks=[];let i=0,j=0,esp=0;
+  while(i<O.length||j<D.length){
+    if(i<O.length&&j<D.length&&!mo[i]&&!md[j]){const e=O[i].trimEnd()!==D[j].trimEnd();if(e)esp++;rows.push({o:i,d:j,h:-1,p:e});i++;j++;continue}
+    const i0=i,j0=j;while(i<O.length&&mo[i])i++;while(j<D.length&&md[j])j++;
+    if(i===i0&&j===j0){if(i<O.length)i++;if(j<D.length)j++}
+    let oM=false,dM=false;for(let k=i0;k<i;k++){if(bo[k]<0)oM=true;else dM=true}for(let k=j0;k<j;k++){if(bd[k]<0)dM=true;else oM=true}
+    const h={i0,i1:i,j0,j1:j,r0:rows.length,cat:oM&&dM?'c':oM?'o':dM?'d':'x'},n=hunks.length;let a=i0,b=j0;
+    const solto=(x,y)=>{while(a<x||b<y)rows.push({o:a<x?a++:-1,d:b<y?b++:-1,h:n})};
+    for(let k=i0;k<i;k++)if(par[k]>=b&&par[k]<j){solto(k,par[k]);rows.push({o:a++,d:b++,h:n,p:true})}
+    solto(i,j);h.r1=rows.length;hunks.push(h)}
+  S.rows=rows;S.hunks=hunks;S.esp=esp;S.lr={origem:[],destino:[]};rows.forEach((r,k)=>{if(r.o>=0)S.lr.origem[r.o]=k;if(r.d>=0)S.lr.destino[r.d]=k});visao();legenda()}
+function visao(){const V=[],pos=new Array(S.rows.length).fill(-1);
+  if(!S.soDif){S.rows.forEach((r,k)=>{pos[k]=V.length;V.push(k)})}
+  else{const perto=new Uint8Array(S.rows.length);S.hunks.forEach(h=>{for(let k=Math.max(0,h.r0-CTX);k<Math.min(S.rows.length,h.r1+CTX);k++)perto[k]=1});
+    const kc=linhaCx();if(kc>=0)perto[kc]=1;let gap=0;for(let k=0;k<S.rows.length;k++){if(perto[k]){if(gap){V.push(-gap);gap=0}pos[k]=V.length;V.push(k)}else gap++}if(gap)V.push(-gap)}
+  S.V=V;S.pos=pos;$('alto').style.height=(V.length*RH)+'px';desenhar();clearTimeout(visao.t);visao.t=setTimeout(desenharMapa,60)}
+function legenda(){const c={o:0,d:0,c:0,x:0};S.hunks.forEach(h=>c[h.cat]++);const rO=S.info.rotO,rD=S.info.rotD;
+  // Todos os itens aparecem sempre, mesmo zerados: assim nada muda de lugar de um arquivo para outro.
+  $('leg').innerHTML=[['o','var(--o)','só '+rO,'Só '+rO+' mudou',c.o],['d','var(--d)','só '+rD,'Só '+rD+' mudou',c.d],['c','var(--c)','conflito','Os dois mudaram o mesmo trecho',c.c],
+    ['x','var(--x)','outros','Diferenças que já existiam na base',c.x],['e','var(--xb)','espaços','Linhas iguais, com espaços ou TABs diferentes nas pontas. Não contam como diferença.',S.esp]]
+    .map(([k,cor,t,dica,n])=>'<span title="'+esc(dica)+'"><i style="background:'+cor+'"></i>'+esc(t)+' · <b>'+n+'</b></span>').join('');
+  if(!S.hunks.length)$('pos').textContent='Sem diferenças'}
+
+/* ---------- Desenho (só as linhas visíveis) ---------- */
+let raf=0;function desenhar(){cancelAnimationFrame(raf);raf=requestAnimationFrame(pintar)}
+function realce(a,b,cls){let p=0;const m=Math.min(a.length,b.length);while(p<m&&a[p]===b[p])p++;let s=0;while(s<m-p&&a[a.length-1-s]===b[b.length-1-s])s++;
+  const f=(x)=>esc(x.slice(0,p))+'<mark'+(cls||'')+'>'+esc(x.slice(p,x.length-s))+'</mark>'+esc(x.slice(x.length-s));return (a===b)?[esc(a),esc(b)]:[f(a),f(b)]}
+function pintar(){const g=$('grade'),alto=$('alto');const ini=Math.max(0,Math.floor(g.scrollTop/RH)-20),fim=Math.min(S.V.length,Math.ceil((g.scrollTop+g.clientHeight)/RH)+20);
+  const cur=S.hunks[S.cur];let h='';
+  for(let v=ini;v<fim;v++){const k=S.V[v];const top=v*RH;
+    if(k<0){h+='<div class="ln gap" style="top:'+top+'px">··· '+(-k)+' linha(s) igual(is) ···</div>';continue}
+    const r=S.rows[k],hk=r.h>=0?S.hunks[r.h]:null;
+    let to=r.o>=0?S.o[r.o]:'',td=r.d>=0?S.d[r.d]:'';let eo=esc(to),ed=esc(td);
+    if(r.p)[eo,ed]=realce(to,td,hk?'':' class="e"');
+    const cls='ln'+(hk?' h-'+hk.cat:'')+(hk&&hk===cur?' cur':'')+(hk&&k===hk.r0?' ini':'');
+    const gut=hk&&k===hk.r0?'<button data-c="d" data-h="'+r.h+'" title="Copiar para '+esc(S.info.rotD)+'">→</button>'+(S.trava?'':'<button data-c="o" data-h="'+r.h+
+      '" title="Copiar para '+esc(S.info.rotO)+'">←</button>')+
+      (levavel(hk)?'<button data-v="'+r.h+'" title="Levar convertido para '+esc(S.info.rotD)+' (com prévia)">⇒</button>':''):'';
+    h+='<div class="'+cls+'" style="top:'+top+'px" data-k="'+k+'"><div class="n">'+(r.o>=0?r.o+1:'')+'</div><div class="t'+(r.o<0?' vz':'')+'" data-l="origem">'+marcas('origem',r.o)+'<span>'+eo+
+      '</span></div><div class="g">'+gut+'</div><div class="n">'+(r.d>=0?r.d+1:'')+'</div><div class="t'+(r.d<0?' vz':'')+'" data-l="destino">'+marcas('destino',r.d)+'<span>'+ed+'</span></div></div>'}
+  alto.innerHTML=h;marcarMapa()}
+$('grade').addEventListener('scroll',desenhar);
+$('grade').addEventListener('wheel',e=>{const dx=e.shiftKey?e.deltaY:e.deltaX;if(!dx||(!e.shiftKey&&Math.abs(e.deltaX)<Math.abs(e.deltaY)))return;e.preventDefault();
+  S.sx=Math.max(0,(S.sx||0)+dx);$('grade').style.setProperty('--sx',S.sx+'px')},{passive:false});
+addEventListener('resize',()=>{desenhar();desenharMapa()});
+$('alto').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)copiar(+b.dataset.h,b.dataset.c);
+  const v=e.target.closest('button[data-v]');if(v)levar(+v.dataset.v)});
+
+/* ---------- Mapa lateral ---------- */
+function desenharMapa(){const cv=$('cv');if(!cv||!S.V)return;const H=cv.clientHeight,W=cv.clientWidth;if(!H)return;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const cs=getComputedStyle(document.documentElement),cor={o:cs.getPropertyValue('--o'),d:cs.getPropertyValue('--d'),c:cs.getPropertyValue('--c'),x:cs.getPropertyValue('--x')};
+  const n=Math.max(1,S.V.length);S.hunks.forEach(h=>{const a=S.pos[h.r0],b=S.pos[h.r1-1];if(a<0)return;x.fillStyle=cor[h.cat];
+    x.fillRect(2,Math.floor(a/n*H),W-4,Math.max(2,Math.ceil((b-a+1)/n*H)))});S.mapaImg=x.getImageData(0,0,W,H);marcarMapa()}
+function marcarMapa(){const cv=$('cv');if(!S.mapaImg||!cv.height)return;const x=cv.getContext('2d');x.putImageData(S.mapaImg,0,0);const g=$('grade'),n=Math.max(1,S.V.length*RH);
+  x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink');x.lineWidth=1;
+  x.strokeRect(0.5,Math.floor(g.scrollTop/n*cv.height)+.5,cv.width-1,Math.max(4,g.clientHeight/n*cv.height))}
+$('mapa').addEventListener('click',e=>{const r=$('mapa').getBoundingClientRect();const g=$('grade');g.scrollTop=(e.clientY-r.top)/r.height*S.V.length*RH-g.clientHeight/2});
+
+/* ---------- Navegação ---------- */
+function posicao(){const n=S.hunks.length;$('pos').title=$('pos').textContent=(n?'Diferença '+(S.cur+1)+' de '+n:'Sem diferenças')+(FILA&&FILA.n?' · Arquivo '+FILA.n+' de '+FILA.total:'');
+  const h=S.hunks[S.cur];['btParaD','btParaO','btBase'].forEach(i=>$(i).disabled=!h||(i==='btParaO'&&S.trava));$('btLevar').disabled=!levavel(h)}
+function irPara(i){S.cur=i;posicao();const h=S.hunks[i];if(h){const g=$('grade');const p=S.pos[h.r0];g.scrollTop=Math.max(0,p*RH-g.clientHeight/3);
+  const l=S.cx.lado;S.cx=ponto(l,l==='origem'?h.i0:h.j0,0);S.meta=null}desenhar()}
+const noFim=dir=>dir>0?S.cur>=S.hunks.length-1:S.cur<=0;
+$('btProx').onclick=()=>{if(noFim(1))passar(1);else irPara(S.cur+1)};
+$('btAnt').onclick=()=>{if(noFim(-1))passar(-1);else irPara(S.cur-1)};
+$('btDif').onclick=()=>{S.soDif=!S.soDif;$('btDif').classList.toggle('on',S.soDif);visao();if(S.cur>=0)irPara(S.cur)};
+
+/* ---------- Edição direta (cursor, seleção e digitação próprios, só sobre as linhas visíveis) ---------- */
+const LADOS=['origem','destino'],arr=l=>l==='origem'?S.o:S.d,TAB=4;let CW=7.15;
+const lim=(v,a,b)=>Math.max(a,Math.min(b,v));
+function medir(){const s=document.createElement('span');s.style.cssText='position:absolute;visibility:hidden;white-space:pre';s.textContent='M'.repeat(200);$('grade').appendChild(s);
+  CW=s.getBoundingClientRect().width/200;s.remove()}
+function coluna(t,c){let x=0;for(let i=0;i<c;i++)x=t[i]==='\t'?(Math.floor(x/TAB)+1)*TAB:x+1;return x} // letra -> coluna na tela
+function letra(t,x){let v=0;for(let i=0;i<t.length;i++){const n=t[i]==='\t'?(Math.floor(v/TAB)+1)*TAB:v+1;if(x<(v+n)/2)return i;v=n}return t.length}
+function ponto(lado,l,c){const a=arr(lado);l=lim(l,0,Math.max(0,a.length-1));c=lim(c,0,(a[l]||'').length);return{lado,l,c,al:l,ac:c}}
+function linhaCx(){if(!S.cx||!S.lr)return -1;const k=S.lr[S.cx.lado][S.cx.l];return k===undefined?-1:k}
+function faixa(){const x=S.cx;return x.al<x.l||(x.al===x.l&&x.ac<=x.c)?{l0:x.al,c0:x.ac,l1:x.l,c1:x.c}:{l0:x.l,c0:x.c,l1:x.al,c1:x.ac}}
+const temSel=()=>S.cx.al!==S.cx.l||S.cx.ac!==S.cx.c;
+function marcas(lado,l){const x=S.cx;if(!x||x.lado!==lado||l<0)return'';const t=arr(lado)[l]||'';let h='';const px=c=>6+coluna(t,c)*CW;
+  if(temSel()){const f=faixa();if(l>=f.l0&&l<=f.l1){const a=px(l===f.l0?f.c0:0),b=l===f.l1?px(f.c1):px(t.length)+CW;if(b>a)h+='<i class="sel" style="left:'+a+'px;width:'+(b-a)+'px"></i>'}}
+  if(l===x.l)h+='<i class="car" style="left:'+px(x.c)+'px"></i>';return h}
+function focar(){$('tec').focus({preventScroll:true})}
+$('tec').addEventListener('focus',()=>$('grade').classList.add('foco'));$('tec').addEventListener('blur',()=>$('grade').classList.remove('foco'));
+
+// Move o cursor (com Shift, estende a seleção), marca o trecho em que ele está e rola a tela só se ele sair da área visível.
+function mover(l,c,sel){const x=S.cx,p=ponto(x.lado,l,c);if(sel){p.al=x.al;p.ac=x.ac}S.cx=p;S.junta=false;trechoDoCursor();revelar()}
+function trechoDoCursor(){const k=linhaCx();if(k>=0&&S.rows[k].h>=0&&S.rows[k].h!==S.cur){S.cur=S.rows[k].h;posicao()}}
+function revelar(){let k=linhaCx();if(k>=0&&S.pos[k]<0)visao();const g=$('grade');
+  if(k>=0){const y=S.pos[k]*RH;if(y<g.scrollTop)g.scrollTop=y;else if(y+RH>g.scrollTop+g.clientHeight)g.scrollTop=y+RH-g.clientHeight}
+  const L=(g.clientWidth-168)/2-12,x=coluna(arr(S.cx.lado)[S.cx.l]||'',S.cx.c)*CW;let sx=S.sx||0;if(x<sx)sx=Math.max(0,x-60);else if(x>sx+L-10)sx=x-L+60;
+  if(sx!==S.sx){S.sx=sx;g.style.setProperty('--sx',sx+'px')}
+  const r=g.getBoundingClientRect();$('tec').style.top=lim(r.top+(k>=0?S.pos[k]*RH:0)-g.scrollTop,r.top,r.bottom-RH)+'px';
+  $('tec').style.left=lim(r.left+(S.cx.lado==='origem'?58:r.width/2+90)+x-sx,r.left,r.right-10)+'px';desenhar()}
+
+/* Mouse: clique posiciona, arrastar seleciona, duplo clique pega a palavra, triplo a linha */
+function noPonto(e,lado){const g=$('grade'),r=g.getBoundingClientRect();const v=lim(Math.floor((e.clientY-r.top+g.scrollTop)/RH),0,Math.max(0,S.V.length-1));
+  let k=S.V[v];if(k===undefined)return{l:0,c:0};if(k<0)return null;const ch=lado==='origem'?'o':'d';let fim=false;
+  while(k>=0&&S.rows[k][ch]<0){k--;fim=true}if(k<0)return{l:0,c:0};const l=S.rows[k][ch],t=arr(lado)[l]||'';if(fim)return{l,c:t.length};
+  const x0=lado==='origem'?r.left+52:r.left+52+(g.clientWidth-168)/2+64+52;return{l,c:letra(t,(e.clientX-x0-6+(S.sx||0))/CW)}}
+let ARR=null;
+$('grade').addEventListener('mousedown',e=>{if(e.button!==0||e.target.closest('button'))return;const g=$('grade'),r=g.getBoundingClientRect();if(e.clientX>r.left+g.clientWidth)return;
+  e.preventDefault();focar();const m=(g.clientWidth-168)/2+52+32;const lado=e.clientX-r.left<m?'origem':'destino';const p=noPonto(e,lado);if(!p)return;
+  const x=S.cx;if(lado!==x.lado)S.cx=ponto(lado,p.l,p.c);mover(p.l,p.c,e.shiftKey&&lado===x.lado);S.meta=null;
+  if(e.detail===2){const t=arr(lado)[p.l]||'';let a=p.c,b=p.c;while(a>0&&PAL.test(t[a-1]))a--;while(b<t.length&&PAL.test(t[b]))b++;S.cx.ac=a;S.cx.c=b;desenhar()}
+  else if(e.detail===3){S.cx.ac=0;S.cx.c=(arr(lado)[p.l]||'').length;desenhar()}else ARR=lado});
+addEventListener('mousemove',e=>{if(!ARR)return;if(!(e.buttons&1)){ARR=null;return}const p=noPonto(e,ARR);if(p)mover(p.l,p.c,true)});
+addEventListener('mouseup',()=>ARR=null);
+const PAL=/[\p{L}\p{N}_]/u;
+
+/* Alterações: tudo passa por trocarLinhas (troca r linhas a partir de ini pelas novas), que também alimenta o desfazer */
+let SEQ=0;
+function aplicar(lado,ini,r,novas){const a=arr(lado),n=novas.length,k=Math.min(r,n),{mo,md,par,bo,bd}=S.diff;a.splice(ini,r,...novas);
+  // Ajuste provisório da comparação, para a tela acompanhar a digitação; o cálculo exato vem do servidor logo depois.
+  const um=n-k>0?Array(n-k).fill(1):[],me=n-k>0?Array(n-k).fill(-1):[];
+  if(lado==='origem'){for(let i=ini;i<ini+r;i++){mo[i]=1;bo[i]=-1;if(par[i]>=0)md[par[i]]=1}
+    mo.splice(ini+k,r-k,...um);bo.splice(ini+k,r-k,...me);par.splice(ini+k,r-k,...me)}
+  else{for(let i=0;i<par.length;i++){const p=par[i];if(p<ini)continue;if(p<ini+r){mo[i]=1;if(p>=ini+k)par[i]=-1}else par[i]=p+n-r}
+    for(let j=ini;j<ini+k;j++){md[j]=1;bd[j]=-1}md.splice(ini+k,r-k,...um);bd.splice(ini+k,r-k,...me)}}
+function trocarLinhas(lado,ini,r,novas,cx,tecla){if(barrado(lado))return;const rem=arr(lado).slice(ini,ini+r),u=S.undo[S.undo.length-1],antes={...S.cx};
+  if(tecla&&S.junta&&u&&u.tecla===tecla&&u.lado===lado&&u.ini===ini&&r===1&&u.novas.length===1&&novas.length===1){u.novas=novas;u.depois=cx}
+  else S.undo.push({id:++SEQ,lado,ini,rem,novas,antes,depois:cx,tecla});
+  S.redo=[];aplicar(lado,ini,r,novas);S.cx=cx;S.junta=!!tecla;depois()}
+function depois(){estado();montar();trechoDoCursor();posicao();revelar();agendar()}
+function agendar(ms){S.ver=(S.ver||0)+1;clearTimeout(agendar.t);agendar.t=setTimeout(recalcular,ms===undefined?300:ms)}
+async function recalcular(ref){const v=S.ver;let r;
+  try{r=await api('comparar-diff',{base:S.b,origem:S.o,destino:S.d})}catch(e){toast(e.message,true);return}
+  if(v!==S.ver)return; // houve outra alteração enquanto calculava: o próximo cálculo vale
+  const g=$('grade'),k0=linhaCx(),y=k0>=0?S.pos[k0]*RH-g.scrollTop:null,velho=S.hunks[S.cur],alvo=S.irA!=null?S.irA:velho?velho.r0:0;
+  S.diff=lerDiff(r);montar();const k=linhaCx(),visivel=y!==null&&y>=0&&y<g.clientHeight;if(k>=0&&visivel&&S.pos[k]>=0)g.scrollTop=S.pos[k]*RH-y;
+  let i=S.irA==null&&k>=0?S.rows[k].h:-1;if(i<0)i=S.hunks.findIndex(h=>h.r1>alvo);if(i<0)i=S.hunks.length-1;S.irA=null;S.cur=i;posicao();desenhar()}
+function inserir(txt,tecla){const x=S.cx,a=arr(x.lado);const f=faixa(),vazio=!a.length;const pre=(a[f.l0]||'').slice(0,f.c0),pos=(a[f.l1]||'').slice(f.c1);
+  const ns=(pre+txt.replace(/\r\n?/g,'\n')+pos).split('\n');const l=f.l0+ns.length-1,c=ns[ns.length-1].length-pos.length;
+  if(tecla&&temSel())S.junta=false;
+  trocarLinhas(x.lado,f.l0,vazio?0:f.l1-f.l0+1,ns,{lado:x.lado,l,c,al:l,ac:c},tecla)}
+function copiar(hi,para){const h=S.hunks[hi];if(!h)return;S.cur=hi;S.irA=h.r0;const d=para==='d',lado=d?'destino':'origem',ini=d?h.j0:h.i0;
+  if(barrado(lado))return;const novas=d?S.o.slice(h.i0,h.i1):S.d.slice(h.j0,h.j1);S.junta=false;
+  const l=Math.max(0,Math.min(ini,arr(lado).length-(d?h.j1-h.j0:h.i1-h.i0)+novas.length-1));
+  trocarLinhas(lado,ini,d?h.j1-h.j0:h.i1-h.i0,novas,{lado,l,c:0,al:l,ac:0});agendar(0);focar()}
+$('btParaD').onclick=()=>copiar(S.cur,'d');$('btParaO').onclick=()=>copiar(S.cur,'o');
+function voltar(de,para,desfaz){if(!de.length||barrado(de[de.length-1].lado))return;const u=de.pop();para.push(u);if(desfaz)aplicar(u.lado,u.ini,u.novas.length,u.rem);else aplicar(u.lado,u.ini,u.rem.length,u.novas);
+  const c=desfaz?u.antes:u.depois;S.cx={...ponto(c.lado,c.l,c.c)};S.junta=false;depois()}
+const desfazer=()=>voltar(S.undo,S.redo,true),refazer=()=>voltar(S.redo,S.undo,false);
+$('btDesf').onclick=()=>{desfazer();focar()};$('btRef').onclick=()=>{refazer();focar()};
+
+/* Levar convertido: só para trechos que a origem mudou desde a base. O servidor converte e junta; aqui fica a prévia. */
+const levavel=h=>!!(h&&S.info&&S.info.converte&&(h.cat==='o'||h.cat==='c'||!S.d.length));let LV=null;
+async function levar(hi){const h=S.hunks[hi];if(!levavel(h))return;S.cur=hi;posicao();desenhar();const v=S.ver;let r;
+  try{r=await api('comparar-levar',{projeto:PROJ,base:S.b,origem:S.o,destino:S.d,i0:h.i0,i1:h.i1,j0:h.j0,j1:h.j1})}catch(e){toast(e.message,true);return}
+  if(v!==S.ver){toast('O texto mudou durante a conversão. Tente de novo.');return}
+  if(!r.mudou){toast('Nada a levar: o que '+S.info.rotO+' mudou neste trecho já está em '+S.info.rotD+'.');return}
+  LV={ini:h.j0,n:h.j1-h.j0,r0:h.r0};const D=S.info.rotD,sp=(a,b)=>S.d.slice(a,b).map((t,k)=>'<i>'+String(a+k+1).padStart(5)+'  </i>'+esc(t)).join('\n');
+  $('lvTit').textContent='Levar para '+D;$('lvSub').textContent=(h.j1>h.j0?'Troca as linhas '+(h.j0+1)+' a '+h.j1+' de '+D:h.j0?'Entra em '+D+' depois da linha '+h.j0:'Entra no começo de '+D)+
+    '. '+r.regras+' regra(s)'+(r.regrasProjeto?', com as do projeto.':'. Este projeto não tem regras próprias (conversao.json).');
+  $('lvHoje').textContent=D+' hoje';$('lvD').innerHTML=[sp(Math.max(0,h.j0-4),h.j0),h.j1>h.j0?'<mark>'+sp(h.j0,h.j1)+'</mark>':'<mark>       ▸ entra aqui</mark>',sp(h.j1,h.j1+4)].filter(Boolean).join('\n');
+  const nomes={auto:'Convertido',destaque:'Confira',aviso:'Decida'},ord={aviso:0,destaque:1,auto:2};
+  $('lvMarcas').innerHTML=r.marcas.slice().sort((a,b)=>ord[a.tipo]-ord[b.tipo]||a.linha-b.linha).map(m=>'<li><span class="tag '+m.tipo+'">'+nomes[m.tipo]+'</span>linha '+(m.linha+1)+': <code>'+esc(m.de)+
+    '</code>'+(m.tipo==='aviso'?'':' → <code>'+esc(m.para)+'</code>')+' <b>'+esc(m.nome)+'</b> <small>'+esc(m.motivo)+'</small></li>').join('')||'<li>Nenhuma regra se aplicou: o código entra como está em '+esc(S.info.rotO)+'.</li>';
+  $('lvTxt').value=r.linhas.join('\n');$('mLv').classList.add('on');conferirLv();$('lvTxt').focus();$('lvTxt').setSelectionRange(0,0);$('lvTxt').scrollTop=0}
+function conferirLv(){const n=($('lvTxt').value.match(/^<<<<<<< |^=======$|^>>>>>>> /gm)||[]).length;$('lvSim').disabled=n>0;$('lvAlerta').hidden=!n;
+  $('lvAlerta').textContent='Os dois lados mudaram o mesmo ponto. Deixe só o código certo e apague as marcas <<<<<<<, ======= e >>>>>>> para poder aplicar.'}
+$('lvTxt').addEventListener('input',conferirLv);
+function fecharLv(){$('mLv').classList.remove('on');LV=null;focar()}
+$('lvNao').onclick=fecharLv;
+$('lvSim').onclick=()=>{const x=LV;if(!x||$('lvSim').disabled)return;const v=$('lvTxt').value,ns=v.length?v.split('\n'):[];fecharLv();S.junta=false;const l=Math.max(0,Math.min(x.ini,S.d.length-x.n+ns.length-1));
+  trocarLinhas('destino',x.ini,x.n,ns,{lado:'destino',l,c:0,al:l,ac:0});agendar(0)};
+$('btLevar').onclick=()=>levar(S.cur);
+
+/* Teclado do editor: o texto entra por um campo invisível (acentos, colar e composição funcionam como em qualquer campo) */
+const tec=$('tec');
+function receber(){const v=tec.value;tec.value='';if(v)inserir(v,v.length===1?'t':'')}
+tec.addEventListener('input',e=>{if(!e.isComposing)receber()});tec.addEventListener('compositionend',receber);
+const textoSel=()=>{const f=faixa(),a=arr(S.cx.lado);if(f.l0===f.l1)return(a[f.l0]||'').slice(f.c0,f.c1);
+  return[a[f.l0].slice(f.c0),...a.slice(f.l0+1,f.l1),a[f.l1].slice(0,f.c1)].join('\r\n')};
+tec.addEventListener('copy',e=>{e.preventDefault();if(temSel())e.clipboardData.setData('text/plain',textoSel())});
+tec.addEventListener('cut',e=>{e.preventDefault();if(temSel()){e.clipboardData.setData('text/plain',textoSel());inserir('')}});
+tec.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');if(t)inserir(t)});
+function palavra(t,c,d){if(d<0){while(c>0&&!PAL.test(t[c-1]))c--;while(c>0&&PAL.test(t[c-1]))c--}else{while(c<t.length&&PAL.test(t[c]))c++;while(c<t.length&&!PAL.test(t[c]))c++}return c}
+function recuar(menos){if(!arr(S.cx.lado).length)return;const f=faixa(),x=S.cx,a=arr(x.lado),fim=f.c1===0&&f.l1>f.l0?f.l1-1:f.l1,u=unidade();
+  const ns=a.slice(f.l0,fim+1).map(t=>menos?(t.startsWith(u)?t.slice(u.length):t.replace(/^[ \t]/,'')):t.length?u+t:t);
+  S.junta=false;trocarLinhas(x.lado,f.l0,ns.length,ns,{lado:x.lado,al:f.l0,ac:0,l:fim,c:ns[ns.length-1].length})}
+function unidade(){let t=0,e=0;for(const s of arr(S.cx.lado)){if(s[0]==='\t')t++;else if(s.startsWith('  '))e++}return t>e?'\t':'  '} // segue o recuo do arquivo
+tec.addEventListener('keydown',e=>{if(e.isComposing||(e.altKey&&!e.ctrlKey))return;const x=S.cx,a=arr(x.lado),t=a[x.l]||'',sh=e.shiftKey,ct=e.ctrlKey&&!e.altKey;let ok=true;const meta=S.meta;S.meta=null;
+  const pag=Math.max(1,Math.floor($('grade').clientHeight/RH)-2);
+  const vert=n=>{const col=meta??coluna(t,x.c),l=x.l+n;if(l<0)mover(0,0,sh);else if(l>=a.length)mover(a.length-1,1e9,sh);else mover(l,letra(a[l],col),sh);S.meta=col};
+  switch(e.key){
+    case'ArrowLeft':if(temSel()&&!sh&&!ct){const f=faixa();mover(f.l0,f.c0)}else if(ct&&x.c>0)mover(x.l,palavra(t,x.c,-1),sh);else if(x.c>0)mover(x.l,x.c-1,sh);else if(x.l>0)mover(x.l-1,1e9,sh);break;
+    case'ArrowRight':if(temSel()&&!sh&&!ct){const f=faixa();mover(f.l1,f.c1)}else if(ct&&x.c<t.length)mover(x.l,palavra(t,x.c,1),sh);else if(x.c<t.length)mover(x.l,x.c+1,sh);else if(x.l<a.length-1)mover(x.l+1,0,sh);break;
+    case'ArrowUp':vert(-1);break;case'ArrowDown':vert(1);break;case'PageUp':vert(-pag);break;case'PageDown':vert(pag);break;
+    case'Home':if(ct)mover(0,0,sh);else{const r=t.length-t.trimStart().length;mover(x.l,x.c===r?0:r,sh)}break;
+    case'End':ct?mover(a.length-1,1e9,sh):mover(x.l,1e9,sh);break;
+    case'Backspace':if(!temSel()){if(x.c>0)x.ac=ct?palavra(t,x.c,-1):x.c-1;else if(x.l>0){x.al=x.l-1;x.ac=a[x.l-1].length}else break}
+      apagar(!ct&&x.al===x.l&&Math.abs(x.ac-x.c)===1?'b':'');break;
+    case'Delete':if(!temSel()){if(x.c<t.length)x.ac=ct?palavra(t,x.c,1):x.c+1;else if(x.l<a.length-1){x.al=x.l+1;x.ac=0}else break}
+      apagar(!ct&&x.al===x.l&&Math.abs(x.ac-x.c)===1?'d':'');break;
+    case'Enter':{const f=faixa();inserir('\n'+((a[f.l0]||'').slice(0,f.c0).match(/^[ \t]*/)[0]));break}
+    case'Tab':if(sh||(temSel()&&x.al!==x.l))recuar(sh);else{const u=unidade();inserir(u==='\t'?u:' '.repeat(2-coluna(t,faixa().c0)%2))}break;
+    case'Escape':if(temSel())mover(x.l,x.c);else tec.blur();break;
+    case'a':case'A':if(ct){S.cx={lado:x.lado,al:0,ac:0,l:Math.max(0,a.length-1),c:(a[a.length-1]||'').length};S.junta=false;desenhar()}else ok=false;break;
+    default:ok=false}
+  if(ok)e.preventDefault()});
+function apagar(tecla){const f=faixa(),x=S.cx,a=arr(x.lado);const n=a[f.l0].slice(0,f.c0)+a[f.l1].slice(f.c1);
+  trocarLinhas(x.lado,f.l0,f.l1-f.l0+1,[n],{lado:x.lado,l:f.l0,c:f.c0,al:f.l0,ac:f.c0},tecla)}
+function baseDo(h){const bo=S.diff.bo;let b0=0,b1=S.b.length;for(let k=h.i0-1;k>=0;k--)if(bo[k]>=0){b0=bo[k]+1;break}
+  for(let k=h.i1;k<S.o.length;k++)if(bo[k]>=0){b1=bo[k];break}return S.b.slice(b0,Math.max(b0,b1))}
+$('btBase').onclick=()=>{const h=S.hunks[S.cur];if(!h)return;$('bTxt').value=baseDo(h).join('\n')||'(o trecho não existia na base)';$('mBase').classList.add('on');$('bOk').focus()};
+$('bOk').onclick=()=>{$('mBase').classList.remove('on');focar()};
+// Um lado está "não gravado" quando a última alteração dele não é a que foi para o arquivo (desfazer até lá volta a "gravado").
+function topo(l){for(let i=S.undo.length-1;i>=0;i--)if(S.undo[i].lado===l)return S.undo[i].id;return 0}
+function estado(){LADOS.forEach(l=>S.sujo[l]=topo(l)!==S.gravado[l]);$('sujO').hidden=!S.sujo.origem;$('sujD').hidden=!S.sujo.destino;
+  $('btGravar').disabled=!(S.sujo.origem||S.sujo.destino);$('btDesf').disabled=!S.undo.length;$('btRef').disabled=!S.redo.length}
+
+/* ---------- Gravar ---------- */
+async function gravar(){const lados=['origem','destino'].filter(l=>S.sujo[l]);if(!lados.length)return;$('btGravar').disabled=true;const bks=[];
+  S.junta=false;
+  try{for(const l of lados){const id=topo(l),a=arr(l);const r=await api('comparar-gravar',{projeto:PROJ,arquivo:ARQ,lado:l,linhas:a.length===1&&!a[0]?[]:a,hash:S.hash[l]});
+      S.hash[l]=r.hash;S.gravado[l]=id;dataDe(l,r.data);if(r.backup)bks.push(r.backup);if(l==='origem')$('camO').textContent=r.caminho;else $('camD').textContent=r.caminho}
+    estado();
+    aviso('Gravado.'+(bks.length?' O original ficou no backup do projeto: '+bks.join(' · '):'')+' Atualize este inventário ou gere um novo.',true)}
+  catch(e){toast(e.message,true);estado()}}
+$('btGravar').onclick=gravar;
+function aviso(t,inv){$('avTxt').textContent=t;$('avInv').hidden=!inv;$('avAtu').hidden=!(inv&&FILA&&FILA.inventario);$('aviso').classList.add('on')}
+$('avFechar').onclick=()=>$('aviso').classList.remove('on');
+async function inventariar(atualizar){$('avInv').disabled=$('avAtu').disabled=true;$('avTxt').textContent=atualizar?'Atualizando o inventário...':'Gerando novo inventário...';
+  try{await api('reprocessar',{projeto:PROJ,adicionar:[],relatorio:atualizar?FILA.inventario:''});for(;;){await new Promise(r=>setTimeout(r,600));const p=await fetch('/api/progresso').then(r=>r.json());
+      $('avTxt').textContent=(p.fase||'Gerando')+(p.pct?' · '+p.pct+'%':'');if(p.concluido||!p.rodando){if(p.erro)throw new Error(p.erro);break}}
+    $('avTxt').textContent=atualizar?'Inventário atualizado. Recarregue a aba do relatório (F5).':'Novo inventário gerado. Abra o mais recente pelo painel.'}
+  catch(e){toast(e.message,true)}finally{$('avInv').disabled=$('avAtu').disabled=false;$('avInv').hidden=$('avAtu').hidden=true}}
+$('avInv').onclick=()=>inventariar(false);$('avAtu').onclick=()=>inventariar(true);
+addEventListener('beforeunload',e=>{if(!S.saindo&&sujo()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- Teclado ---------- */
+document.addEventListener('keydown',e=>{
+  if($('mLv').classList.contains('on')){if(e.key==='Escape')fecharLv();return}
+  if($('mPassar').classList.contains('on')){if(e.key==='Escape')fecharPassar();return}
+  if($('mBase').classList.contains('on')){if(e.key==='Escape')$('bOk').click();return}
+  if(e.ctrlKey&&!e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();gravar()}
+  else if(e.ctrlKey&&!e.altKey&&(e.key==='z'||e.key==='Z')){e.preventDefault();e.shiftKey?refazer():desfazer()}
+  else if(e.ctrlKey&&!e.altKey&&(e.key==='y'||e.key==='Y')){e.preventDefault();refazer()}
+  else if(e.altKey&&e.key==='PageDown'){e.preventDefault();if(!e.repeat)passar(1,true)}
+  else if(e.altKey&&e.key==='PageUp'){e.preventDefault();if(!e.repeat)passar(-1,true)}
+  else if(e.altKey&&e.key==='ArrowDown'){e.preventDefault();if(!(e.repeat&&noFim(1)))$('btProx').click()}
+  else if(e.altKey&&e.key==='ArrowUp'){e.preventDefault();if(!(e.repeat&&noFim(-1)))$('btAnt').click()}
+  else if(e.altKey&&!e.ctrlKey&&(e.key==='c'||e.key==='C')){e.preventDefault();levar(S.cur)}
+  else if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();if(S.cur>=0)copiar(S.cur,'d')}
+  else if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();if(S.cur>=0)copiar(S.cur,'o')}});
+
+/* ---------- Tour ---------- */
+const PASSOS=[
+ {t:'Comparar e Editar',x:'Aqui você vê o arquivo lado a lado, como no WinMerge: a <b>origem</b> à esquerda e o <b>destino</b> à direita. A base fica nos bastidores, para mostrar quem mudou o quê.'},
+ {s:'#sobre',t:'Situação e o Que Fazer',x:'A classe do arquivo, o que ela significa e o que fazer, além dos números. Clique no botão para abrir. <b>Ignorar</b> marca o arquivo na aba do relatório.'},
+ {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro.'},
+ {s:'#btProx',t:'Navegar',x:'Vá de uma diferença para a outra (<b>Alt + ↓</b> e <b>Alt + ↑</b>). Na última, <b>Próxima</b> oferece o próximo arquivo que exige ação, na ordem e nos filtros da lista do relatório; na primeira, <b>Anterior</b> volta ao arquivo anterior. Marque <b>Não perguntar mais neste inventário</b> para passar direto. <b>Alt + Page Down</b> e <b>Alt + Page Up</b> trocam de arquivo a qualquer momento.'},
+ {s:'#btParaD',t:'Copiar Trechos',x:'Copia o trecho atual de um lado para o outro, nos dois sentidos. Também pelos botões <b>→</b> e <b>←</b> no meio da tela, ou <b>Alt + →</b> e <b>Alt + ←</b>.'},
+ {s:'#btDesf',t:'Desfazer',x:'Desfaz a última alteração (<b>Ctrl + Z</b>); <b>Refazer</b> traz de volta (<b>Ctrl + Y</b>). Nada vai para o arquivo antes de gravar.'},
+ {s:'#btGravar',t:'Gravar',x:'Grava no arquivo (<b>Ctrl + S</b>), com a mesma codificação e o mesmo fim de linha. Antes, o original é copiado para a pasta <b>backup</b> do projeto. Depois, gere um novo inventário.'},
+ {s:'#btDif',t:'Só Diferenças',x:'Esconde as linhas iguais e deixa só os trechos diferentes, com 3 linhas de contexto.'},
+ {s:'#btLevar',t:'Levar Convertido',x:'Converte o que a origem mudou pelas regras do projeto e mostra a <b>prévia</b> no ponto exato do destino. Também pelo botão <b>⇒</b> do trecho ou <b>Alt + C</b>. <b>Decida</b> marca o que as regras não resolvem. Compile depois de gravar.'},
+ {s:'#btBase',t:'Ver Base',x:'Mostra como o trecho estava na base, antes das duas alterações. Ajuda a decidir os conflitos.'},
+ {s:'#btTrava',t:'Travar a Origem',x:'Impede alterar e gravar a origem por aqui: só o destino muda. Vale para o projeto todo até você destravar.'},
+ {s:'#grade',t:'Linhas',x:'Os trechos diferentes ficam coloridos, com o pedaço alterado da linha em destaque. <b>Clique em qualquer linha e digite</b>, dos dois lados. Espaços e TABs das pontas não contam como diferença. Use Shift + roda do mouse para rolar na horizontal.'},
+ {s:'#mapa',t:'Mapa',x:'Todas as diferenças do arquivo, nas mesmas cores. Clique para ir direto ao ponto.'},
+ {s:'#rodape',t:'Cores e Datas',x:'Azul: só a origem mudou (normalmente é levar para o destino). Roxo: só o destino mudou (normalmente é manter). Vermelho: os dois mudaram o mesmo trecho (conflito: decida). Nas pontas, a data e a hora da última alteração de cada arquivo.'},
+ {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
+function tour(){Take3Tour.iniciar(PASSOS,{aoFechar:()=>{try{localStorage.setItem('take3.comparar.tourVisto','1')}catch(e){}focar()}})}
+$('btTour').onclick=tour;
+carregar().then(()=>{let v=null;try{v=localStorage.getItem('take3.comparar.tourVisto')}catch(e){}
+  if(!v&&S.info){toast('Primeira vez aqui? O Tour Guiado, no topo, mostra como comparar, copiar, editar e gravar.');try{localStorage.setItem('take3.comparar.tourVisto','1')}catch(e){}}});
+</script>
+</body>
+</html>
+<!-- Hash: a1acd94f9aa84f55e775a45efebc9cc2: 6db3a0d37641ce96c2ccd86fd5c24af0 | bac953e88f6d79514b0b6fc42eb6f3b7: 43a6da8ce435f585b4e067c2b153bc99 -->

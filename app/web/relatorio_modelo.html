@@ -1,377 +1,906 @@
 <!doctype html>
 <!-- Hash: 6486f78bf8412240c6e10e7c4027919d: 8e171bda1389bf6a88fbb32757b77fff | e3fe6d057f44794ab6098de4ada86d80: 4f6a086bc020299bc1605cd6b8ac1cde -->
-<html lang="pt-BR">
+<html lang="pt-BR" data-menu="fechado">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Take3</title>
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--panel:#fff;--panel2:#f2f5fa;--ink:#18212f;--mute:#5b6678;--line:#dde3ec;--acc:#2f6df6;--acc2:#7b6cff;--cy:#22b8ff;
-  --warn:#c27a00;--errbg:#fdf1f1;--ring:rgba(47,109,246,.35);--shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.06);
-  --side:#101c33;--side2:#17274a;--sideink:#dbe5f7;--sidemute:#8fa3c7;
+[hidden]{display:none!important}
+:root{--bg:#f3f5f9;--card:#fff;--panel:#fff;--panel2:#f2f5fa;--ink:#18212f;--mute:#5b6678;--line:#dde3ec;--acc:#2f6df6;--acc2:#7b6cff;
+  --ok:#1f8a5b;--warn:#b26f00;--errbg:#fdf1f1;--ring:rgba(47,109,246,.35);--shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.06);
+  --side:#101c33;--side2:#17274a;--sideink:#dbe5f7;--sidemute:#8fa3c7;--asw:248px;
   --A:#8792a5;--B:#1f8a5b;--C:#3fae7a;--D:#d64545;--E:#0b63c4;--F:#d98a00;--N:#7a5cc4;--R:#9a6448;--X:#b9c0cb}
-html[data-theme=dark]{--bg:#0c1424;--card:#131f36;--panel:#131f36;--panel2:#18274a;--ink:#e8eefb;--mute:#9db0d1;--line:#27395e;--acc:#5b8dff;--acc2:#8f82ff;
-  --warn:#ffc15c;--errbg:#3b1d24;--ring:rgba(91,141,255,.45);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);--side:#080f1e;--side2:#101b34;
+html[data-theme=dark]{--bg:#0c1424;--card:#131f36;--panel:#131f36;--panel2:#18274a;--ink:#e8eefb;--mute:#9db0d1;--line:#27395e;--acc:#5b8dff;
+  --acc2:#8f82ff;--ok:#2fb27a;--warn:#ffc15c;--errbg:#3b1d24;--ring:rgba(91,141,255,.45);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  --side:#080f1e;--side2:#101b34;
   --A:#7f8ba0;--B:#2fb27a;--C:#4cc790;--D:#ef6a6a;--E:#4f8dff;--F:#f0a732;--N:#9a82e6;--R:#c58763;--X:#4b5873}
+html[data-menu=fechado]{--asw:68px}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
-aside{width:262px;flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:var(--sideink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:20px 16px;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
-.brand img{width:38px;height:38px;border-radius:10px}
-.brand .t3{font-size:25px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#8f82ff,#35c4ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
-.brand small{display:block;color:var(--sidemute);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
-.side-t{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sidemute);padding:6px 6px 0}
-#nav{display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1;min-height:60px}
-#nav a{color:var(--sideink);text-decoration:none;padding:8px 10px;border-radius:10px;border-left:3px solid transparent;font-weight:600;font-size:13.5px}
-#nav a:hover{background:rgba(255,255,255,.07)}
-#nav a.on{background:rgba(143,130,255,.18);border-left-color:#8f82ff}
-.side-bt{display:flex;flex-direction:column;gap:4px;border-top:1px solid #243659;padding-top:10px}
-.sb{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--sideink);padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left;text-decoration:none;font-size:13.5px}
-.sb:hover{background:rgba(255,255,255,.08)}.sb svg{width:18px;height:18px;flex:none}
-.autor{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px;margin-top:4px}
-.autor img.av{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #4fb6ff}
+svg{flex:none}
+/* Menu lateral retrátil */
+aside{width:var(--asw);flex:none;background:linear-gradient(180deg,var(--side),var(--side2));color:var(--sideink);display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;padding:14px 10px;gap:10px;transition:width .2s;overflow:hidden;z-index:5}
+.topo{display:flex;align-items:center;gap:6px}
+.marca{display:flex;align-items:center;gap:10px;padding:4px;border-radius:12px;color:inherit;text-decoration:none;min-width:0;flex:1}
+a.marca:hover{background:rgba(255,255,255,.07)}
+.marca img{width:40px;height:40px;border-radius:10px;flex:none}
+.marca .t3{font-size:24px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#8f82ff,#35c4ff);-webkit-background-clip:text;
+  background-clip:text;color:transparent;line-height:1}
+.marca small{display:block;color:var(--sidemute);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px;white-space:nowrap}
+.ib{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--sideink);cursor:pointer;flex:none}
+.ib:hover{background:rgba(255,255,255,.09)}.ib svg{width:20px;height:20px}
+.side-t{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sidemute);padding:6px 12px 0;white-space:nowrap}
+nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;flex:1;min-height:60px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.ni,.sb{display:flex;align-items:center;gap:12px;color:var(--sideink);text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:600;
+  font-size:13.5px;border:0;background:transparent;cursor:pointer;text-align:left;white-space:nowrap;width:100%}
+.ni svg,.sb svg{width:20px;height:20px}
+.ni:hover,.sb:hover{background:rgba(255,255,255,.08)}
+.ni.on{background:rgba(143,130,255,.22);box-shadow:inset 3px 0 0 #8f82ff}
+.ni .qt{margin-left:auto;background:rgba(255,255,255,.12);border-radius:10px;padding:0 7px;font-size:11.5px}
+.side-bt{display:flex;flex-direction:column;gap:2px;border-top:1px solid #243659;padding-top:8px}
+.sb{font-weight:500}
+.autor{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px;margin-top:4px;white-space:nowrap}
+.autor img.av{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #4fb6ff;flex:none}
 .autor small{display:block;color:var(--sidemute);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
 .autor b{font-size:14px}.autor img.lg{height:22px;margin-left:auto}
+html[data-menu=fechado] .rot,html[data-menu=fechado] .side-t,html[data-menu=fechado] .marca>div,html[data-menu=fechado] .ni .qt,
+html[data-menu=fechado] .autor>div,html[data-menu=fechado] .autor img.lg{display:none}
+html[data-menu=fechado] .topo{flex-direction:column}
+html[data-menu=fechado] .autor{padding:6px;justify-content:center;background:transparent}
 .conteudo{flex:1;min-width:0}
-.hero{background:linear-gradient(135deg,#13233f,#1d3463);color:#fff;padding:30px 40px}
-.hwrap{max-width:1240px;margin:0 auto}
-.tag3{color:#9fb3d6;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.hero h1{margin:4px 0 6px;font-size:28px;letter-spacing:-.3px}
+/* Cabeçalho */
+.hero{background:linear-gradient(135deg,#13233f,#1d3463);color:#fff;padding:20px 36px 18px}
+.tag3{color:#9fb3d6;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
+.hero h1{margin:2px 0 4px;font-size:25px;letter-spacing:-.3px}
 .hero .meta{color:#b9c7dd;font-size:13px}
-.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:13px}
-.chip b{color:#8cc4ff;margin-right:6px}
-main{max-width:1280px;margin:0 auto;padding:10px 40px 70px}
-section{margin-top:34px;scroll-margin-top:16px}
-h2{font-size:20px;margin:0 0 12px}
-.count{color:var(--mute);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:20px;
+  padding:4px 12px;font-size:13px;color:#fff;cursor:pointer}
+.chip:hover{background:rgba(255,255,255,.18);border-color:#8cc4ff}
+.chip b{color:#8cc4ff}.chip svg{width:15px;height:15px;opacity:.75}
+main{max-width:1320px;margin:0 auto;padding:6px 36px 60px}
+.pg{display:none}.pg.on{display:block}
+section{margin-top:26px}
+h2{font-size:21px;margin:0 0 4px}
+h3{font-size:16px}
+.sub,.count{color:var(--mute);font-size:13px}
+.sub{margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;
+  font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.lk{border:0;background:none;color:var(--acc);cursor:pointer;padding:0;font-weight:600;text-decoration:underline}
+.badge{display:inline-block;color:#fff;border-radius:5px;padding:0 7px;font-weight:700;font-size:12px;white-space:nowrap}
+.badge.claro{color:#18212f}
+/* Resumo */
+.aviso{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 16px}
+.aviso span{flex:1;min-width:220px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
 .kpi b{display:block;font-size:30px;line-height:1.1}
 .kpi span{color:var(--mute);font-size:13px}
-.stack{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:18px 0 8px;background:var(--panel2)}
-.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;cursor:pointer;min-width:0;overflow:hidden}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute)}
+.stack{display:flex;height:32px;border-radius:10px;overflow:hidden;margin:18px 0 8px;background:var(--panel2)}
+.stack button{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;cursor:pointer;min-width:0;overflow:hidden;border:0;padding:0}
+.stack button.claro{color:#18212f}.stack button:hover{filter:brightness(1.1)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
-.cls{background:var(--card);border:1px solid var(--line);border-left:6px solid;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);transition:transform .15s}
+.lista{display:flex;flex-wrap:wrap;gap:10px}
+.px{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;
+  padding:9px 14px;cursor:pointer;text-align:left;box-shadow:var(--shadow)}
+.px:hover{border-color:var(--c)}.px b{font-size:20px;color:var(--c);min-width:28px}.px span{font-size:13px;line-height:1.3}
+.px small{display:block;color:var(--mute);font-size:12px}
+.veredito{font-size:15px;margin:0 0 12px}
+.veredito.nao{color:var(--warn)}.veredito.sim{color:var(--ok)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mini div{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.mini b{display:block;font-size:22px;line-height:1.2}
+.mini span{font-size:12.5px;color:var(--mute)}
+.bom{color:var(--ok)}.ruim{color:var(--D)}.pend{color:var(--warn)}
+/* Arquivos */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+/* Botão que aparece e some e contagem que muda: o lugar fica reservado, sem empurrar os demais. */
+#limpar[hidden]{display:inline-flex!important;visibility:hidden}#cnt{min-width:130px;font-variant-numeric:tabular-nums}
+@media screen{#lista table{table-layout:fixed}#lista th:nth-child(1){width:29%}#lista th:nth-child(2){width:20%}#lista th:nth-child(3){width:18%}
+  #lista th:nth-child(4){width:17%}#lista th:nth-child(5){width:16%}#lista th{white-space:normal}#lista td{overflow:hidden;white-space:normal;overflow-wrap:break-word}}
+/* A lista nunca rola na horizontal; se faltar largura, quem cede e rola é a árvore. */
+#lista{overflow-y:scroll;overflow-x:hidden}
+html{scrollbar-gutter:stable}
+@media screen and (min-width:1101px) and (min-height:480px){html[data-pg=arquivos]{scrollbar-gutter:auto}}
+/* Uma coluna: altura fixa na árvore, para a lista não subir e descer conforme a pasta. */
+@media screen and (max-width:1100px){#pg-arquivos .arvore{height:260px}}
+.tools input[type=search]{padding:8px 11px;border:1px solid var(--line);border-radius:10px;flex:1 1 110px;min-width:110px;max-width:260px;background:var(--card)}
+/* As duas opções empilhadas ocupam a largura de uma, e os botões ficam na mesma linha. */
+.opcoes{display:flex;flex-direction:column;font-size:12.5px;line-height:1.35}
+.tools label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer}
+.fchip{border:1px solid var(--line);background:transparent;border-radius:16px;padding:3px 10px;cursor:pointer;font-size:12px;font-weight:700}
+.fchip.on{color:#fff}.fchip.on.claro{color:#18212f}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--ring)}100%{box-shadow:none}}
+.explorador{display:grid;grid-template-columns:clamp(220px,22%,300px) minmax(0,1fr);gap:14px;align-items:start}
+.arvore,.lw{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-height:calc(100vh - 250px);min-height:300px;overflow:auto}
+.arvore{padding:8px}
+.arvore ul{list-style:none;margin:0;padding:0 0 0 14px}.arvore>ul{padding:0}
+.no{display:flex;align-items:center;gap:4px;border-radius:8px}
+.no .car{width:22px;height:26px;border:0;background:none;cursor:pointer;color:var(--mute);padding:0;flex:none}
+.no .car.vz{visibility:hidden}
+.no .nm{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:none;cursor:pointer;text-align:left;padding:4px 6px;border-radius:8px}
+.no .nm span{white-space:nowrap}
+/* Nomes longos aparecem inteiros: a árvore rola na horizontal. */
+.arvore>ul{width:max-content;min-width:100%}
+.no .nm:hover{background:var(--panel2)}
+.no.sel>.nm{background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:700}
+.no svg{width:16px;height:16px;color:var(--F)}
+.no .pq{margin-left:auto;font-size:11.5px;color:var(--mute);white-space:nowrap;position:sticky;right:0;background:var(--card);padding:0 4px;border-radius:5px}
+.no .pq b{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel2);cursor:pointer;position:sticky;top:0;user-select:none;z-index:1;white-space:nowrap}
+th[title]{text-decoration:underline dotted var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.it{cursor:pointer}tr.it:hover td{background:var(--panel2)}
+tr.it.ab td{background:var(--panel2);border-bottom-color:transparent}
+.arq b{display:block;word-break:break-all}.arq small{color:var(--mute);word-break:break-all}
+td.cl{white-space:nowrap}
+.det td{background:var(--panel2);padding:4px 14px 14px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px}
+.dg div{font-size:13px}.dg .rt{display:block;color:var(--mute);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.dg .w{grid-column:1/-1}
+.vazio-t{text-align:center;color:var(--mute);padding:26px!important}
+/* Esforço */
+.bar{display:grid;grid-template-columns:minmax(200px,340px) 1fr 260px;gap:12px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+.bar:hover{background:var(--panel2)}
+.bar .t{height:14px;background:var(--panel2);border-radius:5px;overflow:hidden}.bar .t div{height:100%;background:var(--D)}
+.bar .v{color:var(--mute);font-size:12px;text-align:right}
+.bar .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Evolução */
+.evk{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+details.grp{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+details.grp summary{cursor:pointer;padding:10px 14px;font-weight:600}
+details.grp table{border-top:1px solid var(--line)}
+.hbar{display:grid;grid-template-columns:150px 1fr 150px;gap:10px;align-items:center;font-size:12.5px;padding:3px 0}
+.hbar .t{height:12px;background:var(--panel2);border-radius:5px;overflow:hidden}.hbar .t div{height:100%;background:var(--acc)}
+.hbar.atual .t div{background:var(--D)}
+.alerta{border-left:4px solid var(--warn);background:var(--panel2);padding:8px 12px;border-radius:6px;margin:12px 0 0}
+/* Ajuda e guia */
+.classes{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.cls{background:var(--card);border:1px solid var(--line);border-left:6px solid;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s}
 .cls:hover{transform:translateY(-2px)}
-.cls h3{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.cls h3{margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cls h3 .n{font-size:13px;color:var(--mute);font-weight:600}
 .cls p{margin:6px 0}
 .cls .acao{background:var(--panel2);border-radius:8px;padding:6px 10px;margin-top:8px}
-.cls .sub{font-size:13px;color:var(--mute);margin-top:8px}
-.cls .sub code{color:var(--ink)}
-.badge{display:inline-block;color:#fff;border-radius:4px;padding:0 7px;font-weight:700;font-size:12px;white-space:nowrap}
-.bars{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow)}
-.bar{display:grid;grid-template-columns:300px 1fr 250px;gap:12px;align-items:center;padding:4px 0}
-.bar .t{height:14px;background:var(--panel2);border-radius:5px;overflow:hidden}
-.bar .t div{height:100%;background:var(--D)}
-.bar .v{color:var(--mute);font-size:12px;text-align:right}
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.tools input[type=search]{padding:8px 11px;border:1px solid var(--line);border-radius:10px;min-width:280px;background:var(--card)}
-.tools select{padding:7px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.fchip{border:1px solid var(--line);background:transparent;border-radius:16px;padding:3px 10px;cursor:pointer;font-size:12px;font-weight:700}
-.fchip.on{color:#fff}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:13px}
-th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-th{background:var(--panel2);cursor:pointer;position:sticky;top:0;user-select:none}
-th[title]{text-decoration:underline dotted var(--mute)}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
-td.f{white-space:normal;word-break:break-all;min-width:340px}
-.tw{overflow-x:auto;border-radius:12px}
-tr:hover td{background:var(--panel2)}
-.cols{display:grid;grid-template-columns:200px 1fr;gap:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.cls .subs{font-size:13px;color:var(--mute);margin-top:8px}
+.cls .subs code{color:var(--ink)}
+.cols{display:grid;grid-template-columns:200px 1fr;gap:6px 16px}
 .cols b{font-family:Consolas,monospace;font-size:13px}
-.readme{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 22px 16px}
-.readme h3{margin:18px 0 6px;font-size:16px}
+.readme h3{margin:16px 0 6px}
 .readme li{margin:3px 0}
-.readme code,.guia code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px;word-break:break-all}
+code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px;word-break:break-all}
 .guia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
-.guia h3{margin:0 0 6px;font-size:16px}
-.guia table{border:none;font-size:13px;margin-top:8px}
-.guia td,.guia th{white-space:normal;vertical-align:top}
+.guia h3{margin:0 0 6px}
+.guia table{font-size:13px;margin-top:8px}
 .guia th{position:static;cursor:default}
-.guia .alerta{border-left:4px solid var(--D);background:var(--errbg);padding:8px 12px;border-radius:6px;margin:8px 0}
-.guia ol li{margin:4px 0}
-.tip{display:block;margin-top:6px;font-size:13px;color:var(--acc)}
-.evo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.evo .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:var(--shadow)}
-.evo h3{margin:0 0 10px;font-size:15px}
-.delta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.delta div{background:var(--panel2);border-radius:10px;padding:10px}
-.delta b{display:block;font-size:22px}
-.up{color:var(--D)}.down{color:var(--B)}.eq{color:var(--mute)}
-.hbar{display:grid;grid-template-columns:140px 1fr 110px;gap:10px;align-items:center;font-size:12.5px;padding:3px 0}
-.hbar .t{height:12px;background:var(--panel2);border-radius:5px;overflow:hidden}.hbar .t div{height:100%;background:var(--acc)}
-.hbar.atual .t div{background:var(--D)}
-#diffTab{margin-top:14px}
-.sobre{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
-.sobre img{width:220px;border-radius:12px;display:block}
+.guia .alerta{border-left-color:var(--D);background:var(--errbg)}
+.sobre{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
+.sobre img{width:200px;border-radius:12px;display:block}
 .sobre img.lg{width:150px;margin-top:10px;border-radius:0}
-.sobre h3{margin:0 0 8px;font-size:20px}
-footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 40px}
-@media (max-width:1100px){.kpis{grid-template-columns:1fr 1fr}.evo{grid-template-columns:1fr}.bar{grid-template-columns:1fr}.sobre{grid-template-columns:1fr}}
-@media (max-width:820px){body{flex-direction:column}aside{width:auto;height:auto;position:static}main{padding:10px 18px 50px}.hero{padding:22px 18px}}
-@media print{aside,.tools{display:none}th{position:static}body{display:block}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+footer{text-align:center;color:var(--mute);font-size:12px;padding:0 0 30px}
+/* Janela e aviso */
+.modal{position:fixed;inset:0;background:rgba(6,10,24,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:520px;width:100%;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mcard h3{margin:0 0 8px}.mcard p{margin:0 0 10px;color:var(--mute)}
+.mcard code{display:block;padding:8px 10px;margin-bottom:14px}
+.bts{display:flex;justify-content:flex-end;gap:8px}
+.acoesDet{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tagIgn{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:0 6px}
+tr.it.ign b{text-decoration:line-through;opacity:.7}
+#barIgn{position:fixed;left:calc(var(--asw) + 24px);right:130px;bottom:16px;z-index:40;display:none;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#barIgn.on{display:flex}#barIgn .lst{flex:1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pd{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:1px 4px 1px 8px;font-size:12.5px}
+.pd.sai{text-decoration:line-through;opacity:.65}
+.pd button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:15px;line-height:1;padding:0 3px}
+.pd.atual{opacity:.75}
+#ovl{position:fixed;inset:0;background:rgba(6,10,24,.7);z-index:70;display:none;align-items:center;justify-content:center}
+#ovl.on{display:flex}#ovl .mcard{text-align:center}
+.pbar{height:8px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:12px 0 6px}.pbar div{height:100%;width:0;background:var(--acc);transition:width .3s}
+/* Botão flutuante de ações (baixar, exportar, refazer) */
+#fab{position:fixed;right:22px;bottom:22px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fab-bt{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(90deg,#7a6cff,#2fb5f0);
+  color:#fff;font-weight:700;box-shadow:0 10px 28px rgba(60,80,200,.4);cursor:pointer;transition:transform .15s}
+.fab-bt:hover{transform:translateY(-2px)}.fab-bt svg{width:18px;height:18px}
+.fab-menu{display:none;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);min-width:250px}
+#fab.on .fab-menu{display:flex}
+.fi{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;border:0;background:none;color:inherit;text-decoration:none;font-weight:600;
+  font-size:13.5px;cursor:pointer;text-align:left;width:100%}
+.fi:hover,.fi:focus-visible{background:var(--panel2)}.fi svg{width:18px;height:18px;color:var(--acc)}
+.fi small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+#toast{position:fixed;right:18px;bottom:84px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--D);border-radius:10px;
+  padding:10px 14px;box-shadow:var(--shadow);display:none;z-index:60;max-width:420px}
+@media (max-width:1100px){.kpis,.mini{grid-template-columns:1fr 1fr}.evk{grid-template-columns:1fr 1fr}.bar{grid-template-columns:1fr}.sobre{grid-template-columns:1fr}
+  .explorador{grid-template-columns:1fr}.arvore{max-height:260px;min-height:0}}
+@media (max-width:820px){main{padding:6px 16px 50px}.hero{padding:16px}}
+@media (max-height:720px){aside{gap:6px;padding:10px 8px}.ni,.sb{padding:7px 12px}.side-t{display:none}.marca img{width:34px;height:34px}
+  .autor{padding:6px}.autor img.av{width:30px;height:30px}}
+@media (max-height:560px){.autor{display:none}}
+/* Arquivos: cabeçalho em uma faixa e a árvore e a lista até o fim da janela, com uma única rolagem. */
+@media screen{
+  html[data-pg=arquivos] .hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:9px 20px}
+  html[data-pg=arquivos] .hero h1{margin:0;font-size:17px}
+  html[data-pg=arquivos] .hero .chips{margin:0}
+  html[data-pg=arquivos] .hero .chip{padding:2px 10px;font-size:12px}
+  html[data-pg=arquivos] .tag3,html[data-pg=arquivos] .hero .meta,#pg-arquivos h2,#pg-arquivos .sub{display:none}
+}
+@media screen and (min-width:1101px) and (min-height:480px){
+  html[data-pg=arquivos] .conteudo{display:flex;flex-direction:column;height:100vh}
+  html[data-pg=arquivos] footer{display:none}
+  html[data-pg=arquivos] main{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:10px 20px 12px}
+  #pg-arquivos.on,#pg-arquivos>section{display:flex;flex-direction:column;flex:1;min-height:0;margin:0}
+  #pg-arquivos .tools{margin-bottom:8px}
+  #pg-arquivos .explorador{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+  #pg-arquivos .arvore,#pg-arquivos .lw{max-height:none;min-height:0;height:100%}
+  #pg-arquivos .lw table{margin-bottom:72px}
+}
+@media print{aside,.tools,.aviso,#toast{display:none!important}.pg{display:block!important}.arvore,.lw{max-height:none;overflow:visible}body{display:block}th{position:static}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<aside>
-  <div class="brand"><img id="appIcon" alt=""><div><span class="t3">Take3</span><small>Relatório do Inventário</small></div></div>
-  <div class="side-t">Neste Relatório</div>
+<aside aria-label="Menu do relatório">
+  <div class="topo">
+    <button class="ib" id="btMenu" aria-expanded="false" aria-controls="nav" title="Abrir o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a class="marca" id="marca" title="Ir para o painel do Take3"><img id="appIcon" alt="Take3"><div><span class="t3">Take3</span>
+      <small>Relatório</small></div></a>
+  </div>
+  <div class="side-t">Páginas</div>
   <nav id="nav">
-    <a href="#resumo">Resumo</a><a href="#evolucao">Evolução</a><a href="#classes">Entenda as Classes</a><a href="#esforco">Onde Está o Esforço</a>
-    <a href="#guia">Guia de Adaptação</a><a href="#tabela">Tabela Completa</a><a href="#colunas">Colunas</a><a href="#comousar">Como Usar</a><a href="#sobre">Sobre</a>
+    <a class="ni" href="#resumo" data-pg="resumo" title="Resumo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="rot">Resumo</span></a>
+    <a class="ni" href="#arquivos" data-pg="arquivos" title="Arquivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span class="rot">Arquivos</span>
+      <b class="qt" id="qtPend"></b></a>
+    <a class="ni" href="#esforco" data-pg="esforco" title="Onde Está o Esforço"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round"><path d="M6 20V11M12 20V4M18 20v-6"/></svg><span class="rot">Onde Está o Esforço</span></a>
+    <a class="ni" href="#evolucao" data-pg="evolucao" title="Evolução"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span class="rot">Evolução</span></a>
+    <a class="ni" href="#guia" data-pg="guia" title="Guia de Adaptação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg><span class="rot">Guia de Adaptação</span></a>
+    <a class="ni" href="#ajuda" data-pg="ajuda" title="Ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg><span class="rot">Ajuda</span></a>
   </nav>
   <div class="side-bt">
-    <a class="sb" id="btVoltar" href="/" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Voltar ao Painel</a>
-    <a class="sb" id="btBaixar" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Baixar CSV</a>
-    <button class="sb" id="btTema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span id="tTema">Tema Escuro</span></button>
-    <button class="sb" id="btTour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.8.6-1.5 1-1.5 2M12 17h.01"/></svg>Tour Guiado</button>
-    <div class="autor"><img class="av" id="avatar" alt=""><div><small>Criado por</small><b>Takeo</b></div><img class="lg" id="logoTop" alt="FTM Takeo"></div>
+    <button class="sb" id="btTema" title="Tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span class="rot" id="tTema">Tema Escuro</span></button>
+    <button class="sb" id="btTour" title="Tour Guiado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><span class="rot">Tour Guiado</span></button>
+    <div class="autor"><img class="av" id="avatar" alt="Takeo"><div><small>Criado por</small><b>Takeo</b></div><img class="lg" id="logoTop" alt="FTM Takeo"></div>
   </div>
 </aside>
 <div class="conteudo">
-<header class="hero"><div class="hwrap">
+<header class="hero">
   <div class="tag3">Inventário de Merge em 3 Vias</div>
   <h1 id="titulo"></h1>
   <div class="meta" id="meta"></div>
   <div class="chips" id="chips"></div>
-</div></header>
+</header>
 <main>
-<section id="resumo"><h2>Resumo</h2>
-  <div class="kpis" id="kpis"></div>
-  <div class="stack" id="stack"></div>
-  <div class="legend" id="legend"></div>
-</section>
+<div class="pg" id="pg-resumo">
+  <section>
+    <div class="aviso" id="avisoTour" hidden><span>Primeira vez neste relatório? Um passeio rápido mostra como ler cada parte.</span>
+      <button class="btn pri" id="avTour">Fazer o tour</button><button class="btn" id="avFechar">Agora não</button></div>
+    <h2>Resumo</h2>
+    <p class="sub">Este inventário é completo: lista todas as pendências de agora, mesmo as que já apareciam no inventário anterior.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="stack" id="stack"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section id="prox" hidden>
+    <h2>Por Onde Começar</h2>
+    <p class="sub">As ações pendentes, da mais delicada para a mais simples. Clique para ver os arquivos.</p>
+    <div class="lista" id="proxLista"></div>
+  </section>
+  <section>
+    <h2>Evolução Real</h2>
+    <p class="sub" id="evoSub"></p>
+    <div class="card" id="evoMini"></div>
+  </section>
+</div>
 
-<section id="evolucao"><h2>Evolução</h2>
-  <div id="evoBody"></div>
-</section>
-<section id="classes"><h2>Entenda as classes</h2>
-  <p class="count">Cada arquivo recebe uma classe, conforme o que aconteceu com ele na BASE, no D6 e no D13. Clique em uma classe para ver os arquivos dela na tabela.</p>
-  <div class="classes" id="clsCards"></div>
-</section>
+<div class="pg" id="pg-arquivos">
+  <section>
+    <h2>Arquivos</h2>
+    <p class="sub">Escolha uma pasta à esquerda. Clique em um arquivo para abrir o Comparar e Editar, com a situação e o que fazer.</p>
+    <div class="tools" id="filtros">
+      <input type="search" id="q" placeholder="Buscar arquivo..." aria-label="Buscar arquivo">
+      <span id="fchips"></span>
+      <div class="opcoes">
+      <label><input type="checkbox" id="fAcao"> Só o que exige ação</label>
+      <label><input type="checkbox" id="fOcultar" checked> Ocultar ignorados (X)</label>
+      </div>
+      <button class="btn" id="limpar" hidden>Limpar filtros</button>
+      <button class="btn" id="btFora" title="Escolher o que fica fora da comparação">Fora da Comparação</button>
+      <span class="count" id="cnt" aria-live="polite"></span>
+    </div>
+    <div class="explorador">
+      <div class="arvore" id="arvore" role="tree" aria-label="Pastas"></div>
+      <div class="lw" id="lista"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+    </div>
+  </section>
+</div>
 
-<section id="esforco"><h2>Onde está o esforço</h2>
-  <p class="count">Arquivos com conflito, do maior para o menor (linhas dentro dos blocos de conflito).</p>
-  <div class="bars" id="bars"></div>
-</section>
+<div class="pg" id="pg-esforco">
+  <section>
+    <h2>Onde Está o Esforço</h2>
+    <p class="sub">Arquivos com conflito, do maior para o menor (linhas dentro dos blocos de conflito). Clique para ver o arquivo.</p>
+    <div class="card" id="bars"></div>
+    <p style="margin-top:12px"><button class="btn" id="btTodos" hidden></button></p>
+  </section>
+</div>
 
-<section id="guia"><h2>Guia de adaptação</h2>
+<div class="pg" id="pg-evolucao">
+  <section>
+    <h2>Evolução Real</h2>
+    <p class="sub" id="evoSub2"></p>
+    <div id="evoCorpo"></div>
+  </section>
+</div>
+
+<div class="pg" id="pg-guia">
+  <section>
+    <h2>Guia de Adaptação</h2>
+    <p class="sub">Orientações do projeto para levar o código da origem para o destino.</p>
 <!--__GUIA__-->
-</section>
-<section id="tabela"><h2>Tabela completa</h2>
-  <div class="tools">
-    <input type="search" id="q" placeholder="Buscar arquivo...">
-    <select id="tipo"><option value="">Todos os tipos</option><option>texto</option><option>form</option><option>binario</option><option>build</option><option>lixo</option></select>
-    <label><input type="checkbox" id="acao"> Só o que exige ação</label>
-    <span id="fchips"></span>
-    <span class="count" id="cnt"></span>
-  </div>
-  <div class="tw"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
-</section>
+  </section>
+</div>
 
-<section id="colunas"><h2>Colunas</h2><div class="cols" id="cols"></div></section>
-<section id="comousar"><h2>Como usar</h2><div class="readme" id="readme"></div></section>
-<section id="sobre"><h2>Sobre o Take3</h2>
-  <div class="sobre"><img id="foto" alt="Takeo"><div>
-    <h3>Take3 · criado por Takeo</h3>
-    <p>O Take3 nasceu para tirar o merge do campo da memória e do "olhômetro". Ele compara três versões do mesmo fonte (a base de
-    onde tudo partiu, a versão que traz as alterações e a versão que vai recebê-las) e mostra, arquivo por arquivo, o que pode ser
-    copiado, o que se junta sozinho e onde está o conflito que precisa de decisão humana.</p>
-    <p>Cada execução fica registrada, e o relatório mostra a evolução do trabalho até o último conflito ser resolvido.</p>
-    <img class="lg" id="logoSobre" alt="FTM Takeo">
-  </div></div>
-</section>
+<div class="pg" id="pg-ajuda">
+  <section>
+    <h2>Entenda as Classes</h2>
+    <p class="sub">Cada arquivo recebe uma classe, conforme o que aconteceu com ele nas três versões. Clique em uma classe para ver os arquivos dela.</p>
+    <div class="classes" id="clsCards"></div>
+  </section>
+  <section><h2>Colunas</h2><p class="sub">O que significa cada informação do arquivo (também no CSV).</p><div class="card cols" id="cols"></div></section>
+  <section><h2>Como Usar</h2><div class="card readme" id="readme"></div></section>
+  <section><h2>Sobre o Take3</h2>
+    <div class="card sobre"><img id="foto" alt="Takeo"><div>
+      <h3>Take3 · Criado por Takeo</h3>
+      <p>O Take3 nasceu para tirar o merge do campo da memória e do "olhômetro". Ele compara três versões do mesmo fonte (a base de
+      onde tudo partiu, a versão que traz as alterações e a versão que vai recebê-las) e mostra, arquivo por arquivo, o que pode ser
+      copiado, o que se junta sozinho e onde está o conflito que precisa de decisão humana.</p>
+      <p>Cada execução fica registrada, e o relatório mostra o que foi resolvido de verdade até o último conflito.</p>
+      <img class="lg" id="logoSobre" alt="FTM Takeo">
+    </div></div>
+  </section>
+</div>
 </main>
 <footer>Take3 · inventário de merge em 3 vias · criado por Takeo<span id="verT3"></span></footer>
 </div>
+
+<div class="modal" id="mPasta" role="dialog" aria-modal="true" aria-labelledby="mpTit"><div class="mcard">
+  <h3 id="mpTit">Abrir Pasta</h3><p id="mpTxt"></p><code id="mpCam"></code>
+  <div class="bts"><button class="btn" id="mpNao">Cancelar</button><button class="btn pri" id="mpSim">Abrir no Explorer</button></div>
+</div></div>
+<div class="modal" id="mFora" role="dialog" aria-modal="true" aria-labelledby="mfTit"><div class="mcard">
+  <h3 id="mfTit">Fora da Comparação</h3>
+  <p>O que estiver aqui não entra na comparação. <b>Atualizar Este Inventário</b> aplica a mudança neste mesmo inventário; <b>Gerar Novo</b> guarda este e cria outro no histórico.</p>
+  <div class="count" style="margin-bottom:6px">Já fora da comparação neste projeto (clique no <b>×</b> para voltar a comparar):</div><div class="lista" id="mfAtual" style="gap:6px;margin-bottom:12px"></div>
+  <div class="count" style="margin-bottom:6px">Acrescentar (separe por vírgula; <b>*</b> vale por qualquer sequência; ex.: <b>*.ini</b>, <b>Backup*</b>):</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px"><input id="mfIn" spellcheck="false" style="flex:1;padding:7px 10px;border:1px solid var(--line);border-radius:10px;
+    background:var(--card)" placeholder="*.ini"><button class="btn" id="mfAdd">Adicionar</button></div>
+  <div class="count" style="margin-bottom:6px">Novos itens a ignorar:</div><div class="lista" id="mfNovos" style="gap:6px;margin-bottom:16px"></div>
+  <div class="bts"><button class="btn" id="mfNao">Fechar</button><button class="btn" id="mfAtualizar">Atualizar Este Inventário</button><button class="btn pri" id="mfGerar">Gerar Novo Inventário</button></div>
+</div></div>
+<div id="barIgn" role="region" aria-label="Itens para ficar fora da comparação"><b>Fora da comparação:</b><div class="lst" id="barLst"></div>
+  <button class="btn" id="barRev">Revisar</button><button class="btn" id="barAtualizar">Atualizar Este Inventário</button><button class="btn pri" id="barGerar">Gerar Novo Inventário</button></div>
+<div class="modal" id="mRefazer" role="dialog" aria-modal="true" aria-labelledby="mrTit"><div class="mcard">
+  <h3 id="mrTit">Refazer Este Inventário</h3><div id="mrCorpo"></div>
+  <div class="bts"><button class="btn" id="mrNao">Cancelar</button><button class="btn pri" id="mrSim">Refazer</button></div>
+</div></div>
+<div id="ovl"><div class="mcard"><h3 id="ovlTit">Gerando Novo Inventário</h3><div class="pbar"><div id="ovlBar"></div></div><div class="count" id="ovlTxt">Iniciando</div></div></div>
+<div id="toast" role="alert"></div>
+<div id="fab"><div class="fab-menu" id="fabMenu">
+    <a class="fi" id="btBaixar" href="#" title="Baixar CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>Baixar CSV<small>Tabela completa para o Excel</small></span></a>
+    <a class="fi" id="btExportar" href="#" title="Exportar HTML"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h5"/></svg><span>Exportar HTML<small>Arquivo único, abre sem o Take3</small></span></a>
+    <button class="fi" id="btRefazer" title="Refazer Este Inventário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg><span>Refazer Inventário<small>Com a análise atual do Take3</small></span></button>
+</div><button class="fab-bt" id="fabBt" aria-expanded="false" aria-controls="fabMenu" title="Ações do Inventário"><svg viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>Ações</span></button></div>
+
 <script>
 const DADOS=/*__DADOS__*/[];
 const INFO=/*__INFO__*/{};
 const HIST=/*__HIST__*/[];
 const DIFF=/*__DIFF__*/[];
 const rows=Array.isArray(DADOS)?DADOS:[DADOS];
+const $=i=>document.getElementById(i);
+const rO=INFO.rotO||'D6',rD=INFO.rotD||'D13';
+// Nomes das colunas e classes vêm do historico ("D6" = origem, "D13" = destino); na tela aparecem os rótulos do projeto.
+const nm=s=>(rO==='D6'&&rD==='D13')?String(s):String(s).replace(/\bD13\b/g,'\u0001').replace(/\bD6\b/g,rO).replace(/\u0001/g,rD);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const num=v=>v===''||v==null?0:Number(v);
+const fmt=n=>Number(n).toLocaleString('pt-BR');
+const letra=c=>String(c||'?')[0];
+const exigeC=c=>['B','C','D','E','F'].includes(letra(c))||['R-removido-D6','R-removido-D13-mas-mudou-D6','E-novo-nos-dois'].includes(c);
+const exigeAcao=r=>exigeC(r.Classe);
+const el=(t,a={},h='')=>{const e=document.createElement(t);Object.assign(e,a);if(h)e.innerHTML=h;return e};
+const acess=(e,r)=>{e.setAttribute('role','button');e.tabIndex=0;if(r)e.setAttribute('aria-label',r);
+  e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();e.click()}});return e};
+const dataBR=s=>{const m=String(s||'').match(/(\d{4})-(\d\d)-(\d\d)[_ ](\d\d):?(\d\d)/);return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]:String(s||'')};
+const noTake3=location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',5000)}
+
 const L={
- A:{nome:'Nada a Fazer',cor:'var(--A)',
-   oque:'O D6 não alterou este arquivo desde a BASE (ou o D6 e o D13 já estão idênticos). O D13 já tem tudo o que precisa.',
-   acao:'Nenhuma.',
-   sub:{'A-sem-mudanca-D6':'o D6 não mudou desde a BASE','A-ja-igual':'D6 e D13 já são idênticos'}},
- B:{nome:'Copiar do D6',cor:'var(--B)',
+ A:{nome:'Nada a Fazer',cor:'var(--A)',curta:'Nada a fazer',
+   oque:'O D6 não alterou este arquivo desde a BASE (ou o D6 e o D13 já estão idênticos). O D13 já tem tudo o que precisa.',acao:'Nenhuma.',
+   sub:{'A-sem-mudanca-D6':'o D6 não mudou desde a BASE','A-ja-igual':'D6 e D13 já são idênticos','A-fora-do-pacote':'não veio no pacote da origem (não foi alterado)'}},
+ B:{nome:'Copiar do D6',cor:'var(--B)',curta:'Copiar do D6',
    oque:'Só o D6 mudou. O arquivo no D13 continua igual ao da BASE, ou seja, a migração não precisou mexer nele.',
    acao:'Copiar o arquivo do D6 para o D13 e compilar. Arquivos de projeto do D6 (.dpr, .cfg, .dof, .conf): não copiar; apenas refletir as units novas no projeto do D13.',
    sub:{'B-so-D6':'só o D6 alterou'}},
- C:{nome:'Merge Automático',cor:'var(--C)',
+ C:{nome:'Merge Automático',cor:'var(--C)',curta:'Aplicar merge automático',
    oque:'Os dois lados mudaram o arquivo, mas em trechos diferentes. A ferramenta de comparação consegue juntar sozinha as duas alterações.',
-   acao:'Aplicar o merge automático e revisar o resultado (leitura rápida das partes alteradas).',
-   sub:{'C-merge-automatico':'juntado sem conflito'}},
- D:{nome:'Conflito',cor:'var(--D)',
+   acao:'Aplicar o merge automático e revisar o resultado (leitura rápida das partes alteradas).',sub:{'C-merge-automatico':'juntado sem conflito'}},
+ D:{nome:'Conflito',cor:'var(--D)',curta:'Resolver conflito',
    oque:'Os dois lados mudaram as mesmas linhas. A ferramenta não sabe qual versão manter: alguém precisa decidir, bloco a bloco.',
-   acao:'Resolver cada bloco de conflito: manter a regra do D6 com a adaptação FMX do D13. A coluna “Ponto de trabalho” indica qual arquivo abrir como base do trabalho.',
+   acao:'Resolver cada bloco de conflito: manter a regra do D6 com a adaptação FMX do D13. O "Ponto de trabalho" indica qual arquivo abrir como base do trabalho.',
    sub:{'D-conflito':'arquivo de texto com blocos de conflito','D-binario-divergente':'arquivo binário diferente nos dois lados (escolher qual versão usar)'}},
- E:{nome:'Novo no D6',cor:'var(--E)',
+ E:{nome:'Novo no D6',cor:'var(--E)',curta:'Incluir no D13',
    oque:'O arquivo foi criado no D6 depois da BASE e ainda não existe no D13.',
    acao:'Incluir no D13, aplicar a adaptação FMX e acrescentar a unit no projeto do D13 (se for usada).',
    sub:{'E-novo-D6':'só existe no D6','E-novo-nos-dois':'criado nos dois lados, com conteúdos diferentes (comparar)'}},
- F:{nome:'Tela a Refazer',cor:'var(--F)',
+ F:{nome:'Tela a Refazer',cor:'var(--F)',curta:'Refazer a tela',
    oque:'Tela alterada no D6. O D6 usa o formato CLX (.xfm) e o D13 usa FMX (.fmx): são formatos diferentes, então não dá para copiar nem juntar automaticamente.',
-   acao:'Ver o que mudou no .xfm do D6 e repetir a alteração na tela .fmx do D13, no editor do Delphi 13.',
-   sub:{'F-form-manual':'tela CLX alterada no D6'}},
- N:{nome:'Só no D13',cor:'var(--N)',
-   oque:'Arquivo que existe só no destino, criado depois da BASE (por exemplo, adaptações feitas durante a migração).',
-   acao:'Manter. Não faz parte do merge.',
+   acao:'Ver o que mudou no .xfm do D6 e repetir a alteração na tela .fmx do D13, no editor do Delphi 13.',sub:{'F-form-manual':'tela CLX alterada no D6'}},
+ N:{nome:'Só no D13',cor:'var(--N)',curta:'Manter',
+   oque:'Arquivo que existe só no destino, criado depois da BASE (por exemplo, adaptações feitas durante a migração).',acao:'Manter. Não faz parte do merge.',
    sub:{'N-so-D13':'existe apenas no D13'}},
- R:{nome:'Removido',cor:'var(--R)',
+ R:{nome:'Removido',cor:'var(--R)',curta:'Avaliar',
    oque:'O arquivo existia na BASE e foi apagado em um dos lados.',
-   acao:'Avaliar caso a caso. Atenção especial a “removido no D13, mas mudou no D6”: a alteração do D6 precisa ir para o lugar onde a migração colocou aquele código.',
-   sub:{'R-removido-D6':'apagado no D6, ainda existe no D13 (avaliar remoção no D13)','R-removido-D13':'apagado na migração; o D6 não mexeu (nada a fazer)','R-removido-D13-mas-mudou-D6':'apagado na migração, mas o D6 alterou (verificar!)','R-removido-nos-dois':'apagado nos dois lados (nada a fazer)'}},
- X:{nome:'Ignorar',cor:'var(--X)',
-   oque:'Arquivos gerados pela compilação (.dcu, .o, .exe, .res) e cópias automáticas do Delphi (~).',
-   acao:'Nenhuma.',sub:{'X-ignorar':'gerados ou temporários'}}
+   acao:'Avaliar caso a caso. Atenção especial a "removido no D13, mas mudou no D6": a alteração do D6 precisa ir para o lugar onde a migração colocou aquele código.',
+   sub:{'R-removido-D6':'apagado no D6, ainda existe no D13 (avaliar remoção no D13)','R-removido-D13':'apagado na migração; o D6 não mexeu (nada a fazer)',
+     'R-removido-D13-mas-mudou-D6':'apagado na migração, mas o D6 alterou (verificar!)','R-removido-nos-dois':'apagado nos dois lados (nada a fazer)'}},
+ X:{nome:'Ignorar',cor:'var(--X)',curta:'Nada a fazer',
+   oque:'Arquivos gerados pela compilação (.dcu, .o, .exe, .res) e cópias automáticas do Delphi (~).',acao:'Nenhuma.',sub:{'X-ignorar':'gerados ou temporários'}}
 };
-L.A.sub['A-fora-do-pacote']='não veio no pacote da origem (não foi alterado)';
 if(INFO.modo==='versoes'){
   L.B.acao='Copiar o arquivo do D6 para o D13.';
-  L.D.acao='Resolver cada bloco de conflito juntando as duas alterações (a do D6 e a do D13). A coluna “Ponto de trabalho” indica qual arquivo abrir como base do trabalho.';
+  L.D.acao='Resolver cada bloco de conflito juntando as duas alterações (a do D6 e a do D13). O "Ponto de trabalho" indica qual arquivo abrir como base do trabalho.';
   L.E.acao='Incluir o arquivo no D13 (e no projeto, se for uma unit usada).';
   L.F.oque='Tela com formatos diferentes nos dois lados.';L.F.acao='Repetir a alteração na tela do D13 manualmente.';
   L.N.oque='O arquivo existe só no D13: foi criado no D13 depois que o D6 partiu da BASE.';L.N.acao='Manter.';
-  L.R.acao='Avaliar caso a caso. Atenção especial a “removido no D13, mas mudou no D6”.';
+  L.R.acao='Avaliar caso a caso. Atenção especial a "removido no D13, mas mudou no D6".';
 }
+Object.values(L).forEach(c=>{['nome','curta','oque','acao'].forEach(k=>c[k]=nm(c[k]));Object.keys(c.sub).forEach(k=>c.sub[k]=nm(c.sub[k]))});
+const CURTA_SUB={'R-removido-D6':'Avaliar remoção no '+rD,'R-removido-D13-mas-mudou-D6':'Verificar!','R-removido-D13':'Nada a fazer',
+  'R-removido-nos-dois':'Nada a fazer','E-novo-nos-dois':'Comparar os dois','D-binario-divergente':'Escolher a versão','A-fora-do-pacote':'Nada a fazer'};
+const acaoCurta=r=>CURTA_SUB[r.Classe]||(L[letra(r.Classe)]||{}).curta||'';
+const claro=l=>l==='A'||l==='X';
 const ordem='ABCDEFNRX'.split('');
-const letra=r=>(r.Classe||'?')[0];
-const num=v=>v===''||v==null?0:Number(v);
-const fmt=n=>Number(n).toLocaleString('pt-BR');
-const exigeAcao=r=>['B','C','D','E','F'].includes(letra(r))||['R-removido-D6','R-removido-D13-mas-mudou-D6','E-novo-nos-dois'].includes(r.Classe);
-const el=(t,a={},h='')=>{const e=document.createElement(t);Object.assign(e,a);if(h)e.innerHTML=h;return e};
+const lado=r=>r.LadoBase==='D13'?'arquivo do '+rD:r.LadoBase==='D6'?'código do '+rO:'';
+const pendentes=rows.filter(exigeAcao);
 
-document.getElementById('meta').textContent='Gerado em '+(INFO.gerado||'')+' · '+rows.length+' itens comparados';
-[['BASE',INFO.base],['D6',INFO.d6],['D13',INFO.d13]].forEach(([k,v])=>document.getElementById('chips').append(el('span',{className:'chip'},'<b>'+k+'</b>'+(v||''))));
+/* ---------- Cabeçalho ---------- */
+$('titulo').textContent=(INFO.projeto||'')+' · '+(INFO.modo==='versoes'?rO+' → '+rD:(INFO.titulo||rO+' → '+rD));
+document.title='Take3 · '+(INFO.projeto||'');
+$('meta').textContent='Gerado em '+(INFO.gerado||'')+' · '+fmt(rows.length)+' itens comparados'+(INFO.perfil?' · perfil '+INFO.perfil:'')+
+  (INFO.pacote?' · somente arquivos do pacote da origem':'')+(INFO.refeito?' · refeito em '+INFO.refeito:'');
+if(INFO.versaoTake3)$('verT3').textContent=' · versão '+INFO.versaoTake3;
+const CAM=INFO.caminhos||{};
+[['base','BASE',INFO.base,'Base'],['origem',rO,INFO.d6,'Origem'],['destino',rD,INFO.d13,'Destino']].forEach(([k,r,v,n])=>{
+  const b=el('button',{className:'chip',type:'button',title:CAM[k]?'Abrir a pasta no Explorer: '+CAM[k]:'Caminho não registrado neste relatório'},
+    '<b>'+esc(r)+'</b>'+esc(v||'')+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>');
+  b.onclick=()=>perguntarPasta(n,CAM[k]);$('chips').append(b)});
 
-const cont={};rows.forEach(r=>{const l=letra(r);cont[l]=(cont[l]||0)+1});
+/* ---------- Abrir pasta no Explorer ---------- */
+let camAtual='';
+function perguntarPasta(nome,cam){
+  if(!cam){toast('Este relatório foi gerado por uma versão do Take3 que não guardava o caminho das pastas.');return}
+  camAtual=cam;$('mpCam').textContent=cam;
+  $('mpTxt').innerHTML=noTake3?'Abrir a pasta da <b>'+esc(nome)+'</b> no Explorer do Windows?':
+    'Este relatório foi aberto fora do Take3, então não consegue abrir o Explorer. Copie o caminho e cole na barra do Explorer.';
+  $('mpSim').textContent=noTake3?'Abrir no Explorer':'Copiar caminho';
+  $('mPasta').classList.add('on');$('mpSim').focus()}
+function fecharPasta(){$('mPasta').classList.remove('on')}
+$('mpNao').onclick=fecharPasta;
+$('mPasta').addEventListener('click',e=>{if(e.target===$('mPasta'))fecharPasta()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mPasta').classList.contains('on'))fecharPasta()});
+$('mpSim').onclick=async()=>{
+  if(!noTake3){try{await navigator.clipboard.writeText(camAtual);toast('Caminho copiado.')}catch(e){const r=document.createRange();r.selectNodeContents($('mpCam'));
+    getSelection().removeAllRanges();getSelection().addRange(r);toast('Selecione e copie o caminho (Ctrl + C).')}return}
+  try{const r=await fetch('/api/abrir-pasta',{method:'POST',headers:{'Content-Type':'application/json','X-Take3':'1'},body:JSON.stringify({caminho:camAtual})});
+    const j=await r.json();if(!r.ok)throw new Error(j&&j.erro||'Erro '+r.status);fecharPasta()}
+  catch(e){toast(/fetch/i.test(e.message)?'O Take3 não está aberto. Abra o Take3.exe e tente de novo.':e.message)}};
+
+/* ---------- Resumo ---------- */
+const cont={};rows.forEach(r=>{const l=letra(r.Classe);cont[l]=(cont[l]||0)+1});
 const conf=rows.filter(r=>r.Classe==='D-conflito');
-const kp=[[rows.length,'itens comparados','var(--acc)'],[rows.filter(exigeAcao).length,'exigem alguma ação','var(--F)'],
+[[rows.length,'itens comparados','var(--acc)'],
+ [pendentes.length,'exigem alguma ação · '+Math.round(pendentes.length/Math.max(1,rows.length)*100)+'% do total','var(--F)'],
  [conf.length,'arquivos com conflito · '+fmt(conf.reduce((a,r)=>a+num(r.Conflitos),0))+' blocos, '+fmt(conf.reduce((a,r)=>a+num(r.LinConflito),0))+' linhas','var(--D)'],
- [(cont.A||0)+(cont.N||0)+(cont.X||0),'sem nada a fazer (A, N, X)','var(--A)']];
-kp.forEach(([n,t,c])=>document.getElementById('kpis').append(el('div',{className:'kpi'},'<b style="color:'+c+'">'+fmt(n)+'</b><span>'+t+'</span>')));
+ [(cont.A||0)+(cont.N||0)+(cont.X||0),'sem nada a fazer (A, N, X)','var(--A)']]
+ .forEach(([n,t,c])=>$('kpis').append(el('div',{className:'kpi'},'<b style="color:'+c+'">'+fmt(n)+'</b><span>'+t+'</span>')));
+$('qtPend').textContent=pendentes.length?fmt(pendentes.length):'';
 ordem.forEach(l=>{if(!cont[l])return;
-  const d=el('div',{title:l+' · '+L[l].nome+': '+cont[l]});d.style.width=(cont[l]/rows.length*100)+'%';d.style.background=L[l].cor;d.textContent=cont[l]/rows.length>.04?l:'';
-  d.onclick=()=>filtrarClasse(l);document.getElementById('stack').append(d);
-  document.getElementById('legend').append(el('span',{},'<i style="background:'+L[l].cor+'"></i>'+l+' · '+L[l].nome+' · '+cont[l]))});
+  const d=el('button',{type:'button',title:l+' · '+L[l].nome+': '+cont[l],className:claro(l)?'claro':''});
+  d.setAttribute('aria-label',L[l].nome+': '+cont[l]+' itens. Ver os arquivos');d.style.width=(cont[l]/rows.length*100)+'%';d.style.background=L[l].cor;
+  d.textContent=cont[l]/rows.length>.04?l:'';d.onclick=()=>abrirArquivos({cls:l});$('stack').append(d);
+  $('legend').append(el('span',{},'<i style="background:'+L[l].cor+'"></i>'+l+' · '+esc(L[l].nome)+' · '+fmt(cont[l])))});
+[['D','Resolver conflitos','arquivos com bloco de conflito',r=>r.Classe==='D-conflito',''],
+ ['D','Escolher versão de binários','binários diferentes nos dois lados',r=>r.Classe==='D-binario-divergente','D-binario-divergente'],
+ ['F','Refazer telas','telas em formato diferente',r=>letra(r.Classe)==='F',''],
+ ['R','Verificar removidos','apagados no '+rD+', mas alterados no '+rO,r=>r.Classe==='R-removido-D13-mas-mudou-D6','R-removido-D13-mas-mudou-D6'],
+ ['R','Avaliar remoções','apagados no '+rO+', ainda no '+rD,r=>r.Classe==='R-removido-D6','R-removido-D6'],
+ ['E','Incluir arquivos novos','criados no '+rO,r=>letra(r.Classe)==='E',''],
+ ['C','Aplicar merge automático','juntam sem conflito',r=>letra(r.Classe)==='C',''],
+ ['B','Copiar do '+rO,'só o '+rO+' alterou',r=>letra(r.Classe)==='B','']]
+ .forEach(([l,t,d,f,ex])=>{const q=rows.filter(f).length;if(!q)return;
+   const b=el('button',{type:'button',className:'px'},'<b>'+fmt(q)+'</b><span>'+esc(t)+'<small>'+esc(d)+'</small></span>');b.style.setProperty('--c',L[l].cor);
+   b.onclick=()=>abrirArquivos({cls:l,exata:ex||(l==='D'?'D-conflito':'')});$('proxLista').append(b);$('prox').hidden=false});
 
-ordem.forEach(l=>{const c=L[l];const subs=Object.entries(c.sub).map(([k,v])=>{const n=rows.filter(r=>r.Classe===k).length;return n?'<div><code>'+k+'</code> — '+v+' · <b>'+n+'</b></div>':''}).join('');
-  const card=el('div',{className:'cls'},'<h3><span><span class="badge" style="background:'+c.cor+'">'+l+'</span> '+c.nome+'</span><span class="n">'+(cont[l]||0)+' itens</span></h3><p>'+c.oque+'</p><div class="acao"><b>O que fazer:</b> '+c.acao+(INFO.modo!=='versoes'&&INFO.temGuia!==false&&['B','C','D','E','F'].includes(l)?'<a class="tip" href="#guia" onclick="event.stopPropagation()">→ Veja o Guia de adaptação: o que fazer com cada erro ao trazer código do D6</a>':'')+'</div>'+(subs?'<div class="sub">'+subs+'</div>':''));
-  card.style.borderLeftColor=c.cor;card.style.cursor='pointer';card.onclick=()=>filtrarClasse(l);document.getElementById('clsCards').append(card)});
+/* ---------- Evolução real ---------- */
+// Cada inventário é completo. A evolução compara arquivo a arquivo com o inventário anterior e só conta o que mudou de verdade.
+const EV=(function(){const D=(Array.isArray(DIFF)?DIFF:[DIFF]).filter(Boolean);
+  const g={res:[],red:[],nov:[],aum:[],mud:[],ign:[]};
+  D.forEach(r=>{if(r.Agora==='(ignorado)'){g.ign.push(r);return}const a=exigeC(r.Antes),b=exigeC(r.Agora),la=num(r.LinAntes),lb=num(r.LinAgora);
+    if(a&&!b)g.res.push(r);else if(!a&&b)g.nov.push(r);else if(a&&b){if(lb<la)g.red.push(r);else if(lb>la)g.aum.push(r);else g.mud.push(r)}});
+  const mudou=new Set(D.map(r=>String(r.Arquivo).toLowerCase()));
+  g.iguais=pendentes.filter(r=>!mudou.has(String(r.Arquivo).toLowerCase()));
+  g.continuam=g.iguais.length+g.mud.length+g.red.length+g.aum.length;
+  return g})();
+(function(){
+  const ant=INFO.anterior;const quando=ant?dataBR(ant.data):'';
+  const sub=ant?'Comparado com o inventário de <b>'+esc(quando)+'</b>. Conta só o que foi resolvido ou mudou de verdade; o que não mudou continua pendente.':
+    'Este é o primeiro inventário do projeto. A evolução aparece a partir da próxima execução.';
+  $('evoSub').innerHTML=sub;$('evoSub2').innerHTML=sub;
+  if(!ant){$('evoMini').innerHTML='<p class="count" style="margin:0">Sem inventário anterior para comparar. Todas as '+fmt(pendentes.length)+
+    ' pendências de agora estão em <button class="lk" data-ir="acao">Arquivos</button>.</p>';
+    $('evoCorpo').innerHTML='<div class="card"><p class="count" style="margin:0">Sem inventário anterior para comparar.</p></div>';ligar();return}
+  const real=EV.res.length+EV.red.length;
+  const ver=real?'<p class="veredito sim"><b>Houve evolução:</b> '+fmt(EV.res.length)+' pendência(s) resolvida(s) e '+fmt(EV.red.length)+
+      ' com conflito reduzido.</p>':
+    '<p class="veredito nao"><b>Sem evolução real:</b> nenhuma pendência foi resolvida nem teve o conflito reduzido desde o inventário anterior.</p>';
+  const k=(v,t,c)=>'<div><b class="'+c+'">'+fmt(v)+'</b><span>'+t+'</span></div>';
+  $('evoMini').innerHTML=ver+'<div class="mini">'+k(EV.res.length,'resolvidas','bom')+k(EV.red.length,'conflito reduzido','bom')+
+    k(EV.nov.length+EV.aum.length,'novas ou com mais conflito','ruim')+k(EV.continuam,'continuam pendentes','pend')+'</div>'+
+    '<p style="margin:12px 0 0"><button class="lk" data-ir="evolucao">Ver o detalhe da evolução</button> · <button class="lk" data-ir="acao">Ver todas as pendências</button></p>';
+  const tab=(lst,vazio)=>lst.length?'<table><thead><tr><th>Arquivo</th><th>Antes</th><th>Agora</th><th class="n">Linhas em conflito antes</th><th class="n">Agora</th></tr></thead><tbody>'+
+    lst.slice().sort((x,y)=>String(x.Arquivo).localeCompare(y.Arquivo)).map(r=>'<tr class="it" data-arq="'+esc(r.Arquivo)+'"><td class="arq"><b>'+esc(r.Arquivo)+'</b></td><td>'+
+    badge(r.Antes)+'</td><td>'+badge(r.Agora)+'</td><td class="n">'+(r.LinAntes===''||r.LinAntes==null?'':fmt(r.LinAntes))+'</td><td class="n">'+
+    (r.LinAgora===''||r.LinAgora==null?'':fmt(r.LinAgora))+'</td></tr>').join('')+'</tbody></table>':'<p class="count" style="padding:0 14px 10px;margin:0">'+vazio+'</p>';
+  const grp=(t,lst,vazio,aberto)=>'<details class="grp"'+(aberto&&lst.length?' open':'')+'><summary>'+t+' ('+fmt(lst.length)+')</summary>'+tab(lst,vazio)+'</details>';
+  let h=ver+'<div class="evk">'+[[EV.res.length,'resolvidas','bom'],[EV.red.length,'conflito reduzido','bom'],[EV.nov.length,'novas pendências','ruim'],
+    [EV.aum.length,'conflito aumentou','ruim'],[EV.continuam,'continuam pendentes','pend']].map(([v,t,c])=>'<div class="kpi"><b class="'+c+'">'+fmt(v)+
+    '</b><span>'+t+'</span></div>').join('')+'</div>';
+  const a=HIST.length>1?HIST[HIST.length-2]:null,b=HIST[HIST.length-1];
+  if(a&&b&&!a.Metodo&&b.Metodo)h+='<p class="alerta"><b>Atenção:</b> o inventário anterior foi feito com o método antigo (Git), que superestima o tamanho dos '+
+    'conflitos em arquivos grandes. Diferenças em linhas podem vir da troca de método, não do trabalho feito. As classes não mudam com o método.</p>';
+  h+=grp('Resolvidas',EV.res,'Nenhuma pendência foi resolvida.',true)+grp('Conflito reduzido',EV.red,'Nenhum conflito diminuiu.',true)+
+    grp('Novas pendências',EV.nov,'Nenhuma pendência nova.',true)+grp('Conflito aumentou',EV.aum,'Nenhum conflito aumentou.',true)+
+    grp('Mudaram de classe e continuam pendentes',EV.mud,'Nenhuma.',false)+
+    (EV.ign.length?grp('Passaram a ficar fora da comparação',EV.ign,'',false):'')+
+    '<details class="grp"><summary>Continuam iguais ('+fmt(EV.iguais.length)+')</summary><p class="count" style="padding:0 14px 10px;margin:0">'+
+    'Pendências que não mudaram nada desde o inventário anterior. <button class="lk" data-ir="acao">Ver em Arquivos</button></p></details>';
+  const H=(Array.isArray(HIST)?HIST:[HIST]).filter(Boolean).slice(-12),mx=Math.max(1,...H.map(x=>num(x.LinhasConflito)));
+  h+='<div class="card" style="margin-top:16px"><h3 style="margin:0 0 10px">Linhas em Conflito a Cada Inventário</h3>'+H.map((x,i)=>'<div class="hbar'+
+    (i===H.length-1?' atual':'')+'" title="'+esc('BASE '+x.Base+' · '+rO+' '+x.D6+' · '+rD+' '+x.D13)+'"><span>'+esc(dataBR(x.Data))+
+    '</span><div class="t"><div style="width:'+(num(x.LinhasConflito)/mx*100)+'%"></div></div><span>'+fmt(num(x.LinhasConflito))+' · '+fmt(num(x.ExigemAcao))+
+    ' ações</span></div>').join('')+'</div>';
+  $('evoCorpo').innerHTML=h;
+  $('evoCorpo').querySelectorAll('tr.it').forEach(tr=>{acess(tr,'Ver '+tr.dataset.arq+' em Arquivos');tr.onclick=()=>abrirArquivos({q:tr.dataset.arq,abrir:tr.dataset.arq})});
+  ligar();
+  function ligar(){document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>b.dataset.ir==='acao'?abrirArquivos({acao:true}):ir(b.dataset.ir))}})();
+function badgeCurto(c){const l=letra(c);return L[l]?'<span class="badge'+(claro(l)?' claro':'')+'" style="background:'+L[l].cor+'" title="'+
+  esc(c+': '+(L[l].sub[c]||L[l].nome))+'">'+l+'</span> '+esc(L[l].nome):esc(c)}
+function badge(c){const l=letra(c);return L[l]?'<span class="badge'+(claro(l)?' claro':'')+'" style="background:'+L[l].cor+'" title="'+
+  esc(L[l].sub[c]||L[l].nome)+'">'+esc(c)+'</span>':'<span class="count">'+esc(String(c).replace('(nao existia)','(não existia)').replace('(nao existe mais)','(não existe mais)'))+'</span>'}
 
-const maiores=[...conf].sort((a,b)=>num(b.LinConflito)-num(a.LinConflito));const mx=maiores.length?num(maiores[0].LinConflito):1;
-maiores.forEach(r=>{const b=el('div',{className:'bar'},'<span title="'+r.Arquivo+'">'+r.Arquivo+'</span><div class="t"><div style="width:'+(num(r.LinConflito)/mx*100)+'%"></div></div><span class="v">'+fmt(num(r.Conflitos))+' blocos · '+fmt(num(r.LinConflito))+' linhas · '+(r.LadoBase==='D13'?'arquivo do '+(INFO.rotD||'D13'):'código do '+(INFO.rotO||'D6'))+'</span>');
-  b.onclick=()=>{document.getElementById('q').value=r.Arquivo;sel.clear();render();location.hash='tabela'};b.style.cursor='pointer';document.getElementById('bars').append(b)});
-if(!maiores.length)document.getElementById('bars').textContent='Nenhum conflito.';
+/* ---------- Arquivos: árvore de pastas + lista ---------- */
+const F={q:'',cls:new Set(),acao:true,ocultar:true,exata:'',pasta:'',aberto:'',sortK:'Arquivo',sortD:1};
+const abertas=new Set(['']);
+const pastaDe=a=>{const i=String(a).lastIndexOf('\\');return i<0?'':String(a).slice(0,i)};
+const nomeDe=a=>{const i=String(a).lastIndexOf('\\');return i<0?String(a):String(a).slice(i+1)};
+const RAIZ={nome:'Todas as pastas',cam:'',filhos:new Map()};
+rows.forEach(r=>{let n=RAIZ,cam='';pastaDe(r.Arquivo).split('\\').filter(Boolean).forEach(p=>{cam=cam?cam+'\\'+p:p;
+  if(!n.filhos.has(p.toLowerCase()))n.filhos.set(p.toLowerCase(),{nome:p,cam:cam,filhos:new Map()});n=n.filhos.get(p.toLowerCase())})});
+if(RAIZ.filhos.size===1)abertas.add([...RAIZ.filhos.values()][0].cam);
+const COLS=[['Arquivo','Arquivo','Nome do arquivo e subpasta'],['Classe','Classe','Situação do arquivo nas três versões (veja Ajuda)'],
+  ['Acao','O que fazer','Resumo da ação; clique no arquivo para ver a explicação completa'],
+  ['LinConflito','Conflito','Blocos e linhas em conflito (mede o tamanho do trabalho)'],
+  ['LadoBase','Ponto de trabalho','Nos conflitos e merges: qual arquivo abrir como base do trabalho (o lado que mais mudou)']];
+COLS.forEach(([k,t,h])=>{const th=el('th',{title:h},t);if(k==='LinConflito')th.className='n';
+  th.onclick=()=>{F.sortD=F.sortK===k?-F.sortD:(k==='LinConflito'?-1:1);F.sortK=k;desenharLista()};acess(th);$('thead').append(th)});
+ordem.forEach(l=>{if(!cont[l])return;const b=el('button',{type:'button',className:'fchip'+(claro(l)?' claro':'')},l);b.style.borderColor=L[l].cor;
+  b.title=L[l].nome;b.dataset.l=l;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{F.exata='';F.cls.has(l)?F.cls.delete(l):F.cls.add(l);
+    // Classe sem nada a fazer: desmarca "Só o que exige ação", senão a lista viria vazia.
+    if(F.cls.has(l)&&!rows.some(r=>letra(r.Classe)===l&&exigeAcao(r)))F.acao=false;if(l==='X'&&F.cls.has('X'))F.ocultar=false;desenharArquivos()};$('fchips').append(b)});
+function visiveis(){const q=F.q.toLowerCase();
+  return rows.filter(r=>(!q||String(r.Arquivo).toLowerCase().includes(q))&&(!F.acao||exigeAcao(r))&&(!F.ocultar||letra(r.Classe)!=='X')&&
+    (!F.cls.size||F.cls.has(letra(r.Classe)))&&(!F.exata||r.Classe===F.exata))}
+function desenharArquivos(){
+  $('q').value=F.q;$('fAcao').checked=F.acao;$('fOcultar').checked=F.ocultar;
+  // Ignorado nunca exige ação: a opção some (o lugar fica, para nada se mover).
+  $('fOcultar').parentElement.style.visibility=F.acao?'hidden':'';
+  document.querySelectorAll('.fchip').forEach(b=>{const on=F.cls.has(b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    b.style.background=on?L[b.dataset.l].cor:''});
+  $('limpar').hidden=!(F.q||!F.acao||!F.ocultar||F.cls.size||F.exata||F.pasta);
+  const v=visiveis();
+  // Contagens por pasta (inclui subpastas).
+  const tot=new Map(),pen=new Map();
+  v.forEach(r=>{let c=pastaDe(r.Arquivo);const p=exigeAcao(r);for(;;){tot.set(c.toLowerCase(),(tot.get(c.toLowerCase())||0)+1);
+    if(p)pen.set(c.toLowerCase(),(pen.get(c.toLowerCase())||0)+1);if(!c)break;c=pastaDe(c)}});
+  tot.set('',v.length);pen.set('',v.filter(exigeAcao).length);
+  if(F.pasta&&!tot.get(F.pasta.toLowerCase()))F.pasta='';
+  const no=(n,raiz)=>{const k=n.cam.toLowerCase(),t=tot.get(k)||0;if(!t&&!raiz)return '';
+    const fs=[...n.filhos.values()].sort((a,b)=>a.nome.localeCompare(b.nome)).map(f=>no(f,false)).join('');
+    const ab=abertas.has(n.cam),p=pen.get(k)||0;
+    return '<li role="treeitem" aria-expanded="'+(fs?ab:'')+'"><div class="no'+(F.pasta===n.cam?' sel':'')+'" data-cam="'+esc(n.cam)+'">'+
+      '<button class="car'+(fs?'':' vz')+'" data-t="1" aria-label="'+(ab?'Recolher':'Expandir')+'" tabindex="'+(fs?0:-1)+'">'+(ab?'▾':'▸')+'</button>'+
+      '<button class="nm"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>'+
+      '<span>'+esc(n.nome)+'</span><span class="pq" title="pendentes / itens">'+(p&&p<t?'<b>'+fmt(p)+'</b> / ':'')+fmt(t)+'</span></button></div>'+
+      (fs&&ab?'<ul role="group">'+fs+'</ul>':'')+'</li>'};
+  $('arvore').innerHTML='<ul>'+no(RAIZ,true)+'</ul>';
+  $('arvore').querySelectorAll('.no').forEach(d=>{const cam=d.dataset.cam;
+    d.querySelector('.car').onclick=()=>{abertas.has(cam)?abertas.delete(cam):abertas.add(cam);desenharArquivos()};
+    d.querySelector('.nm').onclick=()=>{F.pasta=cam;abertas.add(cam);F.aberto='';desenharArquivos()}});
+  desenharLista(v)}
+// Os arquivos da lista como está na tela: filtros, pasta escolhida e ordem.
+function listaAtual(v){v=v||visiveis();
+  const pre=F.pasta?F.pasta.toLowerCase()+'\\':'';const lst=v.filter(r=>!pre||String(r.Arquivo).toLowerCase().startsWith(pre));
+  const chave=r=>F.sortK==='LinConflito'?num(r.LinConflito):F.sortK==='Acao'?acaoCurta(r):F.sortK==='LadoBase'?lado(r):String(r[F.sortK]||'').toLowerCase();
+  return lst.sort((a,b)=>{const x=chave(a),y=chave(b);return (x>y?1:x<y?-1:0)*F.sortD})}
+function desenharLista(v){const lst=listaAtual(v);
+  document.querySelectorAll('#thead th').forEach((t,i)=>t.setAttribute('aria-sort',COLS[i][0]===F.sortK?(F.sortD>0?'ascending':'descending'):'none'));
+  const tb=$('tbody');tb.innerHTML='';
+  if(!lst.length)tb.innerHTML='<tr><td class="vazio-t" colspan="'+COLS.length+'">Nenhum arquivo com estes filtros nesta pasta. Use <b>Limpar filtros</b> para ver tudo.</td></tr>';
+  const frag=document.createDocumentFragment();
+  lst.forEach(r=>{const l=letra(r.Classe),sub=pastaDe(r.Arquivo).slice(F.pasta?F.pasta.length+1:0);
+    const tr=el('tr',{className:'it'+(F.aberto===r.Arquivo?' ab':'')},'<td class="arq"><b>'+esc(nomeDe(r.Arquivo))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+
+      '</td><td class="cl">'+badgeCurto(r.Classe)+'</td><td>'+esc(acaoCurta(r))+'</td><td class="n">'+(r.Classe==='D-conflito'?fmt(num(r.Conflitos))+' blocos · '+
+      fmt(num(r.LinConflito))+' linhas':'')+'</td><td>'+esc(lado(r))+'</td>');
+    const cmp=comparavel(r);acess(tr,(cmp?'Comparar e Editar ':'Detalhes de ')+r.Arquivo);if(!cmp)tr.setAttribute('aria-expanded',F.aberto===r.Arquivo);
+    if(ignorado(r.Arquivo)){tr.classList.add('ign');tr.querySelector('.arq b').insertAdjacentHTML('afterend','<span class="tagIgn">será ignorado</span>')}
+    tr.onclick=()=>{if(cmp){F.aberto=r.Arquivo;desenharLista();comparar(r);return}F.aberto=F.aberto===r.Arquivo?'':r.Arquivo;desenharLista()};frag.append(tr);
+    if(F.aberto===r.Arquivo&&!cmp){const dt=detalhe(r);
+      dt.querySelectorAll('[data-ign]').forEach(b=>b.onclick=e=>{e.stopPropagation();
+      if(b.dataset.ign==='arq')addIgn(padroesArq(r),nomeDe(r.Arquivo));else addIgn(['*'+extDe(r)],'todos os *'+extDe(r))});frag.append(dt)}});
+  tb.append(frag);
+  $('cnt').textContent=fmt(lst.length)+' de '+fmt(rows.length)+' itens';
+  const ab=tb.querySelector('tr.ab');if(ab&&desenharLista.rolar){desenharLista.rolar=false;ab.scrollIntoView({block:'center'})}}
+// Arquivo que o comparador abre (texto ou tela, com o Take3 aberto): o clique vai direto para ele, levando a situação e o que fazer.
+const sim=v=>v===true||v==='True'?'sim':'não',n3=(...v)=>v.map(x=>x===''||x==null?'-':fmt(x)).join(' · ');
+const comparavel=r=>noTake3&&['texto','form'].includes(r.Tipo)&&(sim(r.D6)==='sim'||sim(r.D13)==='sim');
+function infoComparar(r){const l=letra(r.Classe),c=L[l]||{sub:{}},cor=getComputedStyle(document.documentElement).getPropertyValue('--'+l).trim();
+  const info={data:INFO.gerado||'',l,cor,claro:claro(l),classe:r.Classe,nome:c.nome||r.Classe,situacao:(c.sub[r.Classe]||c.nome||r.Classe)+'. '+(c.oque||''),acao:c.acao||'',
+    itens:[['Existe em','BASE '+sim(r.Base)+' · '+rO+' '+sim(r.D6)+' · '+rD+' '+sim(r.D13)],['Linhas (BASE · '+rO+' · '+rD+')',n3(r.LinBase,r.LinD6,r.LinD13)],
+      ['Linhas alteradas desde a BASE',rO+' '+fmt(num(r.MudD6))+' · '+rD+' '+fmt(num(r.MudD13))],
+      ['Conflito',r.Classe==='D-conflito'?fmt(num(r.Conflitos))+' blocos · '+fmt(num(r.LinConflito))+' linhas':''],['Ponto de trabalho',lado(r)]].filter(x=>x[1]),
+    ign:padroesArq(r),ext:extDe(r)};
+  return info}
+function comparar(r){const info=infoComparar(r);
+  // Fila do "arquivo anterior/próximo": a lista da tela. A aba aberta recebe uma cópia do sessionStorage.
+  try{sessionStorage.setItem('take3.fila',JSON.stringify({projeto:INFO.projeto,inventario:INFO.relatorio,
+    itens:listaAtual().filter(comparavel).map(x=>exigeAcao(x)?{a:x.Arquivo,i:infoComparar(x)}:{a:x.Arquivo})}))}catch(e){}
+  window.open('/comparar.html?projeto='+encodeURIComponent(INFO.projeto)+'&arquivo='+encodeURIComponent(r.Arquivo)+'#'+encodeURIComponent(JSON.stringify(info)),'_blank')}
+// Os botões "Ignorar" do comparador entram na mesma lista desta aba (que confirma o recebimento).
+if(noTake3&&window.BroadcastChannel){const canal=new BroadcastChannel('take3');canal.onmessage=e=>{const m=e.data||{};
+  if(m.tipo!=='ignorar'||m.projeto!==INFO.projeto)return;addIgn(m.padroes,m.rotulo);ir('arquivos');canal.postMessage({tipo:'ok',id:m.id})}}
+function detalhe(r){const l=letra(r.Classe),c=L[l]||{sub:{}};
+  const d=(t,v,w)=>v===''||v==null?'':'<div'+(w?' class="w"':'')+'><span class="rt">'+t+'</span>'+v+'</div>';
+  return el('tr',{className:'det'},'<td colspan="'+COLS.length+'"><div class="dg">'+
+    d('Caminho',esc(r.Arquivo),true)+d('Classe',badge(r.Classe),true)+d('Situação',esc(c.sub[r.Classe]||c.nome||r.Classe)+'. '+esc(c.oque||''),true)+d('O que fazer',esc(c.acao||''),true)+
+    d('Existe em','BASE '+sim(r.Base)+' · '+esc(rO)+' '+sim(r.D6)+' · '+esc(rD)+' '+sim(r.D13))+
+    d('Linhas (BASE · '+esc(rO)+' · '+esc(rD)+')',n3(r.LinBase,r.LinD6,r.LinD13))+
+    d('Linhas alteradas desde a BASE',esc(rO)+' '+fmt(num(r.MudD6))+' · '+esc(rD)+' '+fmt(num(r.MudD13)))+
+    d('Tipo',esc(r.Tipo))+d('Codificação',esc([r.EncBase,r.EncD6,r.EncD13].map(x=>x||'-').join(' · ')))+
+    d('Fim de linha ('+esc(rO)+' · '+esc(rD)+')',esc((r.EolD6||'-')+' · '+(r.EolD13||'-')))+'</div>'+
+    (noTake3?'<div class="acoesDet"><button class="btn" data-ign="arq">Ignorar este arquivo</button>'+(extDe(r)?'<button class="btn" data-ign="ext">Ignorar todos os *'+
+      esc(extDe(r))+'</button>':'')+'</div>':'')+'</td>')}
+$('q').addEventListener('input',()=>{F.q=$('q').value;F.exata='';clearTimeout(F.t);F.t=setTimeout(desenharArquivos,150)});
+$('fAcao').addEventListener('input',()=>{F.acao=$('fAcao').checked;desenharArquivos()});
+$('fOcultar').addEventListener('input',()=>{F.ocultar=$('fOcultar').checked;desenharArquivos()});
+$('limpar').onclick=()=>{Object.assign(F,{q:'',acao:true,ocultar:true,exata:'',pasta:'',aberto:''});F.cls.clear();desenharArquivos()};
+function abrirArquivos(o){o=o||{};
+  // Vindo de um atalho: "Só o que exige ação" continua marcado, a não ser que o pedido inclua itens sem ação.
+  const alvo=rows.filter(r=>(!o.cls||letra(r.Classe)===o.cls)&&(!o.exata||r.Classe===o.exata)&&(!o.abrir||r.Arquivo===o.abrir)&&
+    (!o.q||String(r.Arquivo).toLowerCase().includes(o.q.toLowerCase())));
+  Object.assign(F,{q:o.q||'',acao:!!o.acao||alvo.every(exigeAcao),exata:o.exata||'',pasta:'',aberto:o.abrir||'',ocultar:o.cls!=='X'});F.cls.clear();if(o.cls)F.cls.add(o.cls);
+  desenharLista.rolar=!!o.abrir;ir('arquivos');desenharArquivos();
+  const f=$('filtros');f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash')}
 
-const COLS=[['Arquivo','Arquivo','Caminho relativo à pasta fontes'],['Classe','Classe','Situação do arquivo (veja “Entenda as classes”)'],['Tipo','Tipo','texto, form (tela), binario, build (gerado na compilação), lixo (cópia automática)'],
- ['LadoBase','Ponto de trabalho','Nos conflitos e merges: qual arquivo abrir como base do trabalho (o lado que mais mudou). A regra de negócio vem sempre do D6.'],
- ['MudD6','Alt. D6','Linhas alteradas no D6 desde a BASE (incluídas + removidas)'],['MudD13','Alt. D13','Linhas alteradas no D13 desde a BASE (adaptação FMX)'],
- ['Conflitos','Blocos','Quantidade de blocos de conflito a resolver'],['LinConflito','Linhas conflito','Linhas dentro dos blocos de conflito (mede o tamanho do trabalho)'],
- ['LinBase','Linhas BASE','Tamanho do arquivo na BASE'],['LinD6','Linhas D6','Tamanho do arquivo no D6'],['LinD13','Linhas D13','Tamanho do arquivo no D13'],
- ['EncD6','Encoding D6','Codificação de caracteres do arquivo no D6 (cp1252 = ANSI do Windows; ascii = sem acentos; utf8)'],['EncD13','Encoding D13','Codificação no D13']];
-const numCols=new Set(['MudD6','MudD13','Conflitos','LinConflito','LinBase','LinD6','LinD13']);
-let sortK='Arquivo',sortD=1;const sel=new Set();
-COLS.forEach(([k,t,h])=>{const th=el('th',{title:h},t);th.onclick=()=>{sortD=sortK===k?-sortD:(numCols.has(k)?-1:1);sortK=k;render()};document.getElementById('thead').append(th)});
-COLS.filter(c=>c[0]!=='Arquivo').concat([['Base / D6 / D13','','Se o arquivo existe em cada versão (no CSV)']]).forEach(([k,t,h])=>{document.getElementById('cols').append(el('b',{},t||k),el('span',{},h))});
-ordem.forEach(l=>{if(!cont[l])return;const b=el('button',{className:'fchip'},l);b.style.borderColor=L[l].cor;b.title=L[l].nome;b.onclick=()=>{sel.has(l)?sel.delete(l):sel.add(l);render()};b.dataset.l=l;document.getElementById('fchips').append(b)});
-function filtrarClasse(l){sel.clear();sel.add(l);document.getElementById('q').value='';render();location.hash='tabela'}
-function render(){const q=document.getElementById('q').value.toLowerCase(),tp=document.getElementById('tipo').value,ac=document.getElementById('acao').checked;
-  document.querySelectorAll('.fchip').forEach(b=>{const on=sel.has(b.dataset.l);b.classList.toggle('on',on);b.style.background=on?L[b.dataset.l].cor:''});
-  let v=rows.filter(r=>(!q||r.Arquivo.toLowerCase().includes(q))&&(!tp||r.Tipo===tp)&&(!ac||exigeAcao(r))&&(!sel.size||sel.has(letra(r))));
-  v.sort((a,b)=>{const x=numCols.has(sortK)?num(a[sortK]):String(a[sortK]||''),y=numCols.has(sortK)?num(b[sortK]):String(b[sortK]||'');return (x>y?1:x<y?-1:0)*sortD});
-  const tb=document.getElementById('tbody');tb.innerHTML='';
-  v.forEach(r=>{const tr=el('tr');COLS.forEach(([k])=>{let td;
-    if(k==='Classe'){const l=letra(r);td=el('td',{title:(L[l]&&L[l].sub[r.Classe])||''},'<span class="badge" style="background:'+(L[l]?L[l].cor:'#999')+'">'+r.Classe+'</span>')}
-    else if(k==='LadoBase'){td=el('td',{},r.LadoBase==='D13'?'arquivo do '+(INFO.rotD||'D13'):r.LadoBase==='D6'?'código do '+(INFO.rotO||'D6'):'')}
-    else{td=el('td',{className:numCols.has(k)?'n':(k==='Arquivo'?'f':'')});td.textContent=numCols.has(k)&&r[k]!==''&&r[k]!=null?fmt(r[k]):(r[k]??'')}
-    tr.append(td)});tb.append(tr)});
-  document.getElementById('cnt').textContent=v.length+' de '+rows.length+' itens'}
-['q','tipo','acao'].forEach(i=>document.getElementById(i).addEventListener('input',render));render();
-(function(){const box=document.getElementById('evoBody');const H=(Array.isArray(HIST)?HIST:[HIST]).filter(Boolean);const D=(Array.isArray(DIFF)?DIFF:[DIFF]).filter(Boolean);
-  if(!INFO.anterior){box.innerHTML='<p class="count">Este é o primeiro inventário registrado. A comparação com o inventário anterior aparece a partir da próxima execução; o histórico fica em <code>'+(INFO.pastaDados||'resultados')+'\\historico.csv</code>.</p>';return}
-  const a=H.length>1?H[H.length-2]:null,b=H[H.length-1];
-  const dl=(x,y,inv)=>{const d=num(y)-num(x);const c=d===0?'eq':((d>0)!==!!inv?'up':'down');return '<span class="'+c+'">'+(d>0?'+':'')+fmt(d)+'</span>'};
-  let html='<p class="count">Comparado com o inventário anterior: <b>'+INFO.anterior.data.replace('_',' ')+'</b>. Vermelho = aumentou o trabalho; verde = diminuiu.</p><div class="evo"><div class="box"><h3>Desde o inventário anterior</h3>';
-  if(a){html+='<div class="delta"><div><b>'+dl(a.ExigemAcao,b.ExigemAcao)+'</b>itens que exigem ação</div><div><b>'+dl(a.ArquivosConflito,b.ArquivosConflito)+'</b>arquivos com conflito</div><div><b>'+dl(a.LinhasConflito,b.LinhasConflito)+'</b>linhas em conflito</div></div>'}
-  if(a&&!a.Metodo&&b.Metodo)html+='<p class="count" style="margin-top:10px;color:var(--warn)"><b>Atenção:</b> o inventário anterior foi feito com o método antigo (Git), que superestima o tamanho dos conflitos em arquivos grandes. Parte da diferença em linhas e blocos vem da troca de método, não do trabalho feito. As classes dos arquivos não mudam com o método.</p>';html+='<p class="count" style="margin-top:10px">'+D.length+' arquivo(s) mudaram de situação ou de tamanho de conflito.</p></div>';
-  const mx=Math.max(1,...H.map(h=>num(h.LinhasConflito)));
-  html+='<div class="box"><h3>Linhas em conflito a cada inventário</h3>'+H.slice(-12).map((h,i,arr)=>'<div class="hbar'+(i===arr.length-1?' atual':'')+'" title="BASE '+h.Base+' · D6 '+h.D6+' · D13 '+h.D13+'"><span>'+h.Data+'</span><div class="t"><div style="width:'+(num(h.LinhasConflito)/mx*100)+'%"></div></div><span>'+fmt(num(h.LinhasConflito))+' · '+fmt(num(h.ExigemAcao))+' ações</span></div>').join('')+'</div></div>';
-  if(D.length){const badge=c=>{const l=(c||'')[0];return L[l]?'<span class="badge" style="background:'+L[l].cor+'">'+c+'</span>':'<span class="count">'+c+'</span>'};
-    html+='<table id="diffTab"><thead><tr><th>Arquivo</th><th>Antes</th><th>Agora</th><th>Linhas conflito antes</th><th>Agora</th></tr></thead><tbody>'+
-    D.sort((x,y)=>x.Arquivo.localeCompare(y.Arquivo)).map(r=>'<tr><td class="f">'+r.Arquivo+'</td><td>'+badge(r.Antes)+'</td><td>'+badge(r.Agora)+'</td><td class="n">'+(r.LinAntes===''||r.LinAntes==null?'':fmt(r.LinAntes))+'</td><td class="n">'+(r.LinAgora===''||r.LinAgora==null?'':fmt(r.LinAgora))+'</td></tr>').join('')+'</tbody></table>'}
-  box.innerHTML=html})();
-(function(){const rO=INFO.rotO||'D6',rD=INFO.rotD||'D13';
-  document.getElementById('titulo').textContent=(INFO.projeto||'')+' · '+(INFO.modo==='versoes'?rO+' → '+rD:(INFO.titulo||'Delphi 6 → Delphi 13'));
-  document.title='Take3 · '+(INFO.projeto||'');if(INFO.versaoTake3)document.getElementById('verT3').textContent=' · versão '+INFO.versaoTake3;if(INFO.perfil)document.getElementById('meta').textContent+=' · perfil '+INFO.perfil;
-  [['avatar',INFO.avatar],['logoTop',INFO.logoEscuro||INFO.logo],['foto',INFO.foto],['logoSobre',INFO.logo],['appIcon',INFO.icone]].forEach(([i,s])=>{const e=document.getElementById(i);if(s)e.src=s;else e.style.display='none'});
-  if(INFO.modo==='versoes'||INFO.temGuia===false){document.getElementById('guia').style.display='none';document.querySelector('a[href="#guia"]').style.display='none'}
-  if(INFO.pacote)document.getElementById('meta').textContent+=' · somente arquivos do pacote da origem';
-  if(rO==='D6'&&rD==='D13')return;
-  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.badge,code,script,style,#guia')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
-  const ns=[];while(w.nextNode())ns.push(w.currentNode);
-  ns.forEach(n=>{const v=n.nodeValue.replace(/\bD13\b/g,'\u0001').replace(/\bD6\b/g,rO).replace(/\u0001/g,rD);if(v!==n.nodeValue)n.nodeValue=v});
-  document.querySelectorAll('[title]').forEach(e=>{e.title=e.title.replace(/\bD13\b/g,'\u0001').replace(/\bD6\b/g,rO).replace(/\u0001/g,rD)})})();
+/* ---------- Fora da comparação (gera um novo inventário) ---------- */
+const IGN=[];const ATUAIS=(INFO.excluir||[]).map(String);const VOLTAM=new Set(); // padrões já salvos que vão voltar a ser comparados
+const curinga=p=>new RegExp('^'+p.replace(/\//g,'\\').replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','i');
+const extDe=r=>{const m=String(r.ExtD6||r.ExtD13||'').trim()||((String(r.Arquivo).match(/\.[^.\\]+$/)||[''])[0]);return m};
+function padroesArq(r){if(r.Tipo!=='form')return [r.Arquivo];const st=String(r.Arquivo).replace(/\.[^.\\]+$/,'');
+  return [...new Set([r.ExtD6,r.ExtD13,extDe(r)].filter(Boolean).map(e=>st+e))]}
+const ignorado=a=>IGN.some(x=>x.re.some(re=>re.test(a)));
+function addIgn(pads,rot){pads=pads.map(x=>x.trim()).filter(Boolean);
+  // Pedir de novo o que estava marcado para voltar apenas desmarca.
+  const antes=VOLTAM.size;pads.forEach(p=>VOLTAM.forEach(v=>{if(v.toLowerCase()===p.toLowerCase())VOLTAM.delete(v)}));
+  if(VOLTAM.size<antes){desenharIgn();return}
+  const novos=pads.filter(p=>!ATUAIS.some(x=>x.toLowerCase()===p.toLowerCase())&&!IGN.some(x=>x.padroes.some(y=>y.toLowerCase()===p.toLowerCase())));
+  if(!novos.length){toast('Já está fora da comparação.');return}
+  IGN.push({padroes:novos,rotulo:rot||novos.join(', '),re:novos.map(curinga)});desenharIgn();desenharLista()}
+function desenharIgn(){const chip=(x,i)=>'<span class="pd" title="'+esc(x.padroes.join(', '))+'">'+esc(x.rotulo)+'<button data-i="'+i+'" aria-label="Remover '+
+    esc(x.rotulo)+'">×</button></span>';
+  const volta=p=>'<span class="pd" title="Volta a ser comparado">volta '+esc(p)+'<button data-v="'+esc(p)+'" aria-label="Manter fora '+esc(p)+'">×</button></span>';
+  $('mfAtual').innerHTML=ATUAIS.length?ATUAIS.map(p=>{const s=VOLTAM.has(p);return '<span class="pd atual'+(s?' sai':'')+'">'+esc(p)+'<button data-a="'+esc(p)+
+    '" title="'+(s?'Manter fora da comparação':'Voltar a comparar')+'" aria-label="'+(s?'Manter fora ':'Voltar a comparar ')+esc(p)+'">'+(s?'↺':'×')+'</button></span>'}).join(''):'<span class="count">Nada.</span>';
+  const alternar=p=>{VOLTAM.has(p)?VOLTAM.delete(p):VOLTAM.add(p);desenharIgn()};
+  $('barLst').innerHTML=IGN.map(chip).join('')+[...VOLTAM].map(volta).join('');$('mfNovos').innerHTML=IGN.length?IGN.map(chip).join(''):'<span class="count">Nenhum.</span>';
+  document.querySelectorAll('#barLst [data-i],#mfNovos [data-i]').forEach(b=>b.onclick=()=>{IGN.splice(+b.dataset.i,1);desenharIgn();desenharLista()});
+  document.querySelectorAll('#mfAtual [data-a]').forEach(b=>b.onclick=e=>{e.stopPropagation();alternar(b.dataset.a)});
+  document.querySelectorAll('#barLst [data-v]').forEach(b=>b.onclick=()=>alternar(b.dataset.v));
+  $('barIgn').classList.toggle('on',IGN.length+VOLTAM.size>0)}
+$('btFora').onclick=()=>{if(!noTake3){toast('Abra o relatório pelo Take3 para mudar o que fica fora da comparação.');return}
+  desenharIgn();$('mFora').classList.add('on');$('mfIn').focus()};
+$('mfAdd').onclick=()=>{const v=$('mfIn').value.split(',').map(x=>x.trim()).filter(Boolean);if(!v.length)return;v.forEach(p=>addIgn([p],p));$('mfIn').value=''};
+$('mfIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('mfAdd').click()}});
+$('mfNao').onclick=()=>$('mFora').classList.remove('on');
+$('mFora').addEventListener('click',e=>{if(e.target===$('mFora'))$('mFora').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('mFora').classList.remove('on');$('mRefazer').classList.remove('on')}});
+$('barRev').onclick=()=>$('btFora').click();
+async function apiT3(rota,dados){const op=dados===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json','X-Take3':'1'},body:JSON.stringify(dados)};
+  const r=await fetch('/api/'+rota,op);const j=await r.json();if(!r.ok)throw new Error(j&&j.erro||'Erro '+r.status);return j}
+async function aplicarFora(atualizar){$('mFora').classList.remove('on');$('ovlTit').textContent=atualizar?'Atualizando o Inventário':'Gerando Novo Inventário';$('ovl').classList.add('on');
+  try{await apiT3('reprocessar',{projeto:INFO.projeto,adicionar:IGN.flatMap(x=>x.padroes),remover:[...VOLTAM],relatorio:atualizar?relNome:''});
+    for(;;){await new Promise(r=>setTimeout(r,500));const p=await apiT3('progresso');$('ovlBar').style.width=(p.pct||0)+'%';$('ovlTxt').textContent=p.fase||'';
+      if(p.concluido||!p.rodando){if(p.erro)throw new Error(p.erro);break}}
+    if(atualizar){location.reload();return}
+    const h=await apiT3('historico?projeto='+encodeURIComponent(INFO.projeto));location.href=h.itens[0].url+'#arquivos'}
+  catch(e){$('ovl').classList.remove('on');toast(/fetch/i.test(e.message)?'O Take3 não está aberto. Abra o Take3.exe e tente de novo.':e.message)}}
+$('mfGerar').onclick=$('barGerar').onclick=()=>aplicarFora(false);$('mfAtualizar').onclick=$('barAtualizar').onclick=()=>aplicarFora(true);
 
-(function(){const box=document.getElementById('readme');let ul=null,last=null;
-  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+/* ---------- Onde está o esforço ---------- */
+const LIMITE=10;let todos=false;
+const maiores=[...conf].sort((a,b)=>num(b.LinConflito)-num(a.LinConflito));const mxC=maiores.length?Math.max(1,num(maiores[0].LinConflito)):1;
+function desenharEsforco(){const box=$('bars');box.innerHTML='';
+  if(!maiores.length){box.innerHTML='<p class="count" style="margin:0">Nenhum conflito.</p>';return}
+  (todos?maiores:maiores.slice(0,LIMITE)).forEach((r,i)=>{const b=el('div',{className:'bar'},'<span class="a" title="'+esc(r.Arquivo)+'"><b>'+(i+1)+'.</b> '+
+    esc(r.Arquivo)+'</span><div class="t"><div style="width:'+(num(r.LinConflito)/mxC*100)+'%"></div></div><span class="v">'+fmt(num(r.Conflitos))+' blocos · '+
+    fmt(num(r.LinConflito))+' linhas · '+esc(lado(r))+'</span>');acess(b,'Ver '+r.Arquivo+' em Arquivos');
+    b.onclick=()=>abrirArquivos({q:nomeDe(r.Arquivo),abrir:r.Arquivo,exata:'D-conflito',cls:'D'});box.append(b)});
+  const bt=$('btTodos');bt.hidden=maiores.length<=LIMITE;bt.textContent=todos?'Mostrar só os '+LIMITE+' maiores':'Mostrar todos ('+fmt(maiores.length)+')'}
+$('btTodos').onclick=()=>{todos=!todos;desenharEsforco()};
+desenharEsforco();
+
+/* ---------- Ajuda: classes, colunas, como usar ---------- */
+const temGuia=INFO.modo!=='versoes'&&INFO.temGuia!==false;
+ordem.forEach(l=>{const c=L[l];const subs=Object.entries(c.sub).map(([k,v])=>{const n=rows.filter(r=>r.Classe===k).length;
+    return n?'<div><code>'+esc(k)+'</code> · '+esc(v)+' · <b>'+fmt(n)+'</b></div>':''}).join('');
+  const card=el('div',{className:'cls'},'<h3><span><span class="badge'+(claro(l)?' claro':'')+'" style="background:'+c.cor+'">'+l+'</span> '+esc(c.nome)+
+    '</span><span class="n">'+fmt(cont[l]||0)+' itens</span></h3><p>'+esc(c.oque)+'</p><div class="acao"><b>O que fazer:</b> '+esc(c.acao)+
+    (temGuia&&['B','C','D','E','F'].includes(l)?'<br><button class="lk" data-guia="1">Veja o Guia de Adaptação</button>':'')+'</div><div class="subs">'+subs+'</div>');
+  card.style.borderLeftColor=c.cor;card.onclick=e=>{if(e.target.dataset.guia){e.stopPropagation();ir('guia');return}if(cont[l])abrirArquivos({cls:l})};
+  acess(card,c.nome+': '+(cont[l]||0)+' itens. Ver os arquivos');$('clsCards').append(card)});
+[['Classe','Situação do arquivo nas três versões (veja Entenda as Classes)'],['Tipo','texto, form (tela), binario, build (gerado na compilação), lixo (cópia automática)'],
+ ['Ponto de trabalho','Nos conflitos e merges: qual arquivo abrir como base do trabalho (o lado que mais mudou). A regra de negócio vem sempre do '+rO+'.'],
+ ['MudD6 / MudD13','Linhas alteradas em cada lado desde a BASE (incluídas + removidas). No CSV, D6 = '+rO+' e D13 = '+rD+'.'],
+ ['Conflitos','Quantidade de blocos de conflito a resolver'],['LinConflito','Linhas dentro dos blocos de conflito (mede o tamanho do trabalho)'],
+ ['LinBase / LinD6 / LinD13','Tamanho do arquivo em cada versão'],['EncBase / EncD6 / EncD13','Codificação (cp1252 = ANSI do Windows; ascii = sem acentos; utf8)'],
+ ['EolD6 / EolD13','Fim de linha (CRLF = Windows; LF = Unix)'],['Base / D6 / D13','Se o arquivo existe em cada versão']]
+ .forEach(([k,h])=>$('cols').append(el('b',{},esc(k)),el('span',{},esc(h))));
+(function(){const box=$('readme');let ul=null,last=null;
   const fmtL=s=>{s=esc(s);return /^(pwsh|cd|Take3\.exe)\b/.test(s.trim())?'<code>'+s.trim()+'</code>':s};
   (INFO.readme||'Sem LEIA-ME.txt na pasta app.').split(/\r?\n/).forEach(ln=>{
-    if(/^#\s/.test(ln)){if(!box.children.length&&/^#\s/.test(ln)){ul=null;last=null;return}box.append(el('h3',{},esc(ln.slice(2))));ul=null;last=null}
+    if(/^#\s/.test(ln)){if(!box.children.length){ul=null;last=null;return}box.append(el('h3',{},esc(ln.slice(2))));ul=null;last=null}
     else if(/^-\s/.test(ln)){if(!ul){ul=el('ul');box.append(ul)}last=el('li',{},fmtL(ln.slice(2)));ul.append(last)}
     else if(/^\s{2,}\S/.test(ln)&&last){last.innerHTML+=/^\s*(pwsh|cd|Take3\.exe)\b/.test(ln)?'<br>'+fmtL(ln):' '+esc(ln.trim())}
     else if(ln.trim()){last=el('p',{},fmtL(ln));box.append(last);ul=null}
     else{ul=null}})})();
-/*__TOUR__*/
-/* Tema, navegacao e tour do relatorio (mesmo padrao do painel). */
-(function(){
-  var $=function(i){return document.getElementById(i)};
-  var tema=null;try{tema=localStorage.getItem('take3.tema')}catch(e){}
-  function aplicar(t){document.documentElement.dataset.theme=t;$('tTema').textContent=t==='dark'?'Tema Claro':'Tema Escuro';try{localStorage.setItem('take3.tema',t)}catch(e){}}
-  aplicar(tema||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
-  $('btTema').onclick=function(){aplicar(document.documentElement.dataset.theme==='dark'?'light':'dark')};
-  if(location.protocol==='http:'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname))$('btVoltar').style.display='flex';
-  $('btBaixar').href=decodeURI(location.pathname.split('/').pop()).replace(/\.html$/,'.csv').split('/').map(encodeURIComponent).join('/');
-  var links=[].slice.call(document.querySelectorAll('#nav a'));
-  if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
-    links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)})}
-  var PASSOS=[
-   {t:'Bem-vindo ao Relatório',x:'Aqui está o resultado da comparação das três versões: o que copiar, o que se junta sozinho e onde há conflito. Vamos ver como ler cada parte.'},
-   {s:'#nav',t:'Navegação',x:'Pule direto para qualquer parte do relatório. A seção em que você está fica destacada.'},
-   {s:'#resumo',t:'Resumo',x:'Os números principais. A barra colorida mostra a proporção de cada <b>classe</b> de arquivo: <b>clique em uma cor</b> para ver só esses arquivos na tabela.'},
-   {s:'#evolucao',t:'Evolução',x:'Compara com a execução anterior: vermelho significa mais trabalho, verde significa menos. Mostra também quais arquivos mudaram de situação.'},
-   {s:'#classes',t:'Entenda as Classes',x:'Cada arquivo recebe uma classe (A, B, C...). O cartão explica o que ela significa e <b>o que fazer</b>. Clique em um cartão para filtrar a tabela.'},
-   {s:'#esforco',t:'Onde Está o Esforço',x:'Os arquivos com conflito, do maior para o menor. Clique em uma barra para localizar o arquivo na tabela.'},
-   {s:'#guia',t:'Guia de Adaptação',x:'Orientações do projeto para levar o código da origem para o destino. Só aparece quando o projeto tem um guia.'},
-   {s:'#tabela .tools',t:'Busca e Filtros',x:'Procure um arquivo pelo nome, filtre por tipo ou classe e mostre só o que exige ação. Clique no título de uma coluna para ordenar.'},
-   {s:'#colunas',t:'Colunas',x:'O significado de cada coluna da tabela. Passe o mouse sobre o título da coluna para ver a dica.'},
-   {s:'#comousar',t:'Como Usar',x:'As instruções completas do Take3, sempre à mão dentro do relatório.'},
-   {s:'#btBaixar',t:'Baixar CSV',x:'Baixa a mesma tabela para abrir no Excel (separador ponto e vírgula).'},
-   {s:'#btVoltar',t:'Voltar ao Painel',x:'Volta ao painel do Take3 para gerar um novo inventário ou ver o histórico.'},
-   {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro. A escolha vale também para o painel.'},
-   {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
-  function tour(){Take3Tour.iniciar(PASSOS,{aoFechar:function(){try{localStorage.setItem('take3.relatorio.tourVisto','1')}catch(e){}}})}
-  $('btTour').onclick=tour;
-  var visto=null;try{visto=localStorage.getItem('take3.relatorio.tourVisto')}catch(e){}
-  if(!visto)setTimeout(tour,800);
-})();
-/* Regra do Take3: titulos e subtitulos com a primeira letra de cada palavra em maiuscula, exceto palavras de ligacao. */
+[['avatar',INFO.avatar],['logoTop',INFO.logoEscuro||INFO.logo],['foto',INFO.foto],['logoSobre',INFO.logo],['appIcon',INFO.icone]]
+  .forEach(([i,s])=>{const e=$(i);if(s)e.src=s;else e.style.display='none'});
+
+/* ---------- Páginas e menu ---------- */
+const PAGS=['resumo','arquivos','esforco','evolucao','guia','ajuda'];
+if(!temGuia)document.querySelector('.ni[data-pg=guia]').style.display='none';
+function ir(pg){if(!PAGS.includes(pg)||(pg==='guia'&&!temGuia))pg='resumo';
+  document.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.id==='pg-'+pg));
+  document.querySelectorAll('.ni').forEach(a=>{const on=a.dataset.pg===pg;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(location.hash!=='#'+pg){try{history.replaceState(null,'','#'+pg)}catch(e){}}
+  document.documentElement.dataset.pg=pg;
+  if(pg==='arquivos'&&!$('tbody').children.length)desenharArquivos();
+  scrollTo(0,0)}
+addEventListener('hashchange',()=>ir(location.hash.slice(1)));addEventListener('popstate',()=>ir(location.hash.slice(1)));
+document.querySelectorAll('.ni').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();try{history.pushState(null,'','#'+a.dataset.pg)}catch(x){}ir(a.dataset.pg)}));
+function menu(estado){document.documentElement.dataset.menu=estado;$('btMenu').setAttribute('aria-expanded',estado==='aberto');
+  $('btMenu').title=estado==='aberto'?'Recolher o menu':'Abrir o menu';try{localStorage.setItem('take3.relatorio.menu',estado)}catch(e){}}
+let menuSalvo=null;try{menuSalvo=localStorage.getItem('take3.relatorio.menu')}catch(e){}
+menu(menuSalvo==='aberto'?'aberto':'fechado');
+$('btMenu').onclick=()=>menu(document.documentElement.dataset.menu==='aberto'?'fechado':'aberto');
+if(noTake3)$('marca').href='/';else{$('marca').removeAttribute('title');$('marca').style.cursor='default'}
+/* ---------- Exportar, baixar CSV e refazer (só com o Take3 aberto; o HTML exportado é um arquivo único) ---------- */
+const relNome=INFO.relatorio||decodeURI(location.pathname.split('/').pop());
+if(noTake3){$('btBaixar').href=encodeURIComponent(relNome.replace(/\.html$/,'.csv'));$('btExportar').href=encodeURIComponent(relNome)+'?baixar=1'}
+else $('fab').style.display='none';
+const fab=on=>{$('fab').classList.toggle('on',on);$('fabBt').setAttribute('aria-expanded',on)};
+$('fabBt').onclick=e=>{e.stopPropagation();const on=!$('fab').classList.contains('on');fab(on);if(on)$('fabMenu').querySelector('.fi').focus()};
+document.addEventListener('click',e=>{if(!$('fab').contains(e.target))fab(false)});
+$('fabMenu').addEventListener('click',()=>fab(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fab').classList.contains('on')){fab(false);$('fabBt').focus()}});
+async function acompanharT3(tit){$('ovlTit').textContent=tit;$('ovlBar').style.width='0';$('ovlTxt').textContent='Iniciando';$('ovl').classList.add('on');
+  for(;;){await new Promise(r=>setTimeout(r,500));const p=await apiT3('progresso');$('ovlBar').style.width=(p.pct||0)+'%';$('ovlTxt').textContent=p.fase||'';
+    if(p.concluido||!p.rodando){if(p.erro)throw new Error(p.erro);return p}}}
+let refOk=false;
+$('btRefazer').onclick=async()=>{let r;
+  try{r=await apiT3('refazer-info',{projeto:INFO.projeto,relatorio:relNome})}
+  catch(e){toast(/fetch/i.test(e.message)?'O Take3 não está aberto. Abra o Take3.exe e tente de novo.':e.message);return}
+  const ex=r.existe||{};refOk=ex.base&&ex.origem&&ex.destino;
+  const lin=(k,n)=>`<div style="margin:4px 0"><b>${n}</b> ${ex[k]?'<span class="count">✓</span>':'<span style="color:var(--err)">não encontrada</span>'}<br><code style="word-break:break-all">${esc(r[k]||'(desconhecida)')}</code></div>`;
+  $('mrCorpo').innerHTML=(refOk?'<p>Gera de novo o inventário de <b>'+esc(r.data||INFO.gerado)+'</b> com a análise atual do Take3 e substitui o CSV desta execução. A data original é mantida e os fontes não são alterados.</p>':
+    '<p>Para refazer, as três pastas precisam existir. Indique as pastas no painel do Take3, em <b>Resultado e Histórico</b> → <b>Refazer</b>.</p>')+
+    lin('base','Base')+lin('origem',rO)+lin('destino',rD);
+  $('mrSim').style.display=refOk?'':'none';$('mRefazer').classList.add('on');(refOk?$('mrSim'):$('mrNao')).focus()};
+$('mrNao').onclick=()=>$('mRefazer').classList.remove('on');
+$('mRefazer').addEventListener('click',e=>{if(e.target===$('mRefazer'))$('mRefazer').classList.remove('on')});
+$('mrSim').onclick=async()=>{if(!refOk)return;$('mRefazer').classList.remove('on');
+  try{await apiT3('refazer',{projeto:INFO.projeto,relatorio:relNome});await acompanharT3('Refazendo o Inventário');location.reload()}
+  catch(e){$('ovl').classList.remove('on');toast(e.message)}};
+(function(){let t=null;try{t=localStorage.getItem('take3.tema')}catch(e){}
+  const aplicar=x=>{document.documentElement.dataset.theme=x;$('tTema').textContent=x==='dark'?'Tema Claro':'Tema Escuro';try{localStorage.setItem('take3.tema',x)}catch(e){}};
+  aplicar(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  $('btTema').onclick=()=>aplicar(document.documentElement.dataset.theme==='dark'?'light':'dark')})();
+
+/* Regra do Take3: títulos com a primeira letra de cada palavra em maiúscula, exceto palavras de ligação. */
 (function(){const LIG=new Set('a o as os um uma de da do das dos e em no na nos nas para por com ao aos ou à'.split(' '));
   const tc=s=>s.replace(/(^|\s)(\S+)/g,(m,sp,w,off)=>{const k=w.match(/^([^\p{L}\p{N}]*)(.*)$/u);const pre=k[1],pal=k[2];if(!pal)return m;
     if(/[0-9]/.test(pal)||/[A-ZÀ-Ý]/.test(pal.slice(1))||/^[A-ZÀ-Ý]/.test(pal))return m;
-    const prim=off===0&&!/\S/.test(s.slice(0,off));if(LIG.has(pal)&&!prim&&off!==0)return m;return sp+pre+pal.charAt(0).toUpperCase()+pal.slice(1)});
-  document.querySelectorAll('h2,h3,nav a,th,summary,.tag3').forEach(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.badge,code,.n,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    if(LIG.has(pal)&&off!==0)return m;return sp+pre+pal.charAt(0).toUpperCase()+pal.slice(1)});
+  document.querySelectorAll('h2,h3,.ni .rot,th,summary,.tag3').forEach(e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT,
+    {acceptNode:n=>n.parentElement.closest('.badge,code,.n,.count,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
     const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{if(n.nodeValue.trim())n.nodeValue=tc(n.nodeValue)})})})();
+/*__TOUR__*/
+/* Tour do relatório (mesmo motor do painel). */
+(function(){
+  const P=[
+   {t:'Bem-vindo ao Relatório',x:'O resultado da comparação das três versões: o que copiar, o que se junta sozinho e onde há conflito. Vamos ver como ler cada parte.'},
+   {s:'#btMenu',t:'Menu',x:'Abre e recolhe o menu. Recolhido, ele mostra só os ícones; passe o mouse sobre um ícone para ver o nome.'},
+   {s:'#nav',t:'Páginas',x:'O relatório é dividido em páginas: <b>Resumo</b>, <b>Arquivos</b>, <b>Onde Está o Esforço</b>, <b>Evolução</b>, '+
+     '<b>Guia de Adaptação</b> (quando existe) e <b>Ajuda</b>. O número ao lado de Arquivos mostra as pendências.',antes:()=>menu('aberto')},
+   {s:'#marca',t:'Take3',x:'Clique no Take3 para voltar ao painel.'},
+   {s:'#chips',t:'Pastas Comparadas',x:'As três versões comparadas. Clique em uma delas para abrir a pasta no Explorer do Windows.',antes:()=>ir('resumo')},
+   {s:'#kpis',t:'Resumo',x:'Os números principais deste inventário. Ele é <b>completo</b>: lista todas as pendências de agora, mesmo as que já apareciam antes.',antes:()=>ir('resumo')},
+   {s:'#stack',t:'Classes',x:'A proporção de cada classe de arquivo. <b>Clique em uma cor</b> para ver esses arquivos.',antes:()=>ir('resumo')},
+   {s:'#prox',t:'Por Onde Começar',x:'As ações pendentes, da mais delicada para a mais simples. Clique em uma para ver os arquivos.',antes:()=>ir('resumo')},
+   {s:'#evoMini',t:'Evolução Real',x:'Conta só o que foi <b>resolvido de verdade</b> desde o inventário anterior. Se nada foi resolvido, o relatório diz que não houve evolução.',
+     antes:()=>ir('resumo')},
+   {s:'#filtros',t:'Filtros',x:'Busque pelo nome, filtre por classe, mostre só o que exige ação e oculte os itens ignorados (X), opção que aparece quando a primeira está desmarcada. <b>Limpar filtros</b> volta ao padrão, com <b>Só o que exige ação</b> marcado.',
+     antes:()=>ir('arquivos')},
+   {s:'#btFora',t:'Fora da Comparação',x:'Deixe arquivos ou padrões (ex.: <b>*.ini</b>) fora da comparação, ou tire da lista o que deve voltar. Depois escolha <b>Atualizar Este Inventário</b> ou gerar um novo. Também dá para ignorar um arquivo pelo detalhe dele. '+
+     'Depois, <b>Gerar Novo Inventário</b> refaz o inventário na hora, com a mesma configuração.',antes:()=>ir('arquivos')},
+   {s:'#arvore',t:'Pastas',x:'As pastas do projeto, como no Explorer. O número em destaque é o de <b>pendentes</b>; o outro, o total de itens. Clique para abrir a pasta.',
+     antes:()=>ir('arquivos')},
+   {s:'#lista',t:'Arquivos da Pasta',x:'Os arquivos da pasta escolhida (e das subpastas). <b>Clique em um arquivo</b> para abrir o Comparar e Editar; nos que não são de texto, aparecem os detalhes. Clique no título da coluna para ordenar.',
+     antes:()=>ir('arquivos')},
+   {s:'#lista',t:'Comparar e Editar',x:'Ao clicar em um arquivo de texto, o <b>Comparar e Editar</b> abre outra aba com a situação, o que fazer e os dois lados, como no WinMerge: '+
+     'dá para copiar trechos nos dois sentidos, editar e gravar (com backup).',antes:()=>ir('arquivos')},
+   {s:'#pg-esforco section',t:'Onde Está o Esforço',x:'Os maiores conflitos. Mostra os 10 maiores; use <b>Mostrar todos</b> para ver a lista inteira.',antes:()=>ir('esforco')},
+   {s:'#evoCorpo',t:'Detalhe da Evolução',x:'O que foi resolvido, o que diminuiu, o que é novo e o que continua igual, arquivo por arquivo.',antes:()=>ir('evolucao')},
+   {s:'#pg-guia section',t:'Guia de Adaptação',x:'Orientações do projeto para levar o código da origem para o destino.',antes:()=>{if(temGuia)ir('guia')}},
+   {s:'#clsCards',t:'Ajuda',x:'O que significa cada classe e o que fazer. Aqui ficam também as colunas, as instruções de uso e o Sobre.',antes:()=>ir('ajuda')},
+   {s:'#fabBt',t:'Ações do Inventário',x:'Neste botão: <b>Baixar CSV</b> (tabela para o Excel), <b>Exportar HTML</b> (arquivo único para enviar a alguém, abre sem o Take3) e <b>Refazer Inventário</b> (gera de novo esta execução com a análise atual, usando as mesmas pastas; a data original é mantida). Só aparece com o Take3 aberto.'},
+   {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro. A escolha vale também para o painel.'},
+   {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
+  let menuAntes='fechado';
+  function tour(){menuAntes=document.documentElement.dataset.menu;
+    Take3Tour.iniciar(P,{aoFechar:()=>{try{localStorage.setItem('take3.relatorio.tourVisto','1')}catch(e){}menu(menuAntes);ir('resumo')}})}
+  $('btTour').onclick=tour;
+  let visto=null;try{visto=localStorage.getItem('take3.relatorio.tourVisto')}catch(e){}
+  if(!visto){const av=$('avisoTour');av.hidden=false;const fim=()=>{av.hidden=true;try{localStorage.setItem('take3.relatorio.tourVisto','1')}catch(e){}};
+    $('avTour').onclick=()=>{fim();tour()};$('avFechar').onclick=fim}
+})();
+ir(location.hash.slice(1)||'resumo');
 </script>
 </body>
 </html>

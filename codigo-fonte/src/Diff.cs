@@ -46,10 +46,92 @@ namespace Take3
             return n;
         }
 
+        /// <summary>
+        /// Marca as linhas de a e de b sem par do outro lado. Ancora primeiro nas linhas unicas dos dois lados (diff "paciencia"), para que linhas
+        /// repetidas (em branco, "begin", "end;") nao juntem blocos sem relacao; entre as ancoras usa a maior sequencia comum.
+        /// </summary>
+        public static void Marcas(string[] a, string[] b, out bool[] ma, out bool[] mb)
+        {
+            var mapa = new Dictionary<string, int>(StringComparer.Ordinal);
+            int[] ca = Codificar(a, mapa), cb = Codificar(b, mapa);
+            MarcarPorAncoras(ca, cb, out ma, out mb);
+        }
+
+        static void MarcarPorAncoras(int[] a, int[] b, out bool[] ma, out bool[] mb)
+        {
+            ma = new bool[a.Length + 1];
+            mb = new bool[b.Length + 1];
+            int max = a.Length + b.Length + 1;
+            Paciencia(a, 0, a.Length, ma, b, 0, b.Length, mb, new int[2 * max + 2], new int[2 * max + 2], max);
+        }
+
+        static void Paciencia(int[] a, int la, int ua, bool[] ma, int[] b, int lb, int ub, bool[] mb, int[] desce, int[] sobe, int max)
+        {
+            while (la < ua && lb < ub && a[la] == b[lb]) { la++; lb++; }
+            while (la < ua && lb < ub && a[ua - 1] == b[ub - 1]) { ua--; ub--; }
+            if (la == ua || lb == ub) { Lcs(a, la, ua, ma, b, lb, ub, mb, desce, sobe, max); return; }
+
+            // Indice de cada linha que aparece uma unica vez no trecho (-1 = repetida).
+            Dictionary<int, int> ua1 = Unicas(a, la, ua), ub1 = Unicas(b, lb, ub);
+            var ai = new List<int>();
+            var bi = new List<int>();
+            for (int i = la; i < ua; i++)
+            {
+                int j;
+                if (ua1[a[i]] == i && ub1.TryGetValue(a[i], out j) && j >= 0) { ai.Add(i); bi.Add(j); }
+            }
+            if (ai.Count == 0) { Lcs(a, la, ua, ma, b, lb, ub, mb, desce, sobe, max); return; }
+
+            // Maior subsequencia crescente das posicoes em b: as ancoras na mesma ordem dos dois lados.
+            var topo = new List<int>();
+            var ant = new int[ai.Count];
+            for (int k = 0; k < ai.Count; k++)
+            {
+                int lo = 0, hi = topo.Count;
+                while (lo < hi) { int m = (lo + hi) / 2; if (bi[topo[m]] < bi[k]) lo = m + 1; else hi = m; }
+                ant[k] = lo > 0 ? topo[lo - 1] : -1;
+                if (lo == topo.Count) topo.Add(k); else topo[lo] = k;
+            }
+            var anc = new List<int>();
+            for (int k = topo[topo.Count - 1]; k >= 0; k = ant[k]) anc.Add(k);
+            anc.Reverse();
+            int pa = la, pb = lb;
+            foreach (int k in anc)
+            {
+                Paciencia(a, pa, ai[k], ma, b, pb, bi[k], mb, desce, sobe, max);
+                pa = ai[k] + 1;
+                pb = bi[k] + 1;
+            }
+            Paciencia(a, pa, ua, ma, b, pb, ub, mb, desce, sobe, max);
+        }
+
+        static Dictionary<int, int> Unicas(int[] x, int ini, int fim)
+        {
+            var r = new Dictionary<int, int>();
+            for (int i = ini; i < fim; i++) r[x[i]] = r.ContainsKey(x[i]) ? -1 : i;
+            return r;
+        }
+
+        /// <summary>Para cada linha de b, o indice da linha igual em a (ou -1 se a linha mudou).</summary>
+        public static int[] Correspondencia(string[] a, string[] b)
+        {
+            bool[] ma, mb;
+            Marcas(a, b, out ma, out mb);
+            var r = new int[b.Length];
+            int i = 0;
+            for (int j = 0; j < b.Length; j++)
+            {
+                if (mb[j]) { r[j] = -1; continue; }
+                while (i < a.Length && ma[i]) i++;
+                r[j] = i++;
+            }
+            return r;
+        }
+
         public static List<Trecho> Trechos(int[] a, int[] b)
         {
             bool[] ma, mb;
-            Marcar(a, b, out ma, out mb);
+            MarcarPorAncoras(a, b, out ma, out mb);
             var lista = new List<Trecho>();
             int i = 0, j = 0;
             while (i < a.Length || j < b.Length)
@@ -68,7 +150,34 @@ namespace Take3
                 }
                 lista.Add(new Trecho { B0 = i0, B1 = i, L0 = j0, L1 = j });
             }
-            return lista;
+            return Assentar(a, b, lista);
+        }
+
+        /// <summary>
+        /// Desliza insercoes e remocoes puras sempre para o fim (entre linhas repetidas ha mais de uma posicao possivel). Assim a mesma
+        /// alteracao cai no mesmo ponto nos dois diffs da juncao e nao entra duas vezes.
+        /// </summary>
+        static List<Trecho> Assentar(int[] a, int[] b, List<Trecho> l)
+        {
+            for (int n = l.Count - 1; n >= 0; n--)
+            {
+                Trecho t = l[n];
+                while (true)
+                {
+                    int lim = n + 1 < l.Count ? l[n + 1].B0 : a.Length;
+                    if (t.B1 >= lim)
+                    {
+                        if (n + 1 >= l.Count) break;
+                        t.B1 = l[n + 1].B1; t.L1 = l[n + 1].L1;
+                        l.RemoveAt(n + 1);
+                        continue;
+                    }
+                    bool ins = t.B0 == t.B1, del = t.L0 == t.L1;
+                    if (ins && !del && b[t.L0] == b[t.L1] || del && !ins && a[t.B0] == a[t.B1]) { t.B0++; t.B1++; t.L0++; t.L1++; }
+                    else break;
+                }
+            }
+            return l;
         }
 
         // ---------- Myers em espaco linear (menor caminho pelo meio) ----------
@@ -160,6 +269,9 @@ namespace Take3
             var mapa = new Dictionary<string, int>(StringComparer.Ordinal);
             int[] cb = Codificar(bas, mapa), cn = Codificar(nosso, mapa), cd = Codificar(deles, mapa);
             List<Trecho> ha = Trechos(cb, cn), hb = Trechos(cb, cd);
+            var daBase = new HashSet<int>(cb);
+            var novas = new HashSet<int>();
+            foreach (int x in cd) if (!daBase.Contains(x)) novas.Add(x);
             var r = new ResultadoJuncao();
             int pos = 0, ia = 0, ib = 0;
             while (ia < ha.Count || ib < hb.Count)
@@ -179,7 +291,7 @@ namespace Take3
                 }
                 for (int i = pos; i < lo; i++) r.Linhas.Add(bas[i]);
                 if (gb.Count == 0) r.Linhas.AddRange(Montar(bas, nosso, ga, lo, hi));
-                else if (ga.Count == 0) r.Linhas.AddRange(Montar(bas, deles, gb, lo, hi));
+                else if (ga.Count == 0 && !JaExiste(gb, cb, cn, cd, ha, ia, lo, novas)) r.Linhas.AddRange(Montar(bas, deles, gb, lo, hi));
                 else
                 {
                     List<string> vn = Montar(bas, nosso, ga, lo, hi), vd = Montar(bas, deles, gb, lo, hi);
@@ -201,6 +313,32 @@ namespace Take3
             }
             for (int i = pos; i < bas.Length; i++) r.Linhas.Add(bas[i]);
             return r;
+        }
+
+        const int Perto = 200;  // distancia, em linhas, para procurar no destino um bloco que a origem inseriu
+
+        /// <summary>
+        /// O bloco que so a origem mudou ja esta no destino, em outro ponto por perto? Entao juntar de novo duplicaria o codigo: vira conflito.
+        /// Compara do primeiro ao ultimo trecho com linha nova (que nao existe na base), para nao confundir com "end;" e linhas em branco.
+        /// </summary>
+        static bool JaExiste(List<Trecho> gb, int[] cb, int[] cn, int[] cd, List<Trecho> ha, int ia, int lo, HashSet<int> novas)
+        {
+            int centro = ia > 0 ? ha[ia - 1].L1 + lo - ha[ia - 1].B1 : lo;
+            foreach (Trecho t in gb)
+            {
+                int i = t.L0, f = t.L1;
+                while (i < f && !novas.Contains(cd[i])) i++;
+                while (f > i && !novas.Contains(cd[f - 1])) f--;
+                if (i == f) continue;
+                int fim = Math.Min(cn.Length - (f - i), centro + Perto);
+                for (int p = Math.Max(0, centro - Perto); p <= fim; p++)
+                {
+                    int k = 0;
+                    while (k < f - i && cn[p + k] == cd[i + k]) k++;
+                    if (k == f - i) return true;
+                }
+            }
+            return false;
         }
 
         static List<string> Montar(string[] bas, string[] lado, List<Trecho> trechos, int lo, int hi)

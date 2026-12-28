@@ -138,7 +138,7 @@ namespace Take3
                 try
                 {
                     if (a.Length < 5) throw new Exception("Uso: Take3.exe --inventario \"projeto\" \"base\" \"origem\" \"destino\" [rotuloOrigem rotuloDestino]");
-                    var id = Identificador.Identificar(a[2], a[3], a[4]);
+                    var id = Identificador.Identificar(a[2], a[3], a[4], null);
                     var op = new Opcoes
                     {
                         Projeto = a[1], Base = a[2], Origem = a[3], Destino = a[4],

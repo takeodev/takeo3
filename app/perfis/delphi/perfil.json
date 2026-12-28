@@ -7,6 +7,7 @@
   "pastasFonte": ["fontes"],
   "arquivosProjeto": ["*.dpr", "*.dpk"],
   "extensoesTexto": [".pas", ".dpr", ".inc", ".dproj", ".cfg", ".dof", ".kof", ".conf", ".ini", ".xml", ".txt", ".bat", ".local"],
+  "extensoesCodigo": [".pas", ".dpr", ".inc"],
   "extensoesTela": [".xfm", ".dfm", ".fmx"],
   "extensoesGeradas": [".dcu", ".o", ".exe", ".identcache", ".res"],
   "prefixoLixo": ".~",
