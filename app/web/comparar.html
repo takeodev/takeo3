@@ -124,6 +124,12 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
 .sbc{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(640px,92vw);max-height:70vh;overflow:auto;padding:12px 16px;background:var(--panel);
   color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45)}.sbc p{margin:0 0 6px}.sbg{display:flex;flex-wrap:wrap;gap:6px 26px;margin:8px 0}
 .sbg span{display:block;color:var(--mute);font-size:11.5px}.sbb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sbb small{color:var(--mute)}
+#mTl .mcard{width:min(1180px,100%);height:min(880px,92vh)}#tlLista{flex:1;min-height:0;overflow:auto}#tlLista details{border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+#tlLista summary{cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 12px;font-size:13px}#tlLista summary span{flex:1;min-width:0;color:var(--mute);overflow-wrap:anywhere}
+#tlLista .tag{margin:0;flex:none}.tag.mudou{background:var(--acc)}.tag.removido{background:var(--err)}
+#tlLista table{width:100%;border-collapse:collapse;table-layout:fixed}#tlLista th,#tlLista td{text-align:left;vertical-align:top;padding:5px 12px;border-top:1px solid var(--line);font-size:12.5px;overflow-wrap:anywhere}
+#tlLista th{color:var(--mute);font-weight:600}#tlLista td{font-family:Consolas,"Cascadia Mono",monospace;white-space:pre-wrap}#tlLista td i{font:12px "Segoe UI",system-ui,sans-serif;color:var(--mute)}#tlLista th:first-child{width:28%}
+#tlVazio{color:var(--mute);padding:18px;text-align:center}
 /* O aviso fica por cima, sem empurrar as linhas. */
 #aviso{display:none;position:fixed;left:18px;right:40px;bottom:44px;z-index:30;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--panel2);border:1px solid var(--line);
   border-left:4px solid var(--acc);border-radius:10px;box-shadow:var(--shadow);font-size:13px}
@@ -224,6 +230,10 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
   <h3 id="adTit">Conferir Adaptações</h3><p id="adSub"></p><div id="adLista"></div>
   <div class="bts"><span class="esq">Usar a Base muda só a comparação: confira e grave. Desfazer volta.</span><button class="bt" id="adNao">Fechar</button></div>
 </div></div>
+<div class="modal" id="mTl" role="dialog" aria-modal="true" aria-labelledby="tlTit"><div class="mcard">
+  <h3 id="tlTit">O Que Mudou na Tela</h3><p id="tlSub"></p><div id="tlLista"></div>
+  <div class="bts"><span class="esq" id="tlPe">Só leitura: repita as mudanças no editor da linguagem e marque o arquivo como resolvido.</span><button class="bt" id="tlNao">Fechar</button></div>
+</div></div>
 <div class="modal" id="mPassar" role="dialog" aria-modal="true" aria-labelledby="paTit"><div class="mcard" style="width:min(560px,100%)">
   <h3 id="paTit"></h3><p id="paTxt" style="word-break:break-word"></p>
   <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="paSem"> Não perguntar mais neste inventário</label>
@@ -315,7 +325,7 @@ async function carregar(){
   medir();S.cx={lado:'destino',l:0,c:0,al:0,ac:0};$('btLevar').hidden=!r.converte;$('btLevar').title='Converter o trecho atual pelas regras do projeto e ver a prévia antes de aplicar em '+r.rotD+' (Alt + C)';
   $('btMerge').disabled=!mesclavel();$('maO').textContent='Usar '+r.rotO;$('maD').textContent='Usar '+r.rotD;montar();$('carga').remove();travar(!!r.travaOrigem);resolvido(!!r.resolvido);
   let fim=false;try{fim=sessionStorage.getItem('take3.entrar')==='fim';sessionStorage.removeItem('take3.entrar')}catch(e){}
-  irPara(fim?S.hunks.length-1:S.hunks.length?0:-1);focar();contarAdap();const ln=+Q.get('linha');if(ln)irLinha(ln);else if(FILA&&FILA.merge&&FILA.n&&mesclavel())merge()}
+  irPara(fim?S.hunks.length-1:S.hunks.length?0:-1);focar();if(r.tipo==='form')prepararTela();else contarAdap();const ln=+Q.get('linha');if(ln)irLinha(ln);else if(FILA&&FILA.merge&&FILA.n&&mesclavel())merge()}
 
 /* ---------- Trava da origem (vale para o projeto; o servidor também recusa a gravação) ---------- */
 function travar(v){S.trava=v;const b=$('btTrava');b.textContent=v?'🔒 Travada':'🔓 Travar';b.setAttribute('aria-pressed',v);b.classList.toggle('on',v);
@@ -592,7 +602,22 @@ async function adaptacoes(){let f;try{f=await lerAdap()}catch(e){toast(e.message
       fecharAdap();S.junta=false;trocarLinhas('destino',ini,fim-ini,ls,{lado:'destino',l:ini,c:0,al:ini,ac:0});contarAdap();toast((t.length>1?t.length+' ocorrências trocadas':'Trecho trocado')+'. Confira e grave (Ctrl + S); Desfazer volta.')}});
   $('mAd').classList.add('on');$('adNao').focus()}
 function fecharAdap(){$('mAd').classList.remove('on');focar()}
-$('btAdap').onclick=adaptacoes;$('adNao').onclick=fecharAdap;
+$('btAdap').onclick=()=>S.info.tipo==='form'?tela():adaptacoes();$('adNao').onclick=fecharAdap;
+
+/* ---------- Tela: o que mudou da base para a origem, por componente (só leitura) ---------- */
+function prepararTela(){const i=S.info,b=$('btAdap'),tem=i.base.existe&&i.origem.existe;b.textContent='O Que Mudou';b.title='O que '+i.rotO+' mudou na tela desde a base, por componente';b.disabled=!tem;
+  // Formatos diferentes: comparar o texto linha a linha não ajuda, então a lista já abre.
+  if(tem&&i.destino.existe&&extDe(i.origem.caminho)!==extDe(i.destino.caminho))tela(true)}
+async function tela(sozinha){let j;try{j=await api('tela-mudancas',{projeto:PROJ,arquivo:ARQ})}catch(e){toast(e.message,true);return}
+  const l=j.componentes,n=s=>l.filter(x=>x.situacao===s).length,ROT={mudou:'Mudou',novo:'Novo',removido:'Removido'},O=S.info.rotO,q=(k,a,b)=>k+' '+(k===1?a:b);
+  $('tlSub').textContent='Da base para '+O+(l.length?': '+[[n('mudou'),'componente mudou','componentes mudaram'],[n('novo'),'novo','novos'],[n('removido'),'removido','removidos']].filter(x=>x[0]).map(x=>q(...x)).join(', ')+'.':'.')+(j.ordem&&l.length?' A ordem dos componentes também mudou.':'');
+  const cel=(v,x)=>v===null?'<i>'+x+'</i>':esc(v);
+  $('tlLista').innerHTML=l.map(c=>'<details'+(c.situacao==='mudou'?' open':'')+'><summary><b class="tag '+c.situacao+'">'+ROT[c.situacao]+'</b><b>'+esc(c.nome||'(sem nome)')+'</b><span>'+esc(c.classe)+(c.pai?', dentro de '+esc(c.pai):'')+'</span><small>'+q(c.props.length,'propriedade','propriedades')+'</small></summary>'+
+    (c.props.length?'<table><thead><tr><th>Propriedade</th>'+(c.situacao==='novo'?'':'<th>Antes</th>')+(c.situacao==='removido'?'':'<th>Depois</th>')+'</tr></thead><tbody>'+c.props.map(p=>'<tr><td>'+esc(p.nome)+'</td>'+(c.situacao==='novo'?'':'<td>'+cel(p.antes,'não definida')+'</td>')+(c.situacao==='removido'?'':'<td>'+cel(p.depois,'removida')+'</td>')+'</tr>').join('')+'</tbody></table>':'')+'</details>').join('')||
+    '<div id="tlVazio">'+(j.ordem?'Só a ordem dos componentes mudou.':'Nenhum componente mudou: a diferença é só de formatação do arquivo.')+'</div>';
+  $('tlLista').scrollTop=0;if(sozinha===true&&S.saindo)return;$('mTl').classList.add('on');$('tlNao').focus()}
+function fecharTl(){$('mTl').classList.remove('on');focar()}
+$('tlNao').onclick=fecharTl;
 
 /* ---------- Resolvido: sai do que exige ação até a origem ou o destino mudar ---------- */
 function resolvido(v){if(v!==undefined)S.resolvido=v;const b=$('btResolv'),sj=sujo();b.textContent=S.resolvido?'✔ Resolvido':'Marcar como Resolvido';b.classList.toggle('on',!!S.resolvido);
@@ -673,6 +698,7 @@ addEventListener('beforeunload',e=>{if(!S.saindo&&sujo()){e.preventDefault();e.r
 /* ---------- Teclado ---------- */
 document.addEventListener('keydown',e=>{
   if($('mLv').classList.contains('on')){if(e.key==='Escape')fecharLv();return}
+  if($('mTl').classList.contains('on')){if(e.key==='Escape')fecharTl();return}
   if($('mAd').classList.contains('on')){if(e.key==='Escape')fecharAdap();return}
   if($('mRv').classList.contains('on')){if(e.key==='Escape')$('rvNao').click();return}
   if(RG){if(e.key==='Escape')fecharRg();return}
@@ -696,7 +722,7 @@ const PASSOS=[
  {t:'Comparar e Editar',x:'Aqui você vê o arquivo lado a lado, como no WinMerge: a <b>origem</b> à esquerda e o <b>destino</b> à direita. A base fica nos bastidores, para mostrar quem mudou o quê.'},
  {s:'#sobre',t:'Situação e o Que Fazer',x:'A classe do arquivo, o que ela significa e o que fazer, além dos números. Clique no botão para abrir. <b>Ignorar</b> marca o arquivo na aba do relatório.'},
  {s:'#btResolv',t:'Marcar como Resolvido',x:'Terminou o merge deste arquivo? Ao marcar, ele sai do que exige ação. O Take3 guarda como a origem e o destino estavam: <b>se um dos dois mudar, o arquivo volta a pendente</b>.'},
- {s:'#btAdap',t:'Adaptações',x:'O que o destino mudou da base <b>onde a origem não mexeu</b>. O número conta os alertas pendentes: valor trocado, atribuição repetida, conversão diferente das demais e código comentado. Vá até a linha, marque como conferido ou use a base.'},
+ {s:'#btAdap',t:'Adaptações',x:'O que o destino mudou da base <b>onde a origem não mexeu</b>. O número conta os alertas pendentes: valor trocado, atribuição repetida, conversão diferente das demais e código comentado. Vá até a linha, marque como conferido ou use a base. Em uma tela, o botão vira <b>O Que Mudou</b>: lista, por componente, as propriedades com o antes e o depois, e os itens novos e removidos.'},
  {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro.'},
  {s:'#btProx',t:'Navegar',x:'Vá de uma diferença para a outra (<b>Alt + ↓</b> e <b>Alt + ↑</b>). Na última, <b>Próxima</b> oferece o próximo arquivo que exige ação, na ordem e nos filtros da lista do relatório; na primeira, <b>Anterior</b> volta ao arquivo anterior. Marque <b>Não perguntar mais neste inventário</b> para passar direto. <b>Alt + Page Down</b> e <b>Alt + Page Up</b> trocam de arquivo a qualquer momento.'},
  {s:'#btParaD',t:'Copiar Trechos',x:'Copia o trecho atual de um lado para o outro, nos dois sentidos. Também pelos botões <b>→</b> e <b>←</b> no meio da tela, ou <b>Alt + →</b> e <b>Alt + ←</b>.'},

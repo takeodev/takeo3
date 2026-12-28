@@ -72,6 +72,9 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
   origem não mexeu, que não aparece como conflito. Primeiro os alertas: valor fixo trocado, atribuição repetida, conversão
   diferente das demais e código comentado. Marque como conferido (volta a pendente se a linha mudar) ou use a base. Não impede
   concluir o merge.
+- Telas (.dfm, .xfm, .fmx): no Comparar e Editar, o botão "O Que Mudou" lista por componente o que a origem mudou desde a base
+  (propriedade, antes e depois) e os itens novos e removidos. Com formatos diferentes, a lista abre sozinha. É só leitura: repita
+  as mudanças no editor da linguagem.
 - "Fora da Comparação" acrescenta ou tira padrões. "Atualizar Este Inventário" aplica neste mesmo inventário (mesma data, lendo as
   pastas como estão agora); "Gerar Novo Inventário" guarda este e cria outro no histórico.
 - No Comparar e Editar, "Próxima" na última diferença oferece o próximo arquivo que exige ação, e "Anterior" na primeira volta ao

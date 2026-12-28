@@ -40,6 +40,7 @@ namespace Take3
             AdaptacaoConferida();
             SugerirRegras();
             SugestoesNoProjeto();
+            MudancasDaTela();
             EstruturaSoCodigo();
             Console.WriteLine(falhas == 0 ? "Todos os testes passaram." : falhas + " teste(s) falharam.");
             return falhas == 0 ? 0 : 1;
@@ -427,6 +428,39 @@ namespace Take3
                 Conferir("regra de membro nao muda variavel nem nome maior", r == "x.Fundo.Cor := 1;|Cor := x.Corpo;|f(1).Fundo.Cor := 2;", r);
             }
             finally { Directory.Delete(p, true); }
+        }
+
+        static string Tela(string a, string b)
+        {
+            var r = Telas.Comparar(L(a), L(b));
+            return string.Join(" ; ", ((List<Dictionary<string, object>>)r["componentes"]).Select(c => c["situacao"] + " " + c["nome"] + ":" + c["classe"] + " " +
+                string.Join(", ", ((List<Dictionary<string, object>>)c["props"]).Select(p => p["nome"] + " " + (p["antes"] ?? "-") + ">" + (p["depois"] ?? "-"))))) + ((bool)r["ordem"] ? " ; ordem" : "");
+        }
+
+        static void MudancasDaTela()
+        {
+            Func<string, string> t = s => "object frmX: TfrmX|  Left = 1|  OnClick = FormClick|" + s + "end|";
+            string bt = "  object btOk: TButton|    Caption = 'Ok'|    Width = 75|  end|", pn = "  object pn: TPanel|    Height = 20|  end|";
+            string r = Tela(t(bt), t(bt).Replace("Left = 1", "Left = 9").Replace("|  OnClick = FormClick", "").Replace("Width = 75", "Width = 75|    Enabled = False"));
+            Conferir("tela: propriedade mudada, tirada e acrescentada", r == "mudou frmX:TfrmX Left 1>9, OnClick FormClick>- ; mudou btOk:TButton Enabled ->False", r);
+            r = Tela(t(bt), t(pn));
+            Conferir("tela: componente novo e removido", r == "novo pn:TPanel Height ->20 ; removido btOk:TButton Caption 'Ok'>-, Width 75>-", r);
+            r = Tela(t(bt + pn), t(pn.Replace("  end|", bt + "  end|")).Replace("btOk: TButton", "btOk: TBitBtn"));
+            Conferir("tela: componente que foi para dentro de outro e trocou de classe", r == "mudou btOk:TBitBtn (classe) TButton>TBitBtn, (dentro de) frmX>pn ; ordem", r);
+            r = Tela(t(bt + pn), t(pn + bt));
+            Conferir("tela: so a ordem mudou", r == " ; ordem", r);
+            r = Tela(t(bt), t(bt.Replace("    ", "  ").Replace("'Ok'", "|      'O' +|      'k'")));
+            Conferir("tela: recuo e quebra do texto nao sao mudanca", r == "", r);
+            r = Tela(t("  Caption = 'Descri'#231#227'o'|"), t("  Caption = 'Descri'#231#227'o'#13'It''s'|"));
+            Conferir("tela: texto com acento aparece legivel", r == "mudou frmX:TfrmX Caption 'Descrição'>'Descrição'#13'It''s'", r);
+            string col = "  Cols = <|    item|      Title = 'A'|      Sub = <|        item|          N = 1|        end>|    end|    item|      Title = 'end>'|    end>|  Lst.Strings = (|    'um)'|    'dois')|  Bmp.Data = {|    0A0B|    0C}|";
+            r = Tela(t(col), t(col.Replace("N = 1", "N = 2").Replace("'dois'", "'tres'").Replace("0C}", "0D}")));
+            Conferir("tela: colecao, lista e dados binarios", r == "mudou frmX:TfrmX Cols[0].Sub[0].N 1>2, Lst.Strings 'um)'\n'dois'>'um)'\n'tres', Bmp.Data (dados: 3 bytes)>(dados: 3 bytes), conteúdo diferente", r);
+            string fr = "  object f1: TFr|    object ed: TEdit|      Top = 1|    end|  end|  object f2: TFr|    object ed: TEdit|      Top = 1|    end|  end|";
+            r = Tela(t(fr), t(fr.Replace("f2: TFr|    object ed: TEdit|      Top = 1", "f2: TFr|    object ed: TEdit|      Top = 5")));
+            Conferir("tela: nome repetido em outro frame", r == "mudou ed:TEdit Top 1>5", r);
+            Conferir("tela: formato desconhecido avisa", Erro(() => Tela("texto qualquer", t(bt))).Contains("formato texto") && Erro(() => Tela(t(bt), t("  ???|"))).Contains("linha 4")
+                && Erro(() => Tela(t(bt), "object a: TA|  Left = 1")).Length > 0, "");
         }
 
         static void SugestoesNoProjeto()

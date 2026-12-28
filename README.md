@@ -71,6 +71,7 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 - Na página Arquivos, marcar como resolvido ou ignorar um arquivo ou uma pasta direto pelo menu (⋯ ou botão direito).
 - No merge assistido, copiar a origem, a base ou o destino e colar no resultado para ajustar.
 - Conferência das adaptações: o que o destino mudou da base onde a origem não mexeu, com alerta para valor trocado, atribuição repetida, conversão fora do padrão e código comentado.
+- Telas em formatos diferentes: o que mudou por componente, com propriedade, antes e depois, e os itens novos e removidos.
 - Arquivos resolvidos, conferência final do destino e conclusão do merge (a origem vira a base do próximo).
 - Nova versão do destino em uma pasta datada, sem tocar na versão atual.
 - Associação de arquivos renomeados entre as versões.

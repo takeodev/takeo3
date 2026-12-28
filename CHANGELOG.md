@@ -7,6 +7,8 @@
 
 ## 2.1.0
 
+- [Add] Telas: "_O Que Mudou_" lista, por componente, o que a origem mudou da base, com o antes e o depois ("**Telas.Comparar**").
+- [Add] Telas em formatos diferentes: o comparador já abre na lista de mudanças.
 - [Add] Regras de Conversão: "_Sugerir Regras_" lista as trocas repetidas entre a base e o destino, com contagem e exemplo ("**Sugestoes**").
 - [Add] Sugestões: o usuário marca quais viram regra e, antes de criar, vê os conflitos com e sem elas ("**Sugestoes.Simular**").
 - [Add] Tela "_Conferir Adaptações_": o que o destino mudou da base onde a origem não mexeu, com alertas primeiro ("**Adaptacoes**").

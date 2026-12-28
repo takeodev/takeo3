@@ -346,6 +346,7 @@ namespace Take3
                         return new Dictionary<string, object> { { "projeto", Util.Str(cfg, "nome") }, { "destino", Util.Str(cfg, "rotuloDestino") },
                             { "arquivos", Adaptacoes.Listar(cfg, pasta, l, Util.Bool(q, "completo"), q.ContainsKey("linhas") ? Util.Lista(q, "linhas").ToArray() : null) } };
                     }
+                case "tela-mudancas": return Telas.Mudancas(ConfigProjeto(Util.Str(p.Json(), "projeto")), Util.Str(p.Json(), "arquivo"));
                 case "adaptacao-conferir":
                     {
                         var q = p.Json();
