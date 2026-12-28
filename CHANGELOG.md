@@ -7,6 +7,12 @@
 
 ## 2.1.0
 
+- [Add] Tela "_Conferir Adaptações_": o que o destino mudou da base onde a origem não mexeu, com alertas primeiro ("**Adaptacoes**").
+- [Add] Alertas: valor fixo trocado, atribuição repetida, conversão diferente das demais e código comentado.
+- [Add] Adaptações: marcar como conferido, até a linha do destino mudar, e usar a versão da base já convertida.
+- [Add] Comparador: botão "_Adaptações_" com o número de alertas pendentes do arquivo.
+- [Improve] "_Concluir Merge_" informa quantos alertas de adaptação restam, sem impedir a conclusão.
+- [Improve] "_--merge_": lista "_alertas_" em "_merge-pendente.json_".
 - [Add] Comparador: "_Merge Assistido_" aplica o arquivo inteiro, já convertido, e pede só as decisões, com a base à vista.
 - [Add] Merge assistido: sugere a junção pronta quando um lado só removeu e o outro só acrescentou ("**Sugerir**").
 - [Add] Relatório: "_Merge Assistido_" do projeto grava os arquivos sem conflito, com backup, e abre os demais para decidir.

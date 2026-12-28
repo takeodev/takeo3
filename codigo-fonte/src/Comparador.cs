@@ -80,7 +80,7 @@ namespace Take3
             return par;
         }
 
-        static void Parecidas(string[] o, int i0, int i1, string[] d, int j0, int j1, int[] par)
+        internal static void Parecidas(string[] o, int i0, int i1, string[] d, int j0, int j1, int[] par)
         {
             int n = i1 - i0, m = j1 - j0;
             if (n == 0 || m == 0) return;

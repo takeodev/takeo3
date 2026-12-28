@@ -295,8 +295,10 @@ namespace Take3
                         var q = p.Json();
                         SoUltimo(q);
                         string nome = Util.Str(q, "projeto");
-                        return new Dictionary<string, object> { { "itens", Merge.Conferir(ConfigProjeto(nome),
-                            Path.Combine(App.PastaProjetos, Util.NomeSeguro(nome)), Util.Lista(q, "arquivos")) } };
+                        var cfg = ConfigProjeto(nome);
+                        string pasta = Util.Str(cfg, "_pasta"), ult = UltimoRelatorio(pasta);
+                        return new Dictionary<string, object> { { "itens", Merge.Conferir(cfg, pasta, Util.Lista(q, "arquivos")) },
+                            { "alertas", ult.Length == 0 ? 0 : Adaptacoes.Resumo(cfg, pasta, Util.LerCsv(Relatorio.ArqCsv(pasta, ult))).Count } };
                     }
                 case "merge-concluir":
                     lock (trava)
@@ -328,6 +330,33 @@ namespace Take3
                         var cfg = ConfigProjeto(Util.Str(q, "projeto"));
                         lock (trava) Associado.Trocar(cfg, Util.Str(cfg, "_pasta"), Util.ListaObj(q, "itens"));
                         return new Dictionary<string, object> { { "ok", true } };
+                    }
+                case "adaptacoes":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        string pasta = Util.Str(cfg, "_pasta");
+                        List<string> l = Util.Lista(q, "arquivos");
+                        if (l.Count == 0)
+                        {
+                            string ult = UltimoRelatorio(pasta);
+                            if (ult.Length == 0) throw new Exception("Gere o inventário antes de conferir as adaptações.");
+                            l = Adaptacoes.Alvos(Util.LerCsv(Relatorio.ArqCsv(pasta, ult))).ToList();
+                        }
+                        return new Dictionary<string, object> { { "projeto", Util.Str(cfg, "nome") }, { "destino", Util.Str(cfg, "rotuloDestino") },
+                            { "arquivos", Adaptacoes.Listar(cfg, pasta, l, Util.Bool(q, "completo"), q.ContainsKey("linhas") ? Util.Lista(q, "linhas").ToArray() : null) } };
+                    }
+                case "adaptacao-conferir":
+                    {
+                        var q = p.Json();
+                        lock (trava) Adaptacoes.Marcar(Util.Str(ConfigProjeto(Util.Str(q, "projeto")), "_pasta"), Util.Str(q, "arquivo"), Util.Lista(q, "chaves"), Util.Bool(q, "conferido"));
+                        return new Dictionary<string, object> { { "ok", true } };
+                    }
+                case "adaptacao-usar-base":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        lock (trava) return Adaptacoes.UsarBase(cfg, Util.Str(cfg, "_pasta"), Util.Str(q, "arquivo"), Util.Str(q, "chave"));
                     }
                 case "regra-testar": return Conversor.Testar(p.Json());
                 case "regra-criar":

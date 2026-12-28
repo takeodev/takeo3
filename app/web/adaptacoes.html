@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- Hash: 6486f78bf8412240c6e10e7c4027919d: 8e171bda1389bf6a88fbb32757b77fff | e3fe6d057f44794ab6098de4ada86d80: 4f6a086bc020299bc1605cd6b8ac1cde -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take3 · Conferir Adaptações</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f3f5f9;--panel:#fff;--panel2:#f2f5fa;--ink:#18212f;--mute:#5b6678;--line:#dde3ec;--acc:#2f6df6;--acc2:#7b6cff;--ok:#1f8a5b;--warn:#b26f00;
+  --err:#d64545;--ring:rgba(47,109,246,.35);--shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.06)}
+html[data-theme=dark]{--bg:#0c1424;--panel:#131f36;--panel2:#18274a;--ink:#e8eefb;--mute:#9db0d1;--line:#27395e;--acc:#5b8dff;--acc2:#8f82ff;--ok:#2fb27a;
+  --warn:#ffc15c;--err:#ef6a6a;--ring:rgba(91,141,255,.45);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#13233f,#1d3463);color:#fff;padding:8px 22px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+header a{display:flex}header img{width:30px;height:30px;border-radius:8px}
+.tit{flex:1;min-width:220px}.tit h1{margin:0;font-size:17px;line-height:1.25}
+.tit small{display:block;color:#c4d3f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{display:flex;gap:6px;flex-wrap:wrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;font-weight:600;
+  cursor:pointer;white-space:nowrap;font-size:13px;text-decoration:none;color:inherit}
+.bt:hover{border-color:var(--acc)}.bt:disabled{opacity:.45;cursor:default}
+.bt.pri{background:var(--acc);border-color:var(--acc);color:#fff}.bt.perigo{background:var(--err);border-color:var(--err);color:#fff}
+.hb .bt:not(.pri){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}.hb .bt:not(.pri):hover{background:rgba(255,255,255,.2)}
+#btTema{min-width:104px}
+main{max-width:1320px;margin:0 auto;padding:18px 22px 110px}
+.topo{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}.topo label{display:flex;gap:7px;align-items:center;cursor:pointer}
+#q{width:min(420px,100%);padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}#res{color:var(--mute);margin-left:auto}
+h2{margin:22px 0 0;font-size:17px}.sub{margin:2px 0 0;color:var(--mute);font-size:13px}
+.arq{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-top:10px;padding:0 14px}
+.arq>summary{cursor:pointer;display:flex;gap:10px;align-items:center;padding:11px 0;list-style:none}.arq>summary::-webkit-details-marker{display:none}
+.arq>summary:before{content:"▸";color:var(--mute);width:10px}.arq[open]>summary:before{content:"▾"}.arq>summary b{flex:1;min-width:0;overflow-wrap:anywhere}
+.arq>summary small{color:var(--mute);white-space:nowrap}.arq[open]{padding-bottom:14px}.arq .adg:first-child{margin-top:0}.er{color:var(--err)}
+.vz{margin-top:10px;padding:18px;color:var(--mute);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(6,10,24,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.on{display:flex}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(860px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:12px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mcard h3{margin:0}.mcard p{margin:0;color:var(--mute);font-size:13px}
+.bts{display:flex;gap:8px;justify-content:flex-end}
+.mcard pre{margin:0;max-height:46vh;overflow:auto;font:13px/20px Consolas,monospace;tab-size:4;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2)}
+#toast{position:fixed;right:22px;bottom:22px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);display:none;z-index:60;max-width:520px;font-size:13px;overflow-wrap:anywhere}#toast.er{border-left-color:var(--err)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/" title="Voltar ao painel"><img src="/assets/take3-256.png" alt="Take3"></a>
+  <div class="tit"><h1>Conferir Adaptações</h1><small id="proj">Carregando...</small></div>
+  <div class="hb">
+    <button class="bt" id="btTema" title="Alternar tema claro e escuro">Tema</button>
+    <button class="bt" id="btTour" title="Tour guiado desta tela">Tour Guiado</button>
+  </div>
+</header>
+<main>
+  <div class="topo"><input id="q" type="search" placeholder="Buscar arquivo ou trecho" aria-label="Buscar arquivo ou trecho" spellcheck="false">
+    <label id="lbPend"><input type="checkbox" id="soPend"> Só pendentes</label><span id="res" role="status"></span></div>
+  <section id="sAl"><h2>Alertas</h2><p class="sub">Trechos que a origem não mexeu e que o destino mudou de um jeito que merece conferência.</p><div id="alertas"><div class="vz">Comparando os arquivos com a base...</div></div></section>
+  <section id="sOu"><h2>Demais Diferenças da Base</h2><p class="sub">Adaptações sem alerta, já descontado o que as regras convertem e o que é só espaço. Abra o arquivo para ver.</p><div id="outros"></div></section>
+</main>
+<div class="modal" id="mUs" role="dialog" aria-modal="true" aria-labelledby="usTit"><div class="mcard">
+  <h3 id="usTit"></h3><p id="usTxt"></p><pre id="usPre" tabindex="0"></pre>
+  <div class="bts"><button class="bt" id="usNao">Cancelar</button><button class="bt pri" id="usSim">Gravar</button></div>
+</div></div>
+<div id="toast" role="alert"></div>
+<script src="/tour.js"></script>
+<script src="/adaptacoes.js"></script>
+<script>
+const $=i=>document.getElementById(i),PROJ=new URLSearchParams(location.search).get('projeto')||'',esc=Take3Adap.esc;
+let A=[],ROT='Destino',US=null;
+function toast(m,er){const t=$('toast');t.textContent=m;t.className=er?'er':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',er?9000:4000)}
+async function api(rota,dados){let r;try{r=await fetch('/api/'+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Take3':'1'},body:JSON.stringify(dados)})}
+  catch(e){throw new Error('O Take3 não está aberto. Abra o Take3.exe e tente de novo.')}
+  const j=await r.json();if(!r.ok)throw new Error(j&&j.erro||'Erro '+r.status);return j}
+(function(){let t=null;try{t=localStorage.getItem('take3.tema')}catch(e){}
+  const ap=x=>{document.documentElement.dataset.theme=x;$('btTema').textContent=x==='dark'?'Tema Claro':'Tema Escuro';try{localStorage.setItem('take3.tema',x)}catch(e){}};
+  ap(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));$('btTema').onclick=()=>ap(document.documentElement.dataset.theme==='dark'?'light':'dark')})();
+
+/* ---------- Lista ---------- */
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const abrir=(a,l)=>window.open('/comparar.html?projeto='+encodeURIComponent(PROJ)+'&arquivo='+encodeURIComponent(a)+'&linha='+l,'_blank');
+function acoes(f,itens){return{ver:l=>abrir(f.arquivo,l),erro:e=>toast(e.message,true),usar:x=>usar(f,x),
+  conferir:async(l,v)=>{await api('adaptacao-conferir',{projeto:PROJ,arquivo:f.arquivo,chaves:l.map(x=>x.chave),conferido:v});l.forEach(x=>x.conferido=v);contar(f)}}}
+function contar(f){if(f.itens)f.pendentes=Take3Adap.pendentes(f.itens);const e=f.el&&f.el.querySelector('summary small');if(e)e.textContent=f.pendentes?plural(f.pendentes,'alerta pendente','alertas pendentes'):'conferido';
+  const n=A.reduce((s,x)=>s+(x.pendentes||0),0),t=A.reduce((s,x)=>s+(x.alertas||0),0);$('res').textContent=t?n?plural(n,'alerta pendente','alertas pendentes')+' de '+t:'Todos os '+t+' alertas conferidos':'Nenhum alerta'}
+const bate=(f,q)=>!q||f.arquivo.toLowerCase().includes(q)||(f.itens||[]).some(x=>[...x.base,...x.destino].some(l=>l.toLowerCase().includes(q)));
+function desenhar(){const al=A.filter(f=>f.erro||f.alertas),ou=A.filter(f=>f.outros);
+  $('alertas').innerHTML=al.map((f,i)=>'<details class="arq" data-n="'+A.indexOf(f)+'"'+(i<3?' open':'')+'><summary><b>'+esc(f.arquivo)+'</b><small></small></summary><div></div></details>').join('')||'<div class="vz">Nenhum alerta: não há valor trocado, atribuição repetida, conversão fora do padrão nem código comentado.</div>';
+  $('outros').innerHTML=ou.map(f=>'<details class="arq" data-n="'+A.indexOf(f)+'"><summary><b>'+esc(f.arquivo)+'</b><small>'+plural(f.outros,'trecho','trechos')+'</small></summary><div></div></details>').join('')||'<div class="vz">Nenhuma outra diferença.</div>';
+  $('alertas').querySelectorAll('.arq').forEach(d=>{const f=A[+d.dataset.n];f.el=d;const c=d.lastElementChild;if(f.erro){c.innerHTML='<span class="er">'+esc(f.erro)+'</span>';return}Take3Adap.desenhar(c,f.itens,ROT,acoes(f));contar(f)});
+  // As demais podem ser muitas: carrega so o arquivo que o usuario abrir.
+  $('outros').querySelectorAll('.arq').forEach(d=>d.ontoggle=async()=>{if(!d.open||d.dataset.ok)return;d.dataset.ok='1';const f=A[+d.dataset.n],c=d.lastElementChild;c.textContent='Carregando...';
+    try{const j=await api('adaptacoes',{projeto:PROJ,arquivos:[f.arquivo],completo:true}),l=((j.arquivos[0]||{}).itens||[]).filter(x=>x.tipo==='outro');Take3Adap.desenhar(c,l,ROT,{...acoes(f),conferir:(x,v)=>api('adaptacao-conferir',{projeto:PROJ,arquivo:f.arquivo,chaves:x.map(y=>y.chave),conferido:v})});
+      const g=c.querySelector('.adg');if(g)g.open=true}catch(e){c.textContent=e.message;delete d.dataset.ok}});
+  if(!al.length)contar({});filtrar()}
+function filtrar(){const q=$('q').value.trim().toLowerCase();document.querySelectorAll('.arq').forEach(d=>d.hidden=!bate(A[+d.dataset.n],q));
+  document.querySelectorAll('#alertas .arq').forEach(d=>{const f=A[+d.dataset.n],nome=f.arquivo.toLowerCase().includes(q);d.querySelectorAll('.adi').forEach(e=>{const x=f.itens[+e.dataset.i];e.hidden=!!q&&!nome&&![...x.base,...x.destino].some(l=>l.toLowerCase().includes(q))});
+    d.querySelectorAll('.adg').forEach(g=>{g.hidden=![...g.querySelectorAll('.adi')].some(e=>!e.hidden);if(q&&!nome)g.open=true})})}
+$('q').addEventListener('input',filtrar);$('soPend').onchange=()=>document.body.classList.toggle('so-pend',$('soPend').checked);
+async function carregar(){const j=await api('adaptacoes',{projeto:PROJ});ROT=j.destino||'Destino';A=j.arquivos.sort((a,b)=>(b.pendentes||0)-(a.pendentes||0)||a.arquivo.localeCompare(b.arquivo));$('proj').textContent='Projeto '+j.projeto;desenhar()}
+
+/* ---------- Usar a base: mostra como vai ficar e so entao grava ---------- */
+function usar(f,x){US={f,x};const n=x.trocas.length,t=x.trocas[0].novas;$('usTit').textContent=Take3Adap.usarTxt(x);
+  $('usTxt').textContent=f.arquivo+', '+(n>1?n+' ocorrências, nas linhas '+x.linhas.slice(0,12).join(', ')+(n>12?'...':''):'linha '+x.linhas[0])+'. Vai ficar assim'+(n>1?' (primeira ocorrência)':'')+'. O arquivo do '+ROT+' é gravado, e o atual vai antes para o backup do projeto.';
+  $('usPre').textContent=t.length?t.join('\n'):'(as linhas saem do arquivo)';$('mUs').classList.add('on');$('usNao').focus()}
+function fechar(){US=null;$('mUs').classList.remove('on')}
+$('usNao').onclick=fechar;$('usSim').onclick=async()=>{const {f,x}=US;$('usSim').disabled=true;
+  try{await api('adaptacao-usar-base',{projeto:PROJ,arquivo:f.arquivo,chave:x.chave});fechar();const y=scrollY,ab=[...document.querySelectorAll('.arq')].map(d=>d.parentNode.id+'|'+A[+d.dataset.n].arquivo+'|'+d.open),g=[...document.querySelectorAll('#alertas .adg')].filter(d=>d.open).map(d=>A[+d.closest('.arq').dataset.n].arquivo+'|'+d.dataset.t);
+    await carregar();document.querySelectorAll('.arq').forEach(d=>{const k=d.parentNode.id+'|'+A[+d.dataset.n].arquivo+'|';if(ab.includes(k+'true'))d.open=true;else if(ab.includes(k+'false'))d.open=false});
+    document.querySelectorAll('#alertas .adg').forEach(d=>d.open=g.includes(A[+d.closest('.arq').dataset.n].arquivo+'|'+d.dataset.t));scrollTo(0,y);toast('Gravado. O arquivo anterior está no backup do projeto.')}
+  catch(e){toast(e.message,true)}finally{$('usSim').disabled=false}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&US)fechar()});
+
+const PASSOS=[
+ {t:'Conferir Adaptações',x:'Mostra o que o destino mudou em relação à base <b>onde a origem não mexeu</b>. Isso não aparece como conflito, e por isso um erro de adaptação pode passar sem ninguém ver.'},
+ {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro.'},
+ {s:'#q',t:'Buscar',x:'Filtra pelo nome do arquivo ou pelo texto do trecho.'},
+ {s:'#lbPend',t:'Só Pendentes',x:'Esconde o que você já marcou como conferido.'},
+ {s:'#sAl',t:'Alertas',x:'Quatro sinais: <b>valor fixo trocado</b>, <b>atribuição repetida</b>, <b>conversão diferente das demais</b> e <b>código comentado</b>. Em cada um: clique na <b>linha</b> para abrir na comparação, use <b>Marcar Conferido</b> se estiver certo ou <b>Usar a Base</b> para voltar ao que era, já convertido. Se a linha do destino mudar, ela volta a pendente.'},
+ {s:'#sOu',t:'Demais Diferenças',x:'O resto do que difere da base, por arquivo, sem alerta. Nada aqui impede concluir o merge.'},
+ {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
+$('btTour').onclick=()=>Take3Tour.iniciar(PASSOS,{aoFechar(){}});
+carregar().catch(e=>{$('proj').textContent='Projeto '+PROJ;$('alertas').innerHTML='<div class="vz">'+esc(e.message)+'</div>';$('res').textContent=''});
+</script>
+</body>
+</html>
+<!-- Hash: a1acd94f9aa84f55e775a45efebc9cc2: 6db3a0d37641ce96c2ccd86fd5c24af0 | bac953e88f6d79514b0b6fc42eb6f3b7: 43a6da8ce435f585b4e067c2b153bc99 -->

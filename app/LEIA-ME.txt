@@ -66,6 +66,10 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Na página Arquivos, o botão ⋯ (ou o botão direito) de um arquivo ou pasta marca como resolvido ou ignora, sem abrir o arquivo.
 - Regras de Conversão (menu ⋯ do projeto no painel, ou Ações no relatório): lista as regras gerais e as do projeto, para ligar,
   desligar, editar e excluir. Mudar uma regra geral vale só para o projeto aberto. Depois, atualize o inventário.
+- Conferir Adaptações (Ações no relatório, ou o botão Adaptações no Comparar e Editar): mostra o que o destino mudou da base onde a
+  origem não mexeu, que não aparece como conflito. Primeiro os alertas: valor fixo trocado, atribuição repetida, conversão
+  diferente das demais e código comentado. Marque como conferido (volta a pendente se a linha mudar) ou use a base. Não impede
+  concluir o merge.
 - "Fora da Comparação" acrescenta ou tira padrões. "Atualizar Este Inventário" aplica neste mesmo inventário (mesma data, lendo as
   pastas como estão agora); "Gerar Novo Inventário" guarda este e cria outro no histórico.
 - No Comparar e Editar, "Próxima" na última diferença oferece o próximo arquivo que exige ação, e "Anterior" na primeira volta ao
@@ -116,3 +120,4 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Merge Assistido sem painel, com a configuração e o último inventário do projeto (sem --gravar, só informa):
     Take3.exe --merge "<projeto>" [--gravar]
   O que ficou pendente vai para dados\projetos\<projeto>\merge-pendente.json. Saída: 0 nada pendente, 1 há pendências, 2 erro.
+  A lista "alertas" do mesmo arquivo traz as adaptações a conferir; ela não muda a saída.

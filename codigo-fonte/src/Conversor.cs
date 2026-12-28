@@ -339,16 +339,9 @@ namespace Take3
             string rotO, string rotB, string rotD)
         {
             var r = new JuncaoConvertida();
-            List<Marca>[] mb, mo, md;
+            List<Marca>[] mb, mo;
             string[] cb = Converter(b, b0, b1, regras, out mb), co = Converter(o, i0, i1, regras, out mo);
-            string[] kcb = Aparar(cb), kco = Aparar(co), kcd = Aparar(d.Skip(j0).Take(j1 - j0).ToArray());
-            if (regras.Count > 0)
-            {
-                // O destino pode ainda ter linhas sem converter. Compara a versao convertida delas so quando e ela que existe na base ou na origem.
-                var ja = new HashSet<string>(kcb.Concat(kco), StringComparer.Ordinal);
-                string[] conv = Aparar(Converter(d, j0, j1, regras, out md));
-                for (int k = 0; k < kcd.Length; k++) if (!ja.Contains(kcd[k]) && ja.Contains(conv[k])) kcd[k] = conv[k];
-            }
+            string[] kcb = Aparar(cb), kco = Aparar(co), kcd = ChavesDestino(regras, d, j0, j1, kcb, kco);
             var mapa = new Dictionary<string, int>(StringComparer.Ordinal);
             List<Bloco> blocos = d.Length == 0 // arquivo que so existe na origem
                 ? new List<Bloco> { new Bloco { Tipo = 'o', B1 = cb.Length, O1 = co.Length } }
@@ -413,6 +406,44 @@ namespace Take3
                 r.Decisoes.Add(c);
             }
             return r;
+        }
+
+        static string[] ChavesDestino(List<RegraConv> regras, string[] d, int j0, int j1, string[] kcb, string[] kco)
+        {
+            string[] kcd = Aparar(d.Skip(j0).Take(j1 - j0).ToArray());
+            if (regras.Count == 0) return kcd;
+            // O destino pode ainda ter linhas sem converter. Compara a versao convertida delas so quando e ela que existe na base ou na origem.
+            List<Marca>[] md;
+            var ja = new HashSet<string>(kcb.Concat(kco), StringComparer.Ordinal);
+            string[] conv = Aparar(Converter(d, j0, j1, regras, out md));
+            for (int k = 0; k < kcd.Length; k++) if (!ja.Contains(kcd[k]) && ja.Contains(conv[k])) kcd[k] = conv[k];
+            return kcd;
+        }
+
+        /// <summary>Os mesmos blocos da juncao do arquivo inteiro, com a base convertida (cb) e as chaves de comparacao da base e do destino.</summary>
+        internal static List<Bloco> Blocos(List<RegraConv> regras, string[] b, string[] o, string[] d, out string[] cb, out string[] kb, out string[] kd)
+        {
+            List<Marca>[] m;
+            cb = Converter(b, 0, b.Length, regras, out m);
+            kb = Aparar(cb);
+            string[] ko = Aparar(Converter(o, 0, o.Length, regras, out m));
+            kd = ChavesDestino(regras, d, 0, d.Length, kb, ko);
+            var mapa = new Dictionary<string, int>(StringComparer.Ordinal);
+            return Diff.Blocos(Diff.Codificar(kb, mapa), Diff.Codificar(kd, mapa), Diff.Codificar(ko, mapa));
+        }
+
+        /// <summary>Linhas que sao so comentario, contando os de varias linhas.</summary>
+        internal static bool[] Comentadas(string[] ls)
+        {
+            var est = new Estado();
+            return ls.Select(s =>
+            {
+                char[] tipo, ctx;
+                est.Ler(s ?? "", out tipo, out ctx);
+                bool algum = false;
+                for (int k = 0; k < tipo.Length; k++) if (s[k] != ' ' && s[k] != '\t') { if (tipo[k] != 'x') return false; algum = true; }
+                return algum;
+            }).ToArray();
         }
 
         /// <summary>Quanto o destino deslocou o recuo da base perto do bloco x: na linha igual mais proxima, antes ou depois dele.</summary>
@@ -492,7 +523,7 @@ namespace Take3
         }
 
         static readonly Regex Nomes = new Regex(@"[\p{L}_][\p{L}\p{Nd}_]*", RegexOptions.Compiled);
-        static readonly HashSet<string> Comuns = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        internal static readonly HashSet<string> Comuns = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             { "begin", "end", "if", "then", "else", "for", "to", "do", "while", "and", "or", "not", "var", "const", "true", "false", "nil", "null", "new", "return" };
 
         /// <summary>Parte dos nomes em comum entre duas linhas, de 0 a 1. Numeros e palavras da linguagem nao contam.</summary>
@@ -657,14 +688,14 @@ namespace Take3
             return 0;
         }
 
-        static int Coluna(string s)
+        internal static int Coluna(string s)
         {
             int c = 0;
             foreach (char x in s) { if (x == ' ') c++; else if (x == '\t') c = (c / 4 + 1) * 4; else break; }
             return c;
         }
 
-        static string Recuar(string s, int n)
+        internal static string Recuar(string s, int n)
         {
             string t = s.TrimStart(' ', '\t');
             return n == 0 || t.Length == 0 ? s : new string(' ', Math.Max(0, Coluna(s) + n)) + t;

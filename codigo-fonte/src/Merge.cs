@@ -161,7 +161,8 @@ namespace Take3
             return new Dictionary<string, object>
             {
                 { "gravados", feitos.Where(x => Util.Bool(x, "gravado")).Select(x => x["arquivo"]).ToList() },
-                { "prontos", gravar ? new List<string>() : prontos.Select(x => x.Key).ToList() }, { "pendentes", pendentes }
+                { "prontos", gravar ? new List<string>() : prontos.Select(x => x.Key).ToList() }, { "pendentes", pendentes },
+                { "alertas", Adaptacoes.Resumo(cfg, pastaProjeto, inventario) }
             };
         }
 

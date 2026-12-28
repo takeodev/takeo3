@@ -69,6 +69,7 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 - Regras de conversão criadas a partir de um conflito, com teste na hora, e uma tela para ligar, desligar, editar e excluir as do projeto.
 - Na página Arquivos, marcar como resolvido ou ignorar um arquivo ou uma pasta direto pelo menu (⋯ ou botão direito).
 - No merge assistido, copiar a origem, a base ou o destino e colar no resultado para ajustar.
+- Conferência das adaptações: o que o destino mudou da base onde a origem não mexeu, com alerta para valor trocado, atribuição repetida, conversão fora do padrão e código comentado.
 - Arquivos resolvidos, conferência final do destino e conclusão do merge (a origem vira a base do próximo).
 - Nova versão do destino em uma pasta datada, sem tocar na versão atual.
 - Associação de arquivos renomeados entre as versões.
@@ -145,7 +146,7 @@ O `Take3.exe` é gerado na raiz. Feche o Take3 antes de compilar.
 
 ## <span id="7-notas"></span> 7. Notas Importantes
 
-- O inventário **só lê** os fontes. Eles só mudam quando você grava no comparador ou no merge do projeto, e o original vai antes para o backup do projeto.
+- O inventário **só lê** os fontes. Eles só mudam quando você grava no comparador, no merge do projeto ou em Conferir Adaptações, e o original vai antes para o backup do projeto.
 - Funciona 100% local: não usa internet, CDN nem telemetria. A pasta `dados` guarda nomes de arquivos dos seus projetos;
   não a publique nem a envie para terceiros.
 - O executável ainda não tem assinatura digital: o Windows (SmartScreen) ou o antivírus pode perguntar na primeira vez.

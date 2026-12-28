@@ -36,6 +36,8 @@ namespace Take3
             LinhaDeComando();
             LinhasParecidas();
             RegrasDoProjeto();
+            AlertasDeAdaptacao();
+            AdaptacaoConferida();
             EstruturaSoCodigo();
             Console.WriteLine(falhas == 0 ? "Todos os testes passaram." : falhas + " teste(s) falharam.");
             return falhas == 0 ? 0 : 1;
@@ -331,6 +333,89 @@ namespace Take3
                 string n = Util.Str(CopiaDestino.Copiar(v[2], "Copia", "delphi"), "destino");
                 string f = string.Join(", ", Directory.GetFiles(n).Select(Path.GetFileName));
                 Conferir("nova versao nao leva .local nem .identcache", f == "u.pas", f);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static string Alertas(string b, string o, string d, bool todos = false)
+        {
+            return string.Join(" ; ", Adaptacoes.Analisar(new List<RegraConv>(), L(b), L(o), L(d)).Where(x => todos || x.Alerta).Select(x => x.Tipo + " " + string.Join(",", x.Trocas.Select(t => t.Ini + 1))));
+        }
+
+        static void AlertasDeAdaptacao()
+        {
+            string r = Alertas("ini;|Const Pasta = '/a/';|fim;", "ini;|Const Pasta = '/a/';|fim;", "ini;|Const Pasta = '/b/';|fim;");
+            Conferir("alerta: valor fixo trocado", r == "valor 2", r);
+            r = Alertas("ini;|Tempo := 30;|fim;", "ini;|Tempo := 30;|fim;", "ini;|Tempo := 300;|fim;");
+            Conferir("alerta: numero trocado", r == "valor 2", r);
+            r = Alertas("ini;|Tempo := 30;|fim;", "ini;|Tempo := 60;|fim;", "ini;|Tempo := 60;|fim;");
+            Conferir("mudanca que veio da origem nao e adaptacao", r == "", r);
+
+            string b = "ini;|x.Font.Color := y.Font.Color;|x.Font.Name := y.Font.Name;|fim;";
+            var l = Adaptacoes.Analisar(new List<RegraConv>(), L(b), L(b), L("ini;|x.Font.Family := y.Font.Family;|x.Font.Family := y.Font.Family;|fim;"));
+            Conferir("alerta: atribuicao repetida, com as linhas da base", l.Count == 1 && l[0].Tipo == "repetida" && string.Join("|", l[0].Base) == "x.Font.Color := y.Font.Color;|x.Font.Name := y.Font.Name;",
+                l.Count + " item(ns)");
+            l = Adaptacoes.Analisar(new List<RegraConv>(), L("ini;|{$R x}|fim;"), L("ini;|{$R x}|fim;"), L("ini;|a.b := c;|a.b := c;|fim;")).Where(x => x.Alerta).ToList();
+            Conferir("repetida sem atribuicao na base nao oferece a base", l.Count == 1 && l[0].Trocas[0].Novas == null, l.Count + " alerta(s)");
+            r = Alertas("a := 1;|a := 1;|x;|fim;", "a := 1;|a := 1;|x;|fim;", "a := 1;|a := 1;|y;|a := 1;|a := 1;|fim;");
+            Conferir("repeticao que ja existia na base nao alerta", !r.Contains("repetida"), r);
+
+            b = "ini;" + string.Concat(Enumerable.Range(1, 5).Select(n => "|p" + n + "Tela.Alignment := taLeft;|sep" + n + ";")) + "|fim;";
+            string d = b.Replace("Alignment := taLeft", "HorzAlign := TAlign.Leading").Replace("p4Tela.HorzAlign := TAlign.Leading", "p4Tela.HorzAlign := TAlign.Center");
+            l = Adaptacoes.Analisar(new List<RegraConv>(), L(b), L(b), L(d)).Where(x => x.Alerta).ToList();
+            Conferir("alerta: conversao diferente das demais", l.Count == 1 && l[0].Tipo == "diferente" && l[0].Trocas[0].Ini == 7 && l[0].Nota.Contains("TAlign.Leading") && l[0].Nota.Contains("TAlign.Center")
+                && l[0].Trocas[0].Novas[0] == "p4Tela.HorzAlign := TAlign.Leading;", l.Count + " alerta(s)");
+            string p = PastaTemp();
+            try
+            {
+                File.WriteAllText(Path.Combine(p, "conversao.json"), "{\"regras\":[{\"id\":\"t\",\"nome\":\"T\",\"tipo\":\"auto\",\"onde\":\"codigo\",\"mapa\":{\"taLeft\":\"TAlign.Leading\"}}]}");
+                var regras = Conversor.Regras(new Perfil { Pasta = p }, p);
+                string b2 = b.Replace("Alignment", "HorzAlign");
+                r = string.Join(",", Adaptacoes.Analisar(regras, L(b2), L(b2), L(d)).Select(x => x.Tipo));
+                Conferir("conversao que as regras ja fazem conta como maioria", r == "diferente", r);
+            }
+            finally { Directory.Delete(p, true); }
+
+            b = "ini;|Atualizar(Tela);|meio;|Atualizar(Tela);|Gravar(1);|resto;|fim;";
+            r = Alertas(b, b, "ini;|//Atualizar(Tela);|meio;|  // Atualizar( Tela );|Gravar(1);|resto;|fim;");
+            Conferir("alerta: codigo comentado, agrupado por instrucao", r == "comentado 2,4", r);
+            r = Alertas(b, b, "ini;|Atualizar(Tela);|meio;|Atualizar(Tela);|{|Gravar(1);|}|resto;|fim;");
+            Conferir("codigo dentro de comentario de varias linhas", r == "comentado 6", r);
+            r = Alertas("ini;|// Atualizar(Tela);|fim;", "ini;|// Atualizar(Tela);|fim;", "ini;|// Atualizar(Tela);|// outro texto|fim;");
+            Conferir("comentario que ja era comentario nao alerta", r == "", r);
+
+            b = "ini;|  x.Cor := 1;|fim;";
+            Conferir("so espacos: nada a conferir", Alertas(b, b, "ini;|      x.Cor := 1;|fim;", true) == "", "");
+            r = Alertas(b, b, "ini;|  x.Fundo := Azul;|fim;", true);
+            Conferir("adaptacao comum aparece sem alerta", r == "outro 2", r);
+        }
+
+        static void AdaptacaoConferida()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") };
+                foreach (string x in v) Directory.CreateDirectory(x);
+                Action<string> grava = s => File.WriteAllLines(Path.Combine(v[2], "u.pas"), L(s));
+                for (int i = 0; i < 2; i++) File.WriteAllLines(Path.Combine(v[i], "u.pas"), L("ini;|  Pasta := '/a/';|fim;"));
+                grava("ini;|    Pasta := '/b/';|fim;");
+                var cfg = new Dictionary<string, object> { { "base", v[0] }, { "origem", v[1] }, { "destino", v[2] }, { "perfil", "delphi" } };
+                Func<Dictionary<string, object>> ve = () => Adaptacoes.Listar(cfg, p, new[] { "u.pas" }, false).SingleOrDefault() ?? new Dictionary<string, object> { { "pendentes", 0 } };
+                Func<string> chave = () => Util.Str(((List<Dictionary<string, object>>)ve()["itens"])[0], "chave");
+                Conferir("alerta comeca pendente", Util.Str(ve(), "pendentes") == "1", "");
+                Adaptacoes.Marcar(p, "u.pas", new[] { chave() }, true);
+                Conferir("conferido deixa de ser pendente", Util.Str(ve(), "pendentes") == "0" && Util.Str(ve(), "alertas") == "1", "");
+                grava("nova;|outra;|ini;|    Pasta := '/b/';|fim;");
+                Conferir("linha que so mudou de lugar continua conferida", Util.Str(ve(), "pendentes") == "0", "");
+                grava("ini;|    Pasta := '/c/';|fim;");
+                Conferir("destino mudou a linha: volta a pendente", Util.Str(ve(), "pendentes") == "1", "");
+                var inv = Inventario(p, v[0], v[1], v[2]);
+                var r = Merge.SemPainel(cfg, p, inv.Values.ToList(), false);
+                Conferir("merge sem painel lista os alertas, sem contar como pendencia", ((List<object>)r["alertas"]).Count == 1 && ((List<object>)r["pendentes"]).Count == 0
+                    && !Motor.ExigeAcao(inv["u.pas"]["Classe"]), inv["u.pas"]["Classe"]);
+                string bk = Util.Str(Adaptacoes.UsarBase(cfg, p, "u.pas", chave()), "backup");
+                Conferir("usar a base grava com backup e no recuo do destino", File.ReadAllLines(Path.Combine(v[2], "u.pas"))[1] == "    Pasta := '/a/';" && File.Exists(bk) && Util.Str(ve(), "pendentes") == "0", "");
             }
             finally { Directory.Delete(p, true); }
         }

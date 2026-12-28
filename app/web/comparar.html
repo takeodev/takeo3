@@ -107,7 +107,8 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
 .manav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.manav .mapos{width:150px;font-weight:700}.manav .maest{width:110px;font-size:12.5px;color:var(--mute)}
 #maMotivo{height:20px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#maMotivo.av{color:var(--warn);font-weight:600}
 #maTodas{width:236px;justify-content:center}#maMarcas{list-style:none;margin:0;padding:0;height:84px;flex:none;overflow:auto;font-size:13px}#maMarcas li{padding:3px 2px;border-top:1px solid var(--line)}
-#btResolv{width:186px;justify-content:center}
+#btResolv{width:186px;justify-content:center}#btAdap{width:132px;justify-content:center}
+#mAd .mcard{width:min(1180px,100%);height:min(880px,92vh)}#adLista{flex:1;min-height:0;overflow:auto}#adLista .adg:first-child{margin-top:0}
 @media (max-width:1340px){.barra{gap:6px 5px}.barra .bt{padding-left:8px;padding-right:8px}.barra .pos{width:150px;font-size:12px}.barra .sep{margin:0}}
 .rgf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.rgf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.rgf .tudo{grid-column:1/-1}
 .rgf input:not([type=checkbox]),.rgf select{font-weight:400;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
@@ -143,6 +144,7 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
     <div class="sbb"><button class="bt" id="sbIgnArq">Ignorar este arquivo</button><button class="bt" id="sbIgnExt"></button><small id="sbData"></small></div></div></details>
   <div class="hb">
     <button class="bt" id="btResolv" aria-pressed="false" disabled>Marcar como Resolvido</button>
+    <button class="bt" id="btAdap" title="O que o destino mudou da base onde a origem não mexeu" disabled>Adaptações</button>
     <button class="bt" id="btTema" title="Alternar tema claro e escuro">Tema</button>
     <button class="bt" id="btTour" title="Tour guiado desta tela">Tour Guiado</button>
   </div>
@@ -218,6 +220,10 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
   <h3 id="rvTit">Marcar como Resolvido?</h3><p>O arquivo foi gravado com todas as decisões do merge tomadas. Marcado como resolvido, ele sai do que exige ação. Se a origem ou o destino mudar, volta a pendente.</p>
   <div class="bts"><button class="bt" id="rvNao">Agora Não</button><button class="bt pri" id="rvSim">Marcar como Resolvido</button></div>
 </div></div>
+<div class="modal" id="mAd" role="dialog" aria-modal="true" aria-labelledby="adTit"><div class="mcard">
+  <h3 id="adTit">Conferir Adaptações</h3><p id="adSub"></p><div id="adLista"></div>
+  <div class="bts"><span class="esq">Usar a Base muda só a comparação: confira e grave. Desfazer volta.</span><button class="bt" id="adNao">Fechar</button></div>
+</div></div>
 <div class="modal" id="mPassar" role="dialog" aria-modal="true" aria-labelledby="paTit"><div class="mcard" style="width:min(560px,100%)">
   <h3 id="paTit"></h3><p id="paTxt" style="word-break:break-word"></p>
   <label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="paSem"> Não perguntar mais neste inventário</label>
@@ -232,6 +238,7 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
 <textarea id="tec" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Edição do arquivo: digite para alterar"></textarea>
 <div id="toast" role="alert"></div>
 <script src="/tour.js"></script>
+<script src="/adaptacoes.js"></script>
 <script>
 const $=i=>document.getElementById(i);
 const Q=new URLSearchParams(location.search);const PROJ=Q.get('projeto')||'',ARQ=Q.get('arquivo')||'';
@@ -308,7 +315,7 @@ async function carregar(){
   medir();S.cx={lado:'destino',l:0,c:0,al:0,ac:0};$('btLevar').hidden=!r.converte;$('btLevar').title='Converter o trecho atual pelas regras do projeto e ver a prévia antes de aplicar em '+r.rotD+' (Alt + C)';
   $('btMerge').disabled=!mesclavel();$('maO').textContent='Usar '+r.rotO;$('maD').textContent='Usar '+r.rotD;montar();$('carga').remove();travar(!!r.travaOrigem);resolvido(!!r.resolvido);
   let fim=false;try{fim=sessionStorage.getItem('take3.entrar')==='fim';sessionStorage.removeItem('take3.entrar')}catch(e){}
-  irPara(fim?S.hunks.length-1:S.hunks.length?0:-1);focar();if(FILA&&FILA.merge&&FILA.n&&mesclavel())merge()}
+  irPara(fim?S.hunks.length-1:S.hunks.length?0:-1);focar();contarAdap();const ln=+Q.get('linha');if(ln)irLinha(ln);else if(FILA&&FILA.merge&&FILA.n&&mesclavel())merge()}
 
 /* ---------- Trava da origem (vale para o projeto; o servidor também recusa a gravação) ---------- */
 function travar(v){S.trava=v;const b=$('btTrava');b.textContent=v?'🔒 Travada':'🔓 Travar';b.setAttribute('aria-pressed',v);b.classList.toggle('on',v);
@@ -572,6 +579,21 @@ $('maRegra').onclick=()=>{const c=MA.r.decisoes[MA.i]||{origem:[],destino:[]};cr
   if(!MA)return;velhas.r.decisoes.forEach((x,i)=>{const n=MA.r.decisoes.findIndex(y=>k(y)===k(x));if(n>=0&&velhas.res[i]){MA.res[n]=velhas.res[i];MA.op[n]=velhas.op[i]}});MA.r.decisoes.length?decisao(Math.max(0,MA.res.findIndex(x=>!x))):estadoMa()})};
 $('lvRegra').onclick=()=>{const h=S.hunks[S.cur];criarRegra(S.o.slice(h.i0,h.i1),S.d.slice(h.j0,h.j1),()=>{fecharLv();levar(S.cur)})};
 
+/* ---------- Adaptações: o que o destino mudou da base onde a origem não mexeu ---------- */
+const lerAdap=()=>api('adaptacoes',{projeto:PROJ,arquivos:[ARQ],completo:true,linhas:S.d}).then(j=>j.arquivos[0]||{itens:[]});
+function numAdap(l){const n=Take3Adap.pendentes(l);$('btAdap').textContent='Adaptações'+(n?' ('+n+')':'')}
+async function contarAdap(){if(!S.info.base.existe||!S.info.destino.existe)return;try{const f=await lerAdap();if(!f.erro)numAdap(f.itens);$('btAdap').disabled=false}catch(e){}}
+function irLinha(n){S.cx=ponto('destino',n-1,0);S.meta=null;trechoDoCursor();revelar();const g=$('grade'),k=linhaCx();if(k>=0){g.scrollTop=Math.max(0,S.pos[k]*RH-g.clientHeight/3);revelar()}}
+async function adaptacoes(){let f;try{f=await lerAdap()}catch(e){toast(e.message,true);return}if(f.erro){toast(f.erro,true);return}
+  numAdap(f.itens);const D=S.info.rotD,n=Take3Adap.pendentes(f.itens);$('adSub').textContent=f.itens.length?'O que '+D+' mudou da base onde '+S.info.rotO+' não mexeu. '+(n?n+' alerta(s) para conferir.':'Nenhum alerta pendente.'):D+' não difere da base onde '+S.info.rotO+' não mexeu.';
+  Take3Adap.desenhar($('adLista'),f.itens,D,{erro:e=>toast(e.message,true),ver:l=>{fecharAdap();irLinha(l)},
+    conferir:async(l,v)=>{await api('adaptacao-conferir',{projeto:PROJ,arquivo:ARQ,chaves:l.map(x=>x.chave),conferido:v});l.forEach(x=>x.conferido=v);numAdap(f.itens)},
+    usar:x=>{const t=x.trocas,ini=t[0].ini,fim=t[t.length-1].fim,ls=S.d.slice(ini,fim);for(let i=t.length-1;i>=0;i--)ls.splice(t[i].ini-ini,t[i].fim-t[i].ini,...t[i].novas);
+      fecharAdap();S.junta=false;trocarLinhas('destino',ini,fim-ini,ls,{lado:'destino',l:ini,c:0,al:ini,ac:0});contarAdap();toast((t.length>1?t.length+' ocorrências trocadas':'Trecho trocado')+'. Confira e grave (Ctrl + S); Desfazer volta.')}});
+  $('mAd').classList.add('on');$('adNao').focus()}
+function fecharAdap(){$('mAd').classList.remove('on');focar()}
+$('btAdap').onclick=adaptacoes;$('adNao').onclick=fecharAdap;
+
 /* ---------- Resolvido: sai do que exige ação até a origem ou o destino mudar ---------- */
 function resolvido(v){if(v!==undefined)S.resolvido=v;const b=$('btResolv'),sj=sujo();b.textContent=S.resolvido?'✔ Resolvido':'Marcar como Resolvido';b.classList.toggle('on',!!S.resolvido);
   b.setAttribute('aria-pressed',!!S.resolvido);b.disabled=sj;b.title=sj?'Grave as alterações antes de marcar.':S.resolvido?'Clique para voltar a pendente. Se a origem ou o destino mudar, ele volta sozinho.':
@@ -651,6 +673,7 @@ addEventListener('beforeunload',e=>{if(!S.saindo&&sujo()){e.preventDefault();e.r
 /* ---------- Teclado ---------- */
 document.addEventListener('keydown',e=>{
   if($('mLv').classList.contains('on')){if(e.key==='Escape')fecharLv();return}
+  if($('mAd').classList.contains('on')){if(e.key==='Escape')fecharAdap();return}
   if($('mRv').classList.contains('on')){if(e.key==='Escape')$('rvNao').click();return}
   if(RG){if(e.key==='Escape')fecharRg();return}
   if(MA){if(e.key==='Escape')fecharMa();else if(e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();$(e.key==='ArrowDown'?'maProx':'maAnt').click()}return}
@@ -673,6 +696,7 @@ const PASSOS=[
  {t:'Comparar e Editar',x:'Aqui você vê o arquivo lado a lado, como no WinMerge: a <b>origem</b> à esquerda e o <b>destino</b> à direita. A base fica nos bastidores, para mostrar quem mudou o quê.'},
  {s:'#sobre',t:'Situação e o Que Fazer',x:'A classe do arquivo, o que ela significa e o que fazer, além dos números. Clique no botão para abrir. <b>Ignorar</b> marca o arquivo na aba do relatório.'},
  {s:'#btResolv',t:'Marcar como Resolvido',x:'Terminou o merge deste arquivo? Ao marcar, ele sai do que exige ação. O Take3 guarda como a origem e o destino estavam: <b>se um dos dois mudar, o arquivo volta a pendente</b>.'},
+ {s:'#btAdap',t:'Adaptações',x:'O que o destino mudou da base <b>onde a origem não mexeu</b>. O número conta os alertas pendentes: valor trocado, atribuição repetida, conversão diferente das demais e código comentado. Vá até a linha, marque como conferido ou use a base.'},
  {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro.'},
  {s:'#btProx',t:'Navegar',x:'Vá de uma diferença para a outra (<b>Alt + ↓</b> e <b>Alt + ↑</b>). Na última, <b>Próxima</b> oferece o próximo arquivo que exige ação, na ordem e nos filtros da lista do relatório; na primeira, <b>Anterior</b> volta ao arquivo anterior. Marque <b>Não perguntar mais neste inventário</b> para passar direto. <b>Alt + Page Down</b> e <b>Alt + Page Up</b> trocam de arquivo a qualquer momento.'},
  {s:'#btParaD',t:'Copiar Trechos',x:'Copia o trecho atual de um lado para o outro, nos dois sentidos. Também pelos botões <b>→</b> e <b>←</b> no meio da tela, ou <b>Alt + →</b> e <b>Alt + ←</b>.'},
