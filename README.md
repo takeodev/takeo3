@@ -54,7 +54,7 @@ e gera um relatório visual completo, com histórico por projeto para acompanhar
 
 ## <span id="2-recursos"></span> 2. Recursos
 
-- Executável único e portátil: copie a pasta e dê dois cliques.
+- Um único arquivo, portátil: copie o `Take3.exe` e dê dois cliques. As pastas que faltarem são criadas na hora.
 - Painel no navegador com servidor interno só local (`127.0.0.1`), sem janela de prompt e com botão **Encerrar o Take3**.
 - Identificação automática do projeto, da linguagem e da geração de cada pasta.
 - Projetos separados, cada um com histórico, relatórios e configuração próprios (renomear, arquivar e excluir).
@@ -112,6 +112,7 @@ dados/             configuração, projetos, relatórios e históricos (criado a
 codigo-fonte/      código C# e compilar.bat
 ```
 
+Só o `Take3.exe` é necessário: a pasta `app` vai dentro dele e é criada ao abrir (o que você alterar nela é mantido).
 As pastas `app` e `dados` ficam ocultas no Windows.
 
 [Voltar ao Sumário](#sumario)

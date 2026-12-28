@@ -9,10 +9,24 @@ cd /d "%~dp0"
 set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
 if not exist "%CSC%" set CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe
 if not exist "%CSC%" (echo Compilador do .NET Framework 4 nao encontrado. & exit /b 1)
-"%CSC%" /nologo /codepage:65001 /target:winexe /platform:anycpu /optimize+ /out:"%OUT%" ^
+rem A pasta app vai dentro do executavel, que a recria onde estiver.
+set RSP=%TEMP%\take3-recursos-%RANDOM%.rsp
+set RAIZ=%CD%\..\
+for %%I in ("%RAIZ%.") do set RAIZ=%%~fI\
+if exist "%RSP%" del "%RSP%"
+setlocal EnableDelayedExpansion
+for /f "delims=" %%F in ('dir /s /b /a-d "%RAIZ%app"') do (
+  set "F=%%F"
+  set "N=!F:%RAIZ%=!"
+  if /i not "%%~nxF"=="instalado.json" >>"%RSP%" echo /resource:"!F!",!N!
+)
+endlocal
+"%CSC%" /nologo @"%RSP%" /codepage:65001 /target:winexe /platform:anycpu /optimize+ /out:"%OUT%" ^
   /win32icon:recursos\take3.ico /win32manifest:recursos\Take3.manifest ^
   /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll ^
   /reference:System.Web.Extensions.dll src\*.cs
-if errorlevel 1 (echo. & echo FALHOU a compilacao. & exit /b 1)
+set RES=%ERRORLEVEL%
+del "%RSP%" 2>nul
+if not "%RES%"=="0" (echo. & echo FALHOU a compilacao. & exit /b 1)
 echo Gerado: %OUT%
 rem Hash: a1acd94f9aa84f55e775a45efebc9cc2: 6db3a0d37641ce96c2ccd86fd5c24af0 | bac953e88f6d79514b0b6fc42eb6f3b7: 43a6da8ce435f585b4e067c2b153bc99

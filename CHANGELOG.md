@@ -15,6 +15,7 @@
 - [Improve] Histórico: clique na linha abre o relatório; as opções ficam no botão ⋯ ou no botão direito.
 - [Add] Relatório: opções em cada arquivo e pasta (⋯ ou botão direito) para marcar como resolvido ou ignorar.
 - [Remove] Balão "_Take3 em execução_" do Windows ao iniciar; o ícone na bandeja continua.
+- [Add] Basta o "_Take3.exe_": a pasta "_app_" vai dentro dele e é criada ao abrir, sem sobrescrever o que o usuário alterou.
 - [Fix] Gravar recusa texto com marcador de conflito ("**Comparador.Marcador**").
 - [Fix] Backup: duas gravações no mesmo segundo não trocam mais o mesmo arquivo ("**Comparador.Guardar**").
 - [Add] "_Marcar como Resolvido_": o arquivo sai do que exige ação até a origem ou o destino mudar ("**Resolvidos**").

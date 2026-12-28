@@ -87,7 +87,7 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Fora da Comparação (página Arquivos): ignore um arquivo ou um padrão (ex.: *.ini) e gere um novo inventário na hora.
 
 # Levar para Outro Computador
-- Copie a pasta Take3 inteira (Take3.exe, app e dados). O histórico vai junto.
+- Basta o Take3.exe: ele cria o que faltar ao abrir. Para levar projetos e histórico, copie também a pasta dados.
 - Se os fontes estiverem em outro lugar, basta selecionar as três pastas de novo no painel.
 - Se a pasta Take3 for copiada junto com os fontes, mantendo a mesma posição entre elas, as pastas são reencontradas sozinhas.
 - Manter um único computador como "oficial" para o histórico. Se rodar nos dois, os históricos ficam separados.

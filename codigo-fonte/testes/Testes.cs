@@ -29,6 +29,7 @@ namespace Take3
             RegraNova();
             SemPainel();
             NovaVersao();
+            PastaAppRecriada();
             EstruturaSoCodigo();
             Console.WriteLine(falhas == 0 ? "Todos os testes passaram." : falhas + " teste(s) falharam.");
             return falhas == 0 ? 0 : 1;
@@ -263,6 +264,23 @@ namespace Take3
         static string Erro(Action a) { try { a(); return ""; } catch (Exception e) { return e.Message; } }
 
         // Resolver, perder a marca quando o arquivo muda, copiar novos e binarios, conferir e concluir.
+        static void PastaAppRecriada()
+        {
+            string p = PastaTemp();
+            try
+            {
+                Func<string, string, KeyValuePair<string, byte[]>> a = (n, t) => new KeyValuePair<string, byte[]>(n, System.Text.Encoding.UTF8.GetBytes(t));
+                string web = "app\\web\\index.html", perfil = "app\\perfis\\x\\perfil.json";
+                Embutidos.Extrair(p, new[] { a(web, "v1"), a(perfil, "v1") });
+                Conferir("pasta app e criada a partir do executavel", File.ReadAllText(Path.Combine(p, web)) == "v1", "");
+                File.WriteAllText(Path.Combine(p, perfil), "meu");
+                Embutidos.Extrair(p, new[] { a(web, "v2"), a(perfil, "v2") });
+                Conferir("arquivo nao alterado e atualizado pela versao nova", File.ReadAllText(Path.Combine(p, web)) == "v2", "");
+                Conferir("arquivo alterado pelo usuario fica como esta", File.ReadAllText(Path.Combine(p, perfil)) == "meu", "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
         static void CicloDoMerge()
         {
             string p = PastaTemp();

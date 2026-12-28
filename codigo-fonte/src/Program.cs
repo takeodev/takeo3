@@ -38,6 +38,8 @@ namespace Take3
             PastaPerfis = Path.Combine(PastaApp, "perfis");
             PastaDados = Path.Combine(Raiz, "dados");
             PastaProjetos = Path.Combine(PastaDados, "projetos");
+            string falha = "";
+            try { Embutidos.Extrair(Raiz); } catch (Exception ex) { falha = ex.Message; }
             Ocultar(PastaApp);
             Ocultar(PastaDados);
             Application.EnableVisualStyles();
@@ -45,7 +47,7 @@ namespace Take3
 
             if (!File.Exists(Path.Combine(PastaWeb, "index.html")))
             {
-                MessageBox.Show("A pasta \"app\" não foi encontrada ao lado do Take3.exe.\n\nCopie a pasta Take3 inteira (Take3.exe, app e dados).",
+                MessageBox.Show("Não foi possível criar a pasta \"app\" ao lado do Take3.exe.\n\nColoque o Take3.exe em uma pasta em que você possa gravar.\n\n" + falha,
                     "Take3", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }

@@ -1,6 +1,7 @@
 # Hash: 6486f78bf8412240c6e10e7c4027919d: 8e171bda1389bf6a88fbb32757b77fff | e3fe6d057f44794ab6098de4ada86d80: 4f6a086bc020299bc1605cd6b8ac1cde
 # Dados do usuario (historico e relatorios de projetos): nunca vao para o repositorio
 dados/
+app/instalado.json
 
 # Programa compilado e pacotes
 Take3.exe
