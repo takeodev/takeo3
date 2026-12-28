@@ -337,6 +337,20 @@ namespace Take3
                         lock (trava) Conversor.Criar(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")), Util.Str(cfg, "_pasta"), q);
                         return new Dictionary<string, object> { { "ok", true } };
                     }
+                case "regras":
+                    {
+                        var cfg = ConfigProjeto(Util.Str(p.Json(), "projeto"));
+                        Perfil pf = Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil"));
+                        return new Dictionary<string, object> { { "projeto", Util.Str(cfg, "nome") }, { "perfil", pf.Nome }, { "regras", Conversor.Listar(pf, Util.Str(cfg, "_pasta")) },
+                            { "inventario", UltimoRelatorio(Util.Str(cfg, "_pasta")) } };
+                    }
+                case "regra-mudar":
+                    {
+                        var q = p.Json();
+                        var cfg = ConfigProjeto(Util.Str(q, "projeto"));
+                        lock (trava) Conversor.Mudar(Perfil.Por(Perfil.Carregar(), Util.Str(cfg, "perfil")), Util.Str(cfg, "_pasta"), Util.Str(q, "id"), Util.Str(q, "acao"), q);
+                        return new Dictionary<string, object> { { "ok", true } };
+                    }
                 case "destino-info": return CopiaDestino.Info(Util.Str(p.Json(), "destino"));
                 case "destino-copiar":
                     {
@@ -408,7 +422,7 @@ namespace Take3
             return r;
         }
 
-        static Dictionary<string, object> ComRelativos(Dictionary<string, object> d)
+        internal static Dictionary<string, object> ComRelativos(Dictionary<string, object> d)
         {
             foreach (string k in new[] { "base", "origem", "destino" })
                 if (d.ContainsKey(k)) d[k + "Rel"] = Util.Relativo(Util.Str(d, k));

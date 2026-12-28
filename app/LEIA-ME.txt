@@ -64,6 +64,8 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Clique em uma das três pastas, no topo do relatório, para abri-la no Explorer (só com o Take3 aberto).
 - No histórico do painel, um clique na linha abre o relatório; o botão ⋯ (ou o botão direito) traz baixar, refazer e excluir.
 - Na página Arquivos, o botão ⋯ (ou o botão direito) de um arquivo ou pasta marca como resolvido ou ignora, sem abrir o arquivo.
+- Regras de Conversão (menu ⋯ do projeto no painel, ou Ações no relatório): lista as regras gerais e as do projeto, para ligar,
+  desligar, editar e excluir. Mudar uma regra geral vale só para o projeto aberto. Depois, atualize o inventário.
 - "Fora da Comparação" acrescenta ou tira padrões. "Atualizar Este Inventário" aplica neste mesmo inventário (mesma data, lendo as
   pastas como estão agora); "Gerar Novo Inventário" guarda este e cria outro no histórico.
 - No Comparar e Editar, "Próxima" na última diferença oferece o próximo arquivo que exige ação, e "Anterior" na primeira volta ao
@@ -78,6 +80,7 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Merge Assistido (no comparador, Alt + M): faz o arquivo inteiro de uma vez. O que não conflita entra já convertido e você decide só
   os conflitos, com a base à vista. Nada é gravado até você conferir e gravar. "Criar Regra" ensina uma conversão nova ao projeto.
   Os ícones ao lado da origem, da base e do destino copiam o trecho; o de "Como vai ficar" cola onde está o cursor.
+  "Aceitar Todas as Sugestões" decide de uma vez as que têm junção pronta: confira antes de aplicar.
 - Merge Assistido (no relatório, botão Ações): faz o mesmo no projeto todo. Grava no destino, com backup, os arquivos sem conflito
   (e copia os novos e os binários) e abre os demais, um a um, para as decisões. A origem nunca é alterada.
 - Marcar como Resolvido: o arquivo sai do que exige ação. Se a origem ou o destino mudar depois, ele volta a pendente.

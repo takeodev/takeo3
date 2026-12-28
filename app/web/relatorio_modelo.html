@@ -444,6 +444,8 @@ tr.it.ign b{text-decoration:line-through;opacity:.7}
       stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5M12 3a9 9 0 100 18 9 9 0 000-18z"/></svg><span>Concluir Merge<small>Confere o destino e troca a base do projeto</small></span></button>
     <button class="fi" id="btRen" title="Arquivos Renomeados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 17h10M17 4l3 3-3 3M17 14l3 3-3 3"/></svg><span>Arquivos Renomeados<small>Liga o mesmo arquivo com nomes diferentes</small></span></button>
+    <button class="fi" id="btRegras" title="Regras de Conversão"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg><span>Regras de Conversão<small>Liga, desliga e edita as regras do projeto</small></span></button>
     <a class="fi" id="btBaixar" href="#" title="Baixar CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
       stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>Baixar CSV<small>Tabela completa para o Excel</small></span></a>
     <a class="fi" id="btExportar" href="#" title="Exportar HTML"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -943,6 +945,7 @@ $('btMConc').onclick=async()=>{const l=rows.filter(r=>['texto','form'].includes(
 $('ccNao').onclick=()=>fecha('mConc');
 $('ccSim').onclick=async()=>{fecha('mConc');try{await apiT3('merge-concluir',{projeto:INFO.projeto,relatorio:relNome})}catch(e){toast(semT3(e));return}await atualizarInv(true)};
 
+$('btRegras').onclick=()=>window.open('/regras.html?projeto='+encodeURIComponent(INFO.projeto),'_blank');
 let RN=[];
 $('btRen').onclick=async()=>{let r;try{r=await esperar('Procurando Arquivos Renomeados',()=>apiT3('renomeados',{projeto:INFO.projeto,relatorio:relNome}))}catch(e){toast(semT3(e));return}
   RN=[...r.atuais.map(x=>({...x,on:true})),...r.sugestoes.map(x=>({...x,on:x.pct>=70}))];$('rnRO').textContent='No '+rO;$('rnRD').textContent='No '+rD;
@@ -1015,7 +1018,7 @@ $('mrSim').onclick=async()=>{if(!refOk)return;$('mRefazer').classList.remove('on
    {s:'#evoCorpo',t:'Detalhe da Evolução',x:'O que foi resolvido, o que diminuiu, o que é novo e o que continua igual, arquivo por arquivo.',antes:()=>ir('evolucao')},
    {s:'#pg-guia section',t:'Guia de Adaptação',x:'Orientações do projeto para levar o código da origem para o destino.',antes:()=>{if(temGuia)ir('guia')}},
    {s:'#clsCards',t:'Ajuda',x:'O que significa cada classe e o que fazer. Aqui ficam também as colunas, as instruções de uso e o Sobre.',antes:()=>ir('ajuda')},
-   {s:'#fabBt',t:'Ações do Inventário',x:'Neste botão: <b>Merge Assistido</b> (grava no destino, com backup, tudo o que não conflita e leva você só às decisões), <b>Concluir Merge</b> (confere o destino e faz a base do projeto passar a ser a origem), <b>Arquivos Renomeados</b> (liga o mesmo arquivo com nomes diferentes), <b>Baixar CSV</b> (tabela para o Excel), <b>Exportar HTML</b> (arquivo único para enviar a alguém, abre sem o Take3) e <b>Refazer Inventário</b> (gera de novo esta execução com a análise atual, usando as mesmas pastas; a data original é mantida). Só aparece com o Take3 aberto.'},
+   {s:'#fabBt',t:'Ações do Inventário',x:'Neste botão: <b>Merge Assistido</b> (grava no destino, com backup, tudo o que não conflita e leva você só às decisões), <b>Concluir Merge</b> (confere o destino e faz a base do projeto passar a ser a origem), <b>Arquivos Renomeados</b> (liga o mesmo arquivo com nomes diferentes), <b>Regras de Conversão</b> (liga, desliga e edita o que o Take3 converte neste projeto), <b>Baixar CSV</b> (tabela para o Excel), <b>Exportar HTML</b> (arquivo único para enviar a alguém, abre sem o Take3) e <b>Refazer Inventário</b> (gera de novo esta execução com a análise atual, usando as mesmas pastas; a data original é mantida). Só aparece com o Take3 aberto.'},
    {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro. A escolha vale também para o painel.'},
    {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
   let menuAntes='fechado';

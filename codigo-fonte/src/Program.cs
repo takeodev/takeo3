@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -137,18 +138,7 @@ namespace Take3
             {
                 try
                 {
-                    if (a.Length < 5) throw new Exception("Uso: Take3.exe --inventario \"projeto\" \"base\" \"origem\" \"destino\" [rotuloOrigem rotuloDestino]");
-                    var id = Identificador.Identificar(a[2], a[3], a[4], null);
-                    var op = new Opcoes
-                    {
-                        Projeto = a[1], Base = a[2], Origem = a[3], Destino = a[4],
-                        RotuloOrigem = a.Length > 5 ? a[5] : Util.Str(id, "rotuloOrigem"), RotuloDestino = a.Length > 6 ? a[6] : Util.Str(id, "rotuloDestino"),
-                        Modo = Util.Str(id, "modo"), Titulo = Util.Str(id, "titulo"), PerfilId = Util.Str(id, "perfil"),
-                        Excluir = Util.Lista(id, "excluir"), PastaProjeto = Path.Combine(PastaProjetos, Util.NomeSeguro(a[1]))
-                    };
-                    var sw = Stopwatch.StartNew();
-                    var res = new Motor(op, null).Executar();
-                    res["Segundos"] = Math.Round(sw.Elapsed.TotalSeconds, 1);
+                    var res = Inventariar(a);
                     File.WriteAllText(log, Util.Json(res), Util.Utf8);
                 }
                 catch (Exception ex) { File.WriteAllText(log, "ERRO: " + ex, Util.Utf8); codigo = 2; }
@@ -156,6 +146,44 @@ namespace Take3
             t.Start();
             t.Join();
             return codigo;
+        }
+
+        /// <summary>
+        /// Gera o inventario da linha de comando e grava o projeto, para o painel e o --merge o encontrarem. Em projeto que ja existe, mudam so as
+        /// pastas (e os rotulos, se informados): o resto da configuracao e do usuario.
+        /// </summary>
+        internal static Dictionary<string, object> Inventariar(string[] a)
+        {
+            if (a.Length < 5) throw new Exception("Uso: Take3.exe --inventario \"projeto\" \"base\" \"origem\" \"destino\" [rotuloOrigem rotuloDestino]");
+            for (int i = 2; i < 5; i++) if (!Directory.Exists(a[i])) throw new Exception("Pasta não encontrada: " + a[i]);
+            string pasta = Path.Combine(PastaProjetos, Util.NomeSeguro(a[1])), arq = Path.Combine(pasta, "projeto.json");
+            string[] v = a.Skip(2).Take(3).Select(Path.GetFullPath).ToArray();
+            var pj = Util.LerJsonArquivo(arq);
+            if (pj.Count == 0)
+            {
+                var id = Identificador.Identificar(v[0], v[1], v[2], null);
+                pj["nome"] = a[1];
+                foreach (string k in new[] { "rotuloOrigem", "rotuloDestino", "modo", "titulo", "perfil" }) pj[k] = Util.Str(id, k);
+                pj["somentePacote"] = false;
+                pj["excluir"] = Util.Lista(id, "excluir");
+                Perfil pf = Perfil.Por(Perfil.Carregar(), Util.Str(id, "perfil"));
+                pj["regrasVistas"] = pf.Regras.Select(x => x.Id).ToList();
+            }
+            pj["base"] = v[0]; pj["origem"] = v[1]; pj["destino"] = v[2];
+            if (a.Length > 5) pj["rotuloOrigem"] = a[5];
+            if (a.Length > 6) pj["rotuloDestino"] = a[6];
+            var op = new Opcoes
+            {
+                Projeto = Util.Str(pj, "nome"), Base = v[0], Origem = v[1], Destino = v[2], RotuloOrigem = Util.Str(pj, "rotuloOrigem"), RotuloDestino = Util.Str(pj, "rotuloDestino"),
+                Modo = Util.Str(pj, "modo"), Titulo = Util.Str(pj, "titulo"), PerfilId = Util.Str(pj, "perfil"), SomentePacote = Util.Bool(pj, "somentePacote"),
+                Excluir = Util.Lista(pj, "excluir"), PastaProjeto = pasta
+            };
+            Directory.CreateDirectory(pasta);
+            Util.GravarJson(arq, Servidor.ComRelativos(pj));
+            var sw = Stopwatch.StartNew();
+            var res = new Motor(op, null).Executar();
+            res["Segundos"] = Math.Round(sw.Elapsed.TotalSeconds, 1);
+            return res;
         }
 
         /// <summary>

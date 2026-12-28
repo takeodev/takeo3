@@ -30,6 +30,12 @@ namespace Take3
             SemPainel();
             NovaVersao();
             PastaAppRecriada();
+            SugestaoAceita();
+            RegraDepoisDoPonto();
+            ArquivoLocal();
+            LinhaDeComando();
+            LinhasParecidas();
+            RegrasDoProjeto();
             EstruturaSoCodigo();
             Console.WriteLine(falhas == 0 ? "Todos os testes passaram." : falhas + " teste(s) falharam.");
             return falhas == 0 ? 0 : 1;
@@ -264,6 +270,159 @@ namespace Take3
         static string Erro(Action a) { try { a(); return ""; } catch (Exception e) { return e.Message; } }
 
         // Resolver, perder a marca quando o arquivo muda, copiar novos e binarios, conferir e concluir.
+        // Gravada a sugestao, o proximo inventario conta o trecho como incluido. O que ainda e duvida continua conflito.
+        static void SugestaoAceita()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[][] casos =
+                {
+                    new[] { "a origem acrescentou e o destino removeu", "ini|alfa;|beta;|gama;|fim", "ini|alfa;|beta;|Extra(1);|gama;|fim", "ini|fim" },
+                    new[] { "a origem removeu e o destino acrescentou", "ini|alfa;|beta;|gama;|fim", "ini|fim", "ini|alfa;|beta;|Extra(1);|gama;|fim" },
+                    new[] { "remocao parcial", "ini|alfa;|beta;|gama;|fim", "ini|alfa;|gama;|fim", "ini|alfa;|beta;|Extra(1);|gama;|fim" },
+                    new[] { "com linha em branco", "ini|alfa;||beta;|fim", "ini||fim", "ini|alfa;||Extra(1);|beta;|fim" }
+                };
+                foreach (string[] c in casos)
+                {
+                    var j = Convertida(p, c[1], c[2], c[3]);
+                    if (j.Decisoes.Count != 1 || j.Decisoes[0].Sugestao == null) { Conferir("sugestao aceita: " + c[0], j.Decisoes.Count == 0, "sem sugestao"); continue; }
+                    var l = j.Linhas.ToList();
+                    l.RemoveRange(j.Decisoes[0].Ini, j.Decisoes[0].Fim - j.Decisoes[0].Ini);
+                    l.InsertRange(j.Decisoes[0].Ini, j.Decisoes[0].Sugestao);
+                    var r = Convertida(p, c[1], c[2], string.Join("|", l));
+                    Conferir("sugestao aceita: " + c[0], r.Decisoes.Count == 0 && !r.Mudou && r.Linhas.SequenceEqual(l), r.Decisoes.Count + " conflito(s)");
+                }
+                Conferir("um apagou e o outro alterou a mesma linha: continua conflito", Convertida(p, "ini|Valor := 1;|fim", "ini|fim", "ini|Valor := 2;|fim").Decisoes.Count == 1, "");
+                Conferir("linha apagada na origem que ficou no destino: continua conflito", Convertida(p, "ini|alfa;|beta;|fim", "ini|fim", "ini|alfa;|Extra(1);|fim").Decisoes.Count == 1, "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        static void RegraDepoisDoPonto()
+        {
+            var q = new Dictionary<string, object> { { "de", "Objeto.Metodo" }, { "para", "Objeto.Novo" }, { "tipo", "auto" }, { "onde", "codigo" }, { "literal", true },
+                { "linha", "Tela.Objeto.Metodo; MeuObjeto.Metodo; Objeto.Metodos;" } };
+            string r = Util.Str(Conversor.Testar(q), "resultado");
+            Conferir("regra com ponto casa depois de outro ponto", r == "Tela.Objeto.Novo; MeuObjeto.Metodo; Objeto.Metodos;", r);
+            q["de"] = "Metodo"; q["para"] = "Novo"; q["linha"] = "Tela.Metodo;";
+            var t = Conversor.Testar(q);
+            Conferir("palavra sozinha depois do ponto: nao casa e explica como corrigir", !Util.Bool(t, "aplicou") && Util.Str(t, "motivo").Contains("Tela.Metodo"), Util.Str(t, "motivo"));
+            q["linha"] = "x := 1; // Metodo";
+            Conferir("explica que o texto esta em comentario", Util.Str(Conversor.Testar(q), "motivo").Contains("comentário"), Util.Str(Conversor.Testar(q), "motivo"));
+        }
+
+        static void ArquivoLocal()
+        {
+            string p = PastaTemp();
+            try
+            {
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") };
+                for (int i = 0; i < 3; i++)
+                {
+                    Directory.CreateDirectory(v[i]);
+                    File.WriteAllLines(Path.Combine(v[i], i < 2 ? "Velho.dproj.local" : "Novo.dproj.local"), L("a;|b;|c;|d;"));
+                }
+                File.WriteAllText(Path.Combine(v[2], "Novo.identcache"), "x");
+                File.WriteAllText(Path.Combine(v[2], "u.pas"), "x");
+                var cfg = new Dictionary<string, object> { { "base", v[0] }, { "origem", v[1] }, { "destino", v[2] }, { "perfil", "delphi" }, { "_pasta", p } };
+                var sug = ((System.Collections.IEnumerable)Associado.Sugerir(cfg, p, Inventario(p, v[0], v[1], v[2]).Values.ToList())["sugestoes"]).Cast<object>().Count();
+                Conferir("nao sugere associar configuracao local", sug == 0, sug + " sugestao(oes)");
+                string n = Util.Str(CopiaDestino.Copiar(v[2], "Copia", "delphi"), "destino");
+                string f = string.Join(", ", Directory.GetFiles(n).Select(Path.GetFileName));
+                Conferir("nova versao nao leva .local nem .identcache", f == "u.pas", f);
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        // --merge logo depois de --inventario, em projeto que o painel nunca gerou.
+        static void LinhaDeComando()
+        {
+            string p = PastaTemp(), antes = App.PastaProjetos;
+            try
+            {
+                App.PastaProjetos = Path.Combine(p, "projetos");
+                string[] v = { Path.Combine(p, "b"), Path.Combine(p, "o"), Path.Combine(p, "d") };
+                for (int i = 0; i < 3; i++)
+                {
+                    Directory.CreateDirectory(v[i]);
+                    File.WriteAllLines(Path.Combine(v[i], "u.pas"), L(new[] { "a;|b;|c;|d;", "a;|b;|c;|d2;", "a2;|b;|c;|d;" }[i]));
+                }
+                App.Inventariar(new[] { "--inventario", "novo", v[0], v[1], v[2] });
+                string erro = Erro(() =>
+                {
+                    var cfg = Servidor.ConfigProjeto("novo");
+                    string pasta = Util.Str(cfg, "_pasta");
+                    Merge.SemPainel(cfg, pasta, Util.LerCsv(Relatorio.ArqCsv(pasta, Servidor.UltimoRelatorio(pasta))), true);
+                });
+                Conferir("--merge funciona depois de --inventario", erro.Length == 0 && File.ReadAllLines(Path.Combine(v[2], "u.pas")).SequenceEqual(L("a2;|b;|c;|d2;")), erro);
+                string arq = Path.Combine(App.PastaProjetos, "novo", "projeto.json");
+                var pj = Util.LerJsonArquivo(arq);
+                pj["excluir"] = new List<string> { "meu*" }; pj["travarOrigem"] = true;
+                Util.GravarJson(arq, pj);
+                App.Inventariar(new[] { "--inventario", "novo", v[0], v[1], v[2] });
+                pj = Util.LerJsonArquivo(arq);
+                Conferir("--inventario mantem a configuracao do projeto que ja existe", string.Join("", Util.Lista(pj, "excluir")) == "meu*" && Util.Bool(pj, "travarOrigem"), "");
+                Conferir("--inventario com pasta errada nao cria projeto", Erro(() => App.Inventariar(new[] { "--inventario", "x", v[0], v[1], p + "\\nada" })).Length > 0
+                    && !Directory.Exists(Path.Combine(App.PastaProjetos, "x")), "");
+            }
+            finally { App.PastaProjetos = antes; Directory.Delete(p, true); }
+        }
+
+        static void LinhasParecidas()
+        {
+            string p = PastaTemp();
+            try
+            {
+                Decisao c = Convertida(p, "ini|a := 1;|fim", "ini|Gravar(Arquivo, 1);|begin|fim", "ini|Tela.Gravar(Arquivo, 1);|begin|fim").Decisoes.Single();
+                Conferir("avisa a mesma chamada, uma delas adaptada", c.Parecidas.Count == 1 && c.Parecidas[0][0] == "Tela.Gravar(Arquivo, 1);", c.Parecidas.Count + "");
+                c = Convertida(p, "ini|a := 1;|fim", "ini|Gravar(Arquivo);|fim", "ini|Imprimir(Relatorio);|fim").Decisoes.Single();
+                Conferir("chamadas diferentes: sem aviso", c.Parecidas.Count == 0, c.Parecidas.Count + "");
+            }
+            finally { Directory.Delete(p, true); }
+        }
+
+        // Regras gerais (perfil) mudadas so no projeto: o arquivo do perfil nunca e alterado.
+        static void RegrasDoProjeto()
+        {
+            string p = PastaTemp(), pr = PastaTemp();
+            try
+            {
+                string arq = Path.Combine(p, "conversao.json"), json = "{\"regras\":[{\"id\":\"g1\",\"nome\":\"G1\",\"tipo\":\"auto\",\"onde\":\"codigo\",\"de\":\"\\\\bUm\\\\b\",\"para\":\"Dois\"}," +
+                    "{\"id\":\"g2\",\"nome\":\"G2\",\"tipo\":\"auto\",\"onde\":\"uses\",\"mapa\":{\"UA\":\"UB\"}}]}";
+                File.WriteAllText(arq, json);
+                var pf = new Perfil { Pasta = p };
+                Func<string> vale = () => string.Join(",", Conversor.Regras(pf, pr).Select(x => x.Id));
+                Func<string, string, string> campo = (id, k) => Util.Str(Conversor.Listar(pf, pr).Single(x => Util.Str(x, "id") == id), k);
+                Conversor.Mudar(pf, pr, "g1", "desligar", null);
+                Conferir("desligar uma regra geral vale no projeto", vale() == "g2" && campo("g1", "ativa") == "False", vale());
+                Conversor.Mudar(pf, pr, "g1", "ligar", null);
+                Conferir("ligar de novo volta ao que era", vale() == "g1,g2" && campo("g1", "alterada") == "False", vale());
+                var q = new Dictionary<string, object> { { "nome", "Minha" }, { "de", "Um" }, { "para", "Tres" }, { "literal", true }, { "tipo", "auto" }, { "onde", "codigo" } };
+                Conversor.Mudar(pf, pr, "g1", "gravar", q);
+                Conferir("editar uma regra geral mantem a ordem e o texto digitado", vale() == "g1,g2" && Conversor.Regras(pf, pr)[0].Para == "Tres" && campo("g1", "de") == "Um"
+                    && campo("g1", "alterada") == "True", vale());
+                Conversor.Mudar(pf, pr, "g1", "desligar", null);
+                Conversor.Mudar(pf, pr, "g1", "gravar", q);
+                Conferir("editar regra desligada nao a liga", vale() == "g2", vale());
+                Conversor.Mudar(pf, pr, "g1", "restaurar", null);
+                Conferir("restaurar volta a regra geral", Conversor.Regras(pf, pr)[0].Para == "Dois", "");
+                Conversor.Mudar(pf, pr, "g2", "excluir", null);
+                Conferir("excluir uma regra geral a tira so do projeto", vale() == "g1" && campo("g2", "excluida") == "True" && Conversor.Regras(pf, PastaTempVazia(p)).Count == 2, vale());
+                Conversor.Criar(pf, pr, q);
+                Conversor.Mudar(pf, pr, "minha", "desligar", null);
+                Conferir("regra do projeto desligada continua na lista", vale() == "g1" && campo("minha", "ativa") == "False" && campo("minha", "tipo") == "auto", vale());
+                Conversor.Mudar(pf, pr, "minha", "excluir", null);
+                Conferir("regra do projeto excluida sai da lista", Conversor.Listar(pf, pr).Count == 2, "");
+                q["de"] = "("; q["literal"] = false;
+                Conferir("editar com expressao invalida nao grava", Erro(() => Conversor.Mudar(pf, pr, "g1", "gravar", q)).Length > 0 && Conversor.Regras(pf, pr)[0].Para == "Dois", "");
+                Conferir("o arquivo do perfil nao muda", File.ReadAllText(arq) == json, "");
+            }
+            finally { Directory.Delete(p, true); Directory.Delete(pr, true); }
+        }
+
+        static string PastaTempVazia(string p) { string v = Path.Combine(p, "vazia"); Directory.CreateDirectory(v); return v; }
+
         static void PastaAppRecriada()
         {
             string p = PastaTemp();

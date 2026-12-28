@@ -396,9 +396,9 @@ function fecharMenu(){document.querySelectorAll('.menu').forEach(m=>m.remove());
 addEventListener('scroll',()=>{if(document.querySelector('tr.ex.sel'))fecharMenu()},true);
 function abrirMenu(w,p){const aberto=w.querySelector('.mais').getAttribute('aria-expanded')==='true';fecharMenu();if(aberto)return;
   const bt=w.querySelector('.mais'),r=bt.getBoundingClientRect(),m=document.createElement('div');m.className='menu';m.setAttribute('role','menu');
-  m.innerHTML=`<button role="menuitem" data-a="ren">Renomear</button><button role="menuitem" data-a="arq">${p.arquivado?'Restaurar':'Arquivar'}</button><button role="menuitem" class="perigo" data-a="exc">Excluir</button>`;
+  m.innerHTML=`<button role="menuitem" data-a="reg">Regras de Conversão</button><button role="menuitem" data-a="ren">Renomear</button><button role="menuitem" data-a="arq">${p.arquivado?'Restaurar':'Arquivar'}</button><button role="menuitem" class="perigo" data-a="exc">Excluir</button>`;
   document.body.append(m);m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';m.style.top=(r.bottom+4)+'px';bt.setAttribute('aria-expanded','true');
-  m.onclick=e=>{const a=e.target.dataset.a;if(!a)return;fecharMenu();if(a==='ren')renomearProjeto(p);else if(a==='arq')arquivarProjeto(p);else excluirProjeto(p)};m.querySelector('button').focus()}
+  m.onclick=e=>{const a=e.target.dataset.a;if(!a)return;fecharMenu();if(a==='reg')location.href='/regras.html?projeto='+encodeURIComponent(p.nome);else if(a==='ren')renomearProjeto(p);else if(a==='arq')arquivarProjeto(p);else excluirProjeto(p)};m.querySelector('button').focus()}
 document.addEventListener('click',fecharMenu);document.addEventListener('keydown',e=>{if(e.key==='Escape'){fecharMenu();$('modalRef').style.display='none'}});
 function perguntar(titulo,corpo,ok,perigo,temInput){return new Promise(res=>{const m=$('modalProj');$('mpTit').textContent=titulo;$('mpCorpo').innerHTML=corpo;
   const sim=$('mpSim');sim.textContent=ok;sim.className='bt '+(perigo?'perigo':'pri');m.style.display='flex';
@@ -622,7 +622,7 @@ $('mSim').onclick=async()=>{try{await api('encerrar',{})}catch(e){}
 const PASSOS=[
  {t:'Bem-vindo ao Take3',x:'O Take3 compara <b>três versões</b> do mesmo fonte e mostra, arquivo por arquivo, o que copiar, o que se junta sozinho e onde há conflito. O inventário só lê os fontes: eles só mudam se você gravar no <b>comparador</b> do relatório, sempre com backup. Vamos conhecer cada parte em poucos passos.'},
  {s:'#btMenu',t:'Menu',x:'Recolhe o menu para ganhar espaço (fica só com os ícones) e abre de novo. A escolha fica salva.'},
- {s:'#projs',antes:()=>menu('aberto'),t:'Projetos',x:'Cada projeto tem histórico, relatórios e pastas salvas próprios. Clique em um projeto para voltar de onde parou. Passe o mouse sobre ele e use o botão <b>⋯</b> para <b>renomear</b>, <b>arquivar</b> (guarda sem perder nada) ou <b>excluir</b>.'},
+ {s:'#projs',antes:()=>menu('aberto'),t:'Projetos',x:'Cada projeto tem histórico, relatórios e pastas salvas próprios. Clique em um projeto para voltar de onde parou. Passe o mouse sobre ele e use o botão <b>⋯</b> para ver as <b>regras de conversão</b>, <b>renomear</b>, <b>arquivar</b> (guarda sem perder nada) ou <b>excluir</b>.'},
  {s:'#btNovo',t:'Nova Comparação',x:'Limpa a tela para começar a comparar outro projeto, sem perder nada do que já foi gerado.'},
  {s:'#card-base',t:'Base',x:'O <b>ponto de partida comum</b>: a última versão que já foi incorporada no destino. Clique no cartão (ou em <b>Selecionar</b>) ou cole o caminho. O Take3 confere a pasta e mostra se está tudo certo.'},
  {s:'#card-origem',t:'Origem',x:'A versão que <b>traz as alterações</b> a levar. Comparada com a base, mostra o que mudou desde a partida.'},

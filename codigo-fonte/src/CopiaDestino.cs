@@ -69,7 +69,9 @@ namespace Take3
             if (!compilacao) Directory.CreateDirectory(para);
             foreach (FileInfo f in de.GetFiles())
             {
-                if (compilacao && perfil.ExtCompilacao.Contains(f.Extension.ToLowerInvariant())) { fora++; continue; }
+                string ext = f.Extension.ToLowerInvariant();
+                // Configuracao local (.local, .identcache) e da maquina de quem compila: a ferramenta cria de novo.
+                if (perfil.ExtLocais.Contains(ext) || compilacao && perfil.ExtCompilacao.Contains(ext)) { fora++; continue; }
                 Directory.CreateDirectory(para);
                 string alvo = Path.Combine(para, f.Name);
                 f.CopyTo(alvo, false);

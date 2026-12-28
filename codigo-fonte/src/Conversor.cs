@@ -27,6 +27,8 @@ namespace Take3
         public bool Repetido;
         /// <summary>Sugestao: juncao pronta quando um lado so removeu e o outro so acrescentou (null se nao for o caso).</summary>
         public List<string> Destino, Base, Origem, Sugestao;
+        /// <summary>Linhas iguais ou muito parecidas nos dois lados (destino, origem): usar os dois repetiria a instrucao.</summary>
+        public List<string[]> Parecidas = new List<string[]>();
     }
 
     internal sealed class JuncaoConvertida
@@ -51,7 +53,7 @@ namespace Take3
             public string De, Para;
         }
 
-        /// <summary>Regras do perfil mais as do projeto. No projeto, o mesmo "id" substitui a regra do perfil ("tipo": "desligada" a remove).</summary>
+        /// <summary>Regras do perfil mais as do projeto. No projeto, o mesmo "id" substitui a regra do perfil, no lugar dela ("ativa": false ou "tipo": "desligada" a desliga).</summary>
         public static List<RegraConv> Regras(Perfil perfil, string pastaProjeto)
         {
             var r = new List<RegraConv>();
@@ -74,8 +76,10 @@ namespace Take3
                 Id = Util.Str(d, "id"), Nome = Util.Str(d, "nome"), Tipo = Util.Str(d, "tipo"), Onde = Util.Str(d, "onde"),
                 Motivo = Util.Str(d, "motivo"), Para = Util.Str(d, "para")
             };
-            r.RemoveAll(x => x.Id == n.Id);
-            if (n.Tipo == "desligada") return;
+            // Fica no lugar da regra que substitui: onde duas casam, vale a primeira, e editar nao pode mudar essa ordem.
+            int pos = r.FindIndex(x => x.Id == n.Id);
+            if (pos >= 0) r.RemoveAt(pos); else pos = r.Count;
+            if (Desligada(d)) return;
             if (n.Tipo != "auto" && n.Tipo != "destaque" && n.Tipo != "aviso") throw new Exception("Regra \"" + n.Id + "\" com tipo inválido em " + arq);
             string de = Util.Str(d, "de");
             var mapa = Util.Obj(d, "mapa");
@@ -87,39 +91,77 @@ namespace Take3
             if (de.Length == 0) throw new Exception("Regra \"" + n.Id + "\" sem \"de\" nem \"mapa\" em " + arq);
             try { n.De = Prontas.GetOrAdd(de, x => new Regex(x, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromSeconds(2))); }
             catch (ArgumentException e) { throw new Exception("Regra \"" + n.Id + "\" com expressão inválida em " + arq + ": " + e.Message); }
-            r.Add(n);
+            r.Insert(pos, n);
         }
+
+        static bool Desligada(Dictionary<string, object> d) { return Util.Str(d, "tipo") == "desligada" || d.ContainsKey("ativa") && !Util.Bool(d, "ativa"); }
 
         /// <summary>
         /// Regra criada na tela. "literal": o texto de "de" vale como esta (palavra inteira), nao como expressao regular.
         /// </summary>
         static Dictionary<string, object> Pronta(Dictionary<string, object> q)
         {
-            string de = Util.Str(q, "de").Trim(), para = Util.Str(q, "para").Trim(), nome = Util.Str(q, "nome").Trim();
-            if (de.Length == 0) throw new Exception("Informe o texto a procurar.");
-            if (Util.Bool(q, "literal"))
+            string de = Util.Str(q, "de").Trim(), para = Util.Str(q, "para").Trim(), nome = Util.Str(q, "nome").Trim(), texto = de, troca = para;
+            var mapa = Util.Obj(q, "mapa");
+            bool literal = Util.Bool(q, "literal") && mapa.Count == 0;
+            if (de.Length == 0 && mapa.Count == 0) throw new Exception("Informe o texto a procurar.");
+            if (literal)
             {
-                Func<char, bool> letra = c => char.IsLetterOrDigit(c) || c == '_';
                 para = para.Replace("$", "$$");
-                de = (letra(de[0]) ? @"(?<![\w.])" : "") + Regex.Escape(de).Replace("\\ ", "\\s+") + (letra(de[de.Length - 1]) ? @"\b" : "");
+                // "Objeto.Metodo" tambem vale em "Tela.Objeto.Metodo". Uma palavra sozinha, nao: depois do ponto ela e membro de outra coisa.
+                de = (Letra(de[0]) ? de.IndexOf('.') >= 0 ? @"(?<!\w)" : @"(?<![\w.])" : "") + Regex.Escape(de).Replace("\\ ", "\\s+") + (Letra(de[de.Length - 1]) ? @"\b" : "");
             }
-            if (nome.Length == 0) nome = Util.Str(q, "de").Trim();
+            if (nome.Length == 0) nome = mapa.Count > 0 ? mapa.Keys.First() : texto;
             string id = Regex.Replace(nome.ToLowerInvariant().Normalize(NormalizationForm.FormD), @"\p{M}", "");
             id = Regex.Replace(id, "[^a-z0-9]+", "-").Trim('-');
-            return new Dictionary<string, object> { { "id", id.Length > 0 ? id : "regra" }, { "nome", nome }, { "tipo", Util.Str(q, "tipo") }, { "onde", Util.Str(q, "onde") },
-                { "motivo", Util.Str(q, "motivo").Trim() }, { "de", de }, { "para", para } };
+            var r = new Dictionary<string, object> { { "id", id.Length > 0 ? id : "regra" }, { "nome", nome }, { "tipo", Util.Str(q, "tipo") }, { "onde", Util.Str(q, "onde") },
+                { "motivo", Util.Str(q, "motivo").Trim() } };
+            if (mapa.Count > 0) { r["mapa"] = mapa; return r; }
+            r["de"] = de;
+            r["para"] = para;
+            // O texto como foi digitado, para editar depois.
+            if (literal) { r["texto"] = texto; r["troca"] = troca; }
+            return r;
         }
 
-        /// <summary>Aplica so a regra nova na linha de exemplo.</summary>
+        static bool Letra(char c) { return char.IsLetterOrDigit(c) || c == '_'; }
+
+        /// <summary>Aplica so a regra nova na linha de exemplo. Se ela nao se aplica, "motivo" diz por que.</summary>
         public static Dictionary<string, object> Testar(Dictionary<string, object> q)
         {
             var l = new List<RegraConv>();
             Incluir(l, Pronta(q), "regra nova");
             // No contexto "uses" ou "registro", a linha de exemplo sozinha nao basta: entra a linha que abre o contexto.
-            string onde = Util.Str(q, "onde"), abre = onde == "uses" ? "uses" : onde == "registro" ? "x = packed record" : "";
+            string onde = Util.Str(q, "onde"), abre = onde == "uses" ? "uses" : onde == "registro" ? "x = packed record" : "", linha = Util.Str(q, "linha");
             List<Marca>[] m;
-            string r = Converter(new[] { abre, Util.Str(q, "linha") }, 1, 2, l, out m)[0];
-            return new Dictionary<string, object> { { "resultado", r }, { "aplicou", m[0].Count > 0 } };
+            string r = Converter(new[] { abre, linha }, 1, 2, l, out m)[0];
+            bool aplicou = m[0].Count > 0;
+            string texto = Util.Bool(q, "literal") && l[0].Mapa == null ? Util.Str(q, "de").Trim() : "";
+            return new Dictionary<string, object> { { "resultado", r }, { "aplicou", aplicou }, { "motivo", aplicou ? "" : PorQueNao(l[0], texto, abre, linha) } };
+        }
+
+        static string PorQueNao(RegraConv g, string texto, string abre, string linha)
+        {
+            if (linha.Trim().Length == 0) return "Informe uma linha de teste.";
+            Match m = g.De.Match(linha);
+            if (!m.Success && texto.Length > 0)
+            {
+                m = Regex.Match(linha, Regex.Escape(texto).Replace("\\ ", "\\s+"), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                if (!m.Success) return "O texto não aparece na linha de teste.";
+                int a = m.Index, z = m.Index + m.Length;
+                if (a > 0 && Letra(linha[a - 1]) || z < linha.Length && Letra(linha[z])) return "O texto é só um pedaço de uma palavra maior. Informe a palavra inteira.";
+                while (a > 0 && (Letra(linha[a - 1]) || linha[a - 1] == '.')) a--;
+                return "O texto vem depois de um ponto, então é de outro objeto. Informe também o que vem antes: \"" + linha.Substring(a, z - a) + "\".";
+            }
+            if (!m.Success) return "Nada na linha de teste casa com a regra.";
+            char[] tipo, ctx;
+            var est = new Estado();
+            est.Ler(abre, out tipo, out ctx);
+            est.Ler(linha, out tipo, out ctx);
+            char t = tipo[m.Index];
+            if (g.Onde == "diretiva") return "O texto não está em uma diretiva de compilação.";
+            return t == 'x' ? "O texto está em um comentário, onde as regras não valem." : t == 't' ? "O texto está entre aspas, onde as regras não valem."
+                : t == 'd' ? "O texto está em uma diretiva: escolha \"Diretiva de compilação\" em Onde." : "O texto não está no lugar escolhido em Onde.";
         }
 
         /// <summary>Acrescenta a regra ao conversao.json do projeto, com backup do arquivo atual.</summary>
@@ -127,19 +169,103 @@ namespace Take3
         {
             var nova = Pronta(q);
             Incluir(new List<RegraConv>(), nova, "regra nova");
-            string arq = Path.Combine(pastaProjeto, ArqRegras);
-            var j = File.Exists(arq) ? Util.LerJson(File.ReadAllText(arq, Encoding.UTF8)) : new Dictionary<string, object>();
-            var lista = Util.ListaObj(j, "regras");
+            Dictionary<string, object> j;
+            List<Dictionary<string, object>> lista = DoProjeto(pastaProjeto, out j);
             string id = Util.Str(nova, "id");
-            var usados = new HashSet<string>(lista.Select(x => Util.Str(x, "id")).Concat(Regras(perfil, pastaProjeto).Select(x => x.Id)), StringComparer.OrdinalIgnoreCase);
+            var usados = new HashSet<string>(lista.Concat(Cruas(perfil.Pasta)).Select(x => Util.Str(x, "id")), StringComparer.OrdinalIgnoreCase);
             for (int n = 2; usados.Contains(Util.Str(nova, "id")); n++) nova["id"] = id + "-" + n;
             lista.Add(nova);
+            GravarRegras(pastaProjeto, j, lista);
+        }
+
+        // ---------- regras do projeto: listar, editar, ligar, desligar e excluir ----------
+        // O conversao.json do perfil nunca e alterado: mudar uma regra geral grava, no projeto, uma com o mesmo id.
+        static List<Dictionary<string, object>> Cruas(string pasta)
+        {
+            string arq = Path.Combine(pasta, ArqRegras);
+            return File.Exists(arq) ? Util.ListaObj(Util.LerJsonArquivo(arq), "regras") : new List<Dictionary<string, object>>();
+        }
+
+        static List<Dictionary<string, object>> DoProjeto(string pastaProjeto, out Dictionary<string, object> arquivo)
+        {
+            string arq = Path.Combine(pastaProjeto, ArqRegras);
+            // LerJson (e nao LerJsonArquivo): arquivo com erro precisa parar aqui, e nao ser trocado por um vazio.
+            arquivo = File.Exists(arq) ? Util.LerJson(File.ReadAllText(arq, Encoding.UTF8)) : new Dictionary<string, object>();
+            return Util.ListaObj(arquivo, "regras");
+        }
+
+        static void GravarRegras(string pastaProjeto, Dictionary<string, object> j, List<Dictionary<string, object>> lista)
+        {
+            string arq = Path.Combine(pastaProjeto, ArqRegras);
             if (File.Exists(arq)) Comparador.Guardar(pastaProjeto, "projeto", pastaProjeto, arq);
             // Uma regra por linha, para continuar facil de editar a mao.
             var sb = new StringBuilder("{\r\n");
             foreach (var k in j.Where(x => x.Key != "regras")) sb.Append("  ").Append(Legivel(k.Key)).Append(": ").Append(Legivel(k.Value)).Append(",\r\n");
             sb.Append("  \"regras\": [\r\n    ").Append(string.Join(",\r\n    ", lista.Select(Legivel))).Append("\r\n  ]\r\n}\r\n");
             Util.GravarTexto(arq, sb.ToString(), Util.Utf8);
+        }
+
+        static Dictionary<string, object> DoId(List<Dictionary<string, object>> l, string id) { return l.LastOrDefault(x => Util.Str(x, "id") == id); }
+
+        static bool TemConteudo(Dictionary<string, object> d) { return d != null && (Util.Str(d, "de").Length > 0 || Util.Obj(d, "mapa").Count > 0); }
+
+        /// <summary>Todas as regras, com a situacao no projeto: "geral" (vem do perfil), "alterada" (geral mudada no projeto), "ativa" e "excluida".</summary>
+        public static List<Dictionary<string, object>> Listar(Perfil perfil, string pastaProjeto)
+        {
+            Dictionary<string, object> j;
+            List<Dictionary<string, object>> gerais = Cruas(perfil.Pasta), projeto = DoProjeto(pastaProjeto, out j);
+            Func<Dictionary<string, object>, Dictionary<string, object>, Dictionary<string, object>> item = (g, p) =>
+            {
+                Dictionary<string, object> v = TemConteudo(p) || g == null ? p : g;
+                string tipo = Util.Str(v, "tipo");
+                return new Dictionary<string, object>
+                {
+                    { "id", Util.Str(v, "id") }, { "nome", Util.Str(v, "nome") }, { "tipo", tipo == "desligada" ? "destaque" : tipo }, { "onde", Util.Str(v, "onde") },
+                    { "motivo", Util.Str(v, "motivo") }, { "literal", v.ContainsKey("texto") }, { "de", Util.Str(v, v.ContainsKey("texto") ? "texto" : "de") },
+                    { "para", Util.Str(v, v.ContainsKey("texto") ? "troca" : "para") }, { "mapa", Util.Obj(v, "mapa") }, { "geral", g != null },
+                    { "alterada", g != null && TemConteudo(p) }, { "ativa", !Desligada(p ?? g) }, { "excluida", g != null && p != null && Util.Bool(p, "excluida") }
+                };
+            };
+            return projeto.Where(p => DoId(gerais, Util.Str(p, "id")) == null && TemConteudo(p)).Select(p => item(null, p))
+                .Concat(gerais.Select(g => item(g, DoId(projeto, Util.Str(g, "id"))))).ToList();
+        }
+
+        /// <summary>
+        /// Muda uma regra so neste projeto. acao: gravar (dados em q), ligar, desligar, excluir ou restaurar (a regra geral volta a valer como no perfil).
+        /// </summary>
+        public static void Mudar(Perfil perfil, string pastaProjeto, string id, string acao, Dictionary<string, object> q)
+        {
+            Dictionary<string, object> j;
+            List<Dictionary<string, object>> lista = DoProjeto(pastaProjeto, out j);
+            Dictionary<string, object> geral = DoId(Cruas(perfil.Pasta), id), atual = DoId(lista, id), nova = null;
+            if (id.Length == 0 || geral == null && atual == null) throw new Exception("Regra não encontrada. Atualize a página.");
+            if (acao == "gravar")
+            {
+                nova = Pronta(q);
+                nova["id"] = id;
+                Incluir(new List<RegraConv>(), nova, "regra");
+                if (Desligada(atual ?? geral)) nova["ativa"] = false;
+            }
+            else if (acao == "ligar" || acao == "desligar")
+            {
+                bool liga = acao == "ligar";
+                if (TemConteudo(atual) || geral == null || liga && Desligada(geral))
+                {
+                    nova = new Dictionary<string, object>(TemConteudo(atual) ? atual : geral);
+                    if (Util.Str(nova, "tipo") == "desligada") nova["tipo"] = "destaque"; // o tipo original se perdeu: na duvida, pede conferencia
+                    nova.Remove("ativa");
+                    nova.Remove("excluida");
+                    if (!liga) nova["ativa"] = false;
+                }
+                else if (!liga) nova = new Dictionary<string, object> { { "id", id }, { "ativa", false } };
+            }
+            else if (acao == "excluir") { if (geral != null) nova = new Dictionary<string, object> { { "id", id }, { "ativa", false }, { "excluida", true } }; }
+            else if (acao != "restaurar" || geral == null) throw new Exception("Ação inválida para esta regra.");
+
+            int pos = lista.FindIndex(x => Util.Str(x, "id") == id);
+            lista.RemoveAll(x => Util.Str(x, "id") == id);
+            if (nova != null) lista.Insert(pos < 0 ? lista.Count : Math.Min(pos, lista.Count), nova);
+            GravarRegras(pastaProjeto, j, lista);
         }
 
         /// <summary>JSON sem os escapes desnecessarios que o serializador poe em aspas simples, sinais de menor e maior e "e" comercial.</summary>
@@ -183,7 +309,7 @@ namespace Take3
             {
                 { "linhas", j.Linhas }, { "marcas", j.Marcas }, { "conflitos", j.Decisoes.Count }, { "mudou", j.Mudou }, { "aplicados", j.Aplicados },
                 { "decisoes", j.Decisoes.Select(x => new Dictionary<string, object> { { "ini", x.Ini }, { "fim", x.Fim }, { "destino", x.Destino },
-                    { "base", x.Base }, { "origem", x.Origem }, { "sugestao", x.Sugestao }, { "repetido", x.Repetido } }).ToList() },
+                    { "base", x.Base }, { "origem", x.Origem }, { "sugestao", x.Sugestao }, { "repetido", x.Repetido }, { "parecidas", x.Parecidas } }).ToList() },
                 { "regras", regras.Count }, { "regrasProjeto", File.Exists(Path.Combine(pastaProjeto, ArqRegras)) }
             };
         }
@@ -246,7 +372,7 @@ namespace Take3
                     }
                     continue;
                 }
-                if (k.Tipo == 'd' || k.Tipo == 'i') { for (int n = k.D0; n < k.D1; n++) r.Linhas.Add(d[j0 + n]); continue; }
+                if (k.Tipo == 'd' || k.Tipo == 'i' || k.Tipo == 'c' && Incluido(k, kcb, kcd, kco)) { for (int n = k.D0; n < k.D1; n++) r.Linhas.Add(d[j0 + n]); continue; }
 
                 int recuo = RecuoPerto(blocos, x, b, b0, d, j0, kcb, padrao);
                 Func<List<string>> daOrigem = () =>
@@ -274,6 +400,7 @@ namespace Take3
                 for (int n = k.D0; n < k.D1; n++) c.Destino.Add(d[j0 + n]);
                 for (int n = k.B0; n < k.B1; n++) c.Base.Add(b[b0 + n]);
                 c.Sugestao = Sugerir(k, kcb, kcd, kco, c);
+                c.Parecidas = Repetidas(k, kcd, kco, c);
                 r.Linhas.Add("<<<<<<< " + rotD);
                 r.Linhas.AddRange(c.Destino);
                 if (rotB != null) { r.Linhas.Add("||||||| " + rotB); r.Linhas.AddRange(c.Base); }
@@ -318,6 +445,62 @@ namespace Take3
             // A base precisa caber inteira no lado que acrescentou, na mesma ordem, para saber o que cada linha e.
             if (naBase.Count(x => x >= 0) != b.Length || fica.Contains(-1)) return null;
             return (deD ? c.Destino : c.Origem).Where((s, n) => naBase[n] < 0 || fica.Contains(naBase[n])).ToList();
+        }
+
+        /// <summary>
+        /// O destino ja tem a juncao dos dois lados, como fica depois de gravar a sugestao: tudo o que a origem acrescentou esta nele e nada do que ela
+        /// apagou sobrou. Linha do destino parecida com uma apagada pode ser a mesma, alterada: continua conflito.
+        /// </summary>
+        static bool Incluido(Bloco k, string[] kb, string[] kd, string[] ko)
+        {
+            if (k.Repetido) return false;
+            string[] b = Cheias(kb, k.B0, k.B1), d = Cheias(kd, k.D0, k.D1), o = Cheias(ko, k.O0, k.O1);
+            if (Contem(b, o) && Contem(d, o)) // a origem so apagou
+            {
+                int[] bo = Diff.Correspondencia(o, b), dor = Diff.Correspondencia(o, d);
+                string[] apagadas = b.Where((s, n) => bo[n] < 0).ToArray();
+                return !d.Where((s, n) => dor[n] < 0).Any(s => apagadas.Any(a => a == s || Semelhanca(a, s) >= 0.5));
+            }
+            if (Contem(o, b) && Contem(o, d)) // a origem so acrescentou: o que falta no destino precisa ser linha da base, que ele apagou
+            {
+                int[] ob = Diff.Correspondencia(b, o), od = Diff.Correspondencia(d, o);
+                return !o.Where((s, n) => ob[n] < 0 && od[n] < 0).Any();
+            }
+            return false;
+        }
+
+        const int MaxParecidas = 5;
+
+        static List<string[]> Repetidas(Bloco k, string[] kd, string[] ko, Decisao c)
+        {
+            var r = new List<string[]>();
+            for (int n = 0; n < c.Origem.Count && r.Count < MaxParecidas; n++)
+            {
+                string o = ko[k.O0 + n];
+                if (o.Count(char.IsLetterOrDigit) < 6) continue; // "end;", "begin" e afins repetem sempre
+                int melhor = -1;
+                double nota = 0;
+                for (int m = 0; m < c.Destino.Count; m++)
+                {
+                    string d = kd[k.D0 + m];
+                    double s = d == o ? 2 : Semelhanca(d, o);
+                    if (s > nota) { nota = s; melhor = m; }
+                }
+                if (nota >= 0.6) r.Add(new[] { c.Destino[melhor].Trim(), c.Origem[n].Trim() });
+            }
+            return r;
+        }
+
+        static readonly Regex Nomes = new Regex(@"[\p{L}_][\p{L}\p{Nd}_]*", RegexOptions.Compiled);
+        static readonly HashSet<string> Comuns = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            { "begin", "end", "if", "then", "else", "for", "to", "do", "while", "and", "or", "not", "var", "const", "true", "false", "nil", "null", "new", "return" };
+
+        /// <summary>Parte dos nomes em comum entre duas linhas, de 0 a 1. Numeros e palavras da linguagem nao contam.</summary>
+        static double Semelhanca(string a, string b)
+        {
+            Func<string, HashSet<string>> nomes = s => new HashSet<string>(Nomes.Matches(s).Cast<Match>().Select(m => m.Value).Where(x => !Comuns.Contains(x)), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> x1 = nomes(a), x2 = nomes(b);
+            return x1.Count == 0 || x2.Count == 0 ? 0 : 2.0 * x1.Count(x2.Contains) / (x1.Count + x2.Count);
         }
 
         static string[] Cheias(string[] l, int ini, int fim) { return l.Skip(ini).Take(fim - ini).Where(x => x.Length > 0).ToArray(); }

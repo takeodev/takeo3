@@ -29,7 +29,7 @@ namespace Take3
     {
         public string Id, Nome, Pasta, PrefixoLixo, GuiaArquivo;
         public int Prioridade;
-        public List<string> Indicadores, PastasFonte, ExtTexto, ExtCodigo, ExtBuild, ExtTela, PastasIgnoradas, Excluir, ArquivosProjeto, PastasCompilacao, ExtCompilacao;
+        public List<string> Indicadores, PastasFonte, ExtTexto, ExtCodigo, ExtBuild, ExtTela, PastasIgnoradas, Excluir, ArquivosProjeto, PastasCompilacao, ExtCompilacao, ExtLocais;
         public List<Geracao> Geracoes = new List<Geracao>();
         public List<Regra> Regras = new List<Regra>();
         public bool TextoPorPadrao;
@@ -60,7 +60,8 @@ namespace Take3
                     Excluir = Util.Lista(d, "excluirPadrao"),
                     ArquivosProjeto = Util.Lista(d, "arquivosProjeto"),
                     PastasCompilacao = Util.Lista(d, "pastasCompilacao"),
-                    ExtCompilacao = Minusculas(Util.Lista(d, "extensoesCompilacao"))
+                    ExtCompilacao = Minusculas(Util.Lista(d, "extensoesCompilacao")),
+                    ExtLocais = Minusculas(Util.Lista(d, "extensoesLocais"))
                 };
                 if (p.Id.Length == 0) p.Id = Path.GetFileName(dir);
                 if (p.Nome.Length == 0) p.Nome = p.Id;

@@ -16,6 +16,18 @@
 - [Add] Relatório: opções em cada arquivo e pasta (⋯ ou botão direito) para marcar como resolvido ou ignorar.
 - [Remove] Balão "_Take3 em execução_" do Windows ao iniciar; o ícone na bandeja continua.
 - [Add] Basta o "_Take3.exe_": a pasta "_app_" vai dentro dele e é criada ao abrir, sem sobrescrever o que o usuário alterou.
+- [Add] Tela "_Regras de Conversão_": liga, desliga, edita e exclui regras, valendo só no projeto aberto ("**Conversor.Mudar**").
+- [Add] Merge assistido: "_Aceitar Todas as Sugestões_" decide de uma vez as que têm junção pronta, para conferir antes de aplicar.
+- [Add] Comparador: ao gravar depois do merge assistido, oferece marcar o arquivo como resolvido.
+- [Add] Merge assistido: "_Usar os Dois_" avisa quando a mesma instrução entraria duas vezes ("**Decisao.Parecidas**").
+- [Fix] Sugestão aceita e gravada conta como incluída no inventário seguinte ("**Conversor.Incluido**").
+- [Fix] "_--inventario_" grava o projeto, e o "_--merge_" o encontra ("**App.Inventariar**").
+- [Improve] "_--inventario_" em projeto que já existe mantém a configuração dele e troca só as pastas.
+- [Fix] Regra de texto com ponto vale depois de outro ponto ("_Objeto.Metodo_" em "_Tela.Objeto.Metodo_").
+- [Improve] Teste da regra explica por que ela não se aplica à linha ("**Conversor.Testar**").
+- [Fix] Renomeados: não sugere associar configuração local ("_.local_", "_.identcache_").
+- [Improve] Nova versão do destino não copia "_.local_" nem "_.identcache_" (perfil: "_extensoesLocais_").
+- [Fix] Comparador: a mensagem do merge não cobre mais o aviso de "_Gravado_".
 - [Fix] Gravar recusa texto com marcador de conflito ("**Comparador.Marcador**").
 - [Fix] Backup: duas gravações no mesmo segundo não trocam mais o mesmo arquivo ("**Comparador.Guardar**").
 - [Add] "_Marcar como Resolvido_": o arquivo sai do que exige ação até a origem ou o destino mudar ("**Resolvidos**").

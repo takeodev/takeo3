@@ -105,7 +105,8 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
 #mMa pre i{font-style:normal;color:var(--mute)}#mMa b{font-size:13px}.mac{display:flex;gap:6px;align-items:center}
 .mic{display:inline-flex;padding:3px 5px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer}.mic:hover{background:var(--panel2)}.mic:disabled{opacity:.4;cursor:default}#mMa textarea{flex:1 1 0;min-height:90px;resize:none}
 .manav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.manav .mapos{width:150px;font-weight:700}.manav .maest{width:110px;font-size:12.5px;color:var(--mute)}
-#maMotivo{min-height:20px;font-size:13px;color:var(--mute)}#maMarcas{list-style:none;margin:0;padding:0;height:84px;flex:none;overflow:auto;font-size:13px}#maMarcas li{padding:3px 2px;border-top:1px solid var(--line)}
+#maMotivo{height:20px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#maMotivo.av{color:var(--warn);font-weight:600}
+#maTodas{width:236px;justify-content:center}#maMarcas{list-style:none;margin:0;padding:0;height:84px;flex:none;overflow:auto;font-size:13px}#maMarcas li{padding:3px 2px;border-top:1px solid var(--line)}
 #btResolv{width:186px;justify-content:center}
 @media (max-width:1340px){.barra{gap:6px 5px}.barra .bt{padding-left:8px;padding-right:8px}.barra .pos{width:150px;font-size:12px}.barra .sep{margin:0}}
 .rgf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.rgf label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.rgf .tudo{grid-column:1/-1}
@@ -191,7 +192,8 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
 <div class="modal" id="mMa" role="dialog" aria-modal="true" aria-labelledby="maTit"><div class="mcard">
   <h3 id="maTit">Merge Assistido</h3><p id="maSub"></p>
   <div class="manav" id="maNav"><button class="bt" id="maAnt">▲ Anterior</button><button class="bt" id="maProx">▼ Próxima</button><span class="mapos" id="maPos"></span><span class="maest" id="maEst"></span>
-    <button class="bt" id="maO"></button><button class="bt" id="maD"></button><button class="bt" id="maOs2">Usar os Dois</button><button class="bt" id="maSug">Usar a Junção Sugerida</button></div>
+    <button class="bt" id="maO"></button><button class="bt" id="maD"></button><button class="bt" id="maOs2">Usar os Dois</button><button class="bt" id="maSug">Usar a Junção Sugerida</button>
+    <button class="bt" id="maTodas" title="Aceita a junção sugerida em todas as decisões pendentes que têm uma. As que você já decidiu não mudam."></button></div>
   <div id="maMotivo"></div>
   <div class="ma3" id="ma3"><div><div class="mac"><b id="maTO"></b><button class="mic" data-copia="origem" title="Copiar a origem" aria-label="Copiar a origem"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button></div><pre id="maPO" tabindex="0"></pre></div><div><div class="mac"><b>Base</b><button class="mic" data-copia="base" title="Copiar a base" aria-label="Copiar a base"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button></div><pre id="maPB" tabindex="0"></pre></div><div><div class="mac"><b id="maTD"></b><button class="mic" data-copia="destino" title="Copiar o destino" aria-label="Copiar o destino"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg></button></div><pre id="maPD" tabindex="0"></pre></div></div>
   <div class="mac" id="maTR"><b>Como vai ficar (pode editar aqui)</b><button class="mic" id="maColar" title="Colar onde está o cursor" aria-label="Colar em Como vai ficar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6v15h12V5h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></button></div><textarea id="maTxt" spellcheck="false" aria-label="Como a decisão vai ficar"></textarea>
@@ -210,7 +212,11 @@ header .hb{flex-wrap:nowrap}header .bt{padding:4px 10px}
     <label class="tudo">Teste na linha<input id="rgLinha" class="cod" spellcheck="false"></label>
   </div>
   <pre id="rgTeste" aria-live="polite"></pre>
-  <div class="bts"><button class="bt" id="rgNao">Cancelar</button><button class="bt pri" id="rgSim">Criar Regra</button></div>
+  <div class="bts"><a class="bt" id="rgTodas" target="_blank" style="margin-right:auto;text-decoration:none;color:inherit" title="Lista as regras gerais e as do projeto, para editar, desligar ou excluir">Ver Todas as Regras</a><button class="bt" id="rgNao">Cancelar</button><button class="bt pri" id="rgSim">Criar Regra</button></div>
+</div></div>
+<div class="modal" id="mRv" role="dialog" aria-modal="true" aria-labelledby="rvTit" style="z-index:56"><div class="mcard" style="width:min(520px,100%)">
+  <h3 id="rvTit">Marcar como Resolvido?</h3><p>O arquivo foi gravado com todas as decisões do merge tomadas. Marcado como resolvido, ele sai do que exige ação. Se a origem ou o destino mudar, volta a pendente.</p>
+  <div class="bts"><button class="bt" id="rvNao">Agora Não</button><button class="bt pri" id="rvSim">Marcar como Resolvido</button></div>
 </div></div>
 <div class="modal" id="mPassar" role="dialog" aria-modal="true" aria-labelledby="paTit"><div class="mcard" style="width:min(560px,100%)">
   <h3 id="paTit"></h3><p id="paTxt" style="word-break:break-word"></p>
@@ -232,7 +238,9 @@ const Q=new URLSearchParams(location.search);const PROJ=Q.get('projeto')||'',ARQ
 const RH=20,CTX=3;
 const S={o:[],d:[],b:[],diff:null,hash:{origem:'',destino:''},sujo:{origem:false,destino:false},undo:[],redo:[],gravado:{origem:0,destino:0},cx:null,rows:[],hunks:[],V:[],pos:[],cur:-1,soDif:false};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function toast(m,er){const t=$('toast');t.textContent=m;t.className=er?'er':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',er?9000:5000)}
+function toast(m,er){const t=$('toast');t.textContent=m;t.className=er?'er':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',er?9000:5000);acimaDoAviso()}
+// O aviso e a mensagem ocupam o mesmo canto: a mensagem fica acima do aviso.
+function acimaDoAviso(){const a=$('aviso');$('toast').style.bottom=a.classList.contains('on')?innerHeight-a.getBoundingClientRect().top+8+'px':''}
 async function api(rota,dados){const r=await fetch('/api/'+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Take3':'1'},body:JSON.stringify(dados)});
   const j=await r.json();if(!r.ok)throw new Error(j&&j.erro||'Erro '+r.status);return j}
 
@@ -502,18 +510,26 @@ function decisao(i){MA.i=i;const c=MA.r.decisoes[i],D=S.info.rotD,l=MA.r.linhas,
   // Contexto: as 3 linhas do resultado antes do conflito, para situar o trecho.
   const ctx=l.slice(Math.max(i?MA.r.decisoes[i-1].fim:0,c.ini-3),c.ini).map(t=>'<i>'+esc(t)+'</i>\n').join('');
   [['maPO',c.origem],['maPB',c.base],['maPD',c.destino]].forEach(([p,x])=>{$(p).innerHTML=ctx+(x.length?x.map(t=>esc(t)||' ').join('\n'):vz);$(p).scrollTop=0});
-  $('maSug').disabled=!c.sugestao;document.querySelectorAll('#mMa [data-copia]').forEach(b=>b.disabled=!c[b.dataset.copia].length);$('maMotivo').textContent=c.repetido?'O trecho de '+S.info.rotO+' já existe por perto em '+D+': confira antes de repetir.':
-    c.sugestao?'Um lado só removeu e o outro só acrescentou: a junção sugerida mantém as duas mudanças.':'Os dois lados mudaram o mesmo ponto.';
+  motivoMa();$('maSug').disabled=!c.sugestao;document.querySelectorAll('#mMa [data-copia]').forEach(b=>b.disabled=!c[b.dataset.copia].length);
   $('maTxt').value=(MA.res[i]||[]).join('\n');estadoMa()}
+// "Usar os Dois" com a mesma instrução nos dois lados: avisa até o texto ser ajustado.
+function motivoMa(){const c=MA.r.decisoes[MA.i],D=S.info.rotD,O=S.info.rotO,m=$('maMotivo'),p=MA.op[MA.i]==='2'&&(c.parecidas||[]);
+  m.classList.toggle('av',!!(p&&p.length));m.textContent=p&&p.length?'⚠ A mesma instrução entra '+(p.length>1?'mais de uma vez':'duas vezes')+'. Apague a que sobra em Como Vai Ficar: "'+p[0][0]+'" ('+D+') e "'+p[0][1]+'" ('+O+').':
+    c.repetido?'O trecho de '+O+' já existe por perto em '+D+': confira antes de repetir.':
+    c.sugestao?'Um lado só removeu e o outro só acrescentou: a junção sugerida mantém as duas mudanças.':'Os dois lados mudaram o mesmo ponto.';m.title=m.textContent}
+const semDecidir=()=>MA.r.decisoes.map((c,i)=>c.sugestao&&!MA.res[i]?i:-1).filter(i=>i>=0);
 function estadoMa(){const n=MA.res.length,falta=MA.res.filter(x=>!x).length,marca=MA.res.some(x=>x&&x.some(t=>/^(<<<<<<<|\|\|\|\|\|\|\||>>>>>>>) /.test(t)));
   if(n){$('maPos').textContent='Decisão '+(MA.i+1)+' de '+n;$('maEst').textContent=MA.res[MA.i]?'✔ Decidida':'Pendente';$('maAnt').disabled=MA.i===0;$('maProx').disabled=MA.i===n-1;
     [['maO','o'],['maD','d'],['maOs2','2'],['maSug','s']].forEach(([b,k])=>$(b).classList.toggle('on',MA.op[MA.i]===k))}
+  if(n){const s=semDecidir().length;$('maTodas').disabled=!s;$('maTodas').textContent='Aceitar Todas as Sugestões ('+s+')'}
   $('maSim').disabled=falta>0||marca;$('maSim').title=falta?'Faltam '+falta+' decisão(ões).':''}
-function decidir(k){const c=MA.r.decisoes[MA.i],x={o:c.origem,d:c.destino,2:[...c.destino,...c.origem],s:c.sugestao}[k];if(!x)return;MA.res[MA.i]=x.slice();MA.op[MA.i]=k;$('maTxt').value=x.join('\n');estadoMa();
+function decidir(k){const c=MA.r.decisoes[MA.i],x={o:c.origem,d:c.destino,2:[...c.destino,...c.origem],s:c.sugestao}[k];if(!x)return;MA.res[MA.i]=x.slice();MA.op[MA.i]=k;$('maTxt').value=x.join('\n');motivoMa();estadoMa();
   const f=MA.res.findIndex(y=>!y);$(f<0?'maSim':f===MA.i+1?'maProx':'maTxt').focus()}
 $('maO').onclick=()=>decidir('o');$('maD').onclick=()=>decidir('d');$('maOs2').onclick=()=>decidir('2');$('maSug').onclick=()=>decidir('s');
+$('maTodas').onclick=()=>{const l=semDecidir();if(!l.length)return;l.forEach(i=>{MA.res[i]=MA.r.decisoes[i].sugestao.slice();MA.op[i]='s'});decisao(l[0]);
+  $('maSub').textContent=l.length+' sugestão(ões) aceita(s): confira cada uma com ▲ e ▼ antes de aplicar.';$(MA.i<MA.res.length-1?'maProx':'maTxt').focus()};
 $('maAnt').onclick=()=>decisao(MA.i-1);$('maProx').onclick=()=>decisao(MA.i+1);
-$('maTxt').addEventListener('input',()=>{const v=$('maTxt').value;MA.res[MA.i]=v.length?v.split('\n'):[];MA.op[MA.i]='';estadoMa()});
+$('maTxt').addEventListener('input',()=>{const v=$('maTxt').value;MA.res[MA.i]=v.length?v.split('\n'):[];MA.op[MA.i]='';motivoMa();estadoMa()});
 // Copiar um dos três lados e colar em "Como vai ficar". Sem acesso à área de transferência, cola o que foi copiado aqui.
 let COPIADO='';
 document.querySelectorAll('#mMa [data-copia]').forEach(b=>b.onclick=async()=>{COPIADO=MA.r.decisoes[MA.i][b.dataset.copia].join('\n');
@@ -528,7 +544,7 @@ $('maColar').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText
 function fecharMa(){$('mMa').classList.remove('on');MA=null;focar()}
 $('maNao').onclick=fecharMa;
 $('maSim').onclick=()=>{if($('maSim').disabled)return;const {r,res}=MA,ls=r.linhas.slice();for(let i=res.length-1;i>=0;i--)ls.splice(r.decisoes[i].ini,r.decisoes[i].fim-r.decisoes[i].ini,...res[i]);fecharMa();
-  S.junta=false;S.irA=0;trocarLinhas('destino',0,S.d.length,ls,{lado:'destino',l:0,c:0,al:0,ac:0});agendar(0);
+  S.junta=false;S.irA=0;trocarLinhas('destino',0,S.d.length,ls,{lado:'destino',l:0,c:0,al:0,ac:0});agendar(0);S.mergeId=res.length?topo('destino'):0;
   toast('Merge aplicado na comparação: '+r.aplicados+' trecho(s) e '+res.length+' decisão(ões). Confira e grave (Ctrl + S); Desfazer volta tudo.')};
 $('btMerge').onclick=merge;
 
@@ -541,10 +557,10 @@ function parDaRegra(o,d){let m=null;const lim=x=>x.map(t=>t.trim()).filter(Boole
   const p=/[\p{L}\p{N}_.]/u;while(i>0&&p.test(a[i-1]))i--;while(j>0&&p.test(a[a.length-j]))j--;
   return{linha:a,de:(b?a.slice(i,a.length-j):a).trim(),para:b?b.slice(i,b.length-j).trim():''}}
 function criarRegra(o,d,depoisDe){const x=parDaRegra(o,d);RG={depoisDe};$('rgDe').value=x.de;$('rgPara').value=x.para;$('rgLinha').value=x.linha;$('rgNome').value=$('rgMotivo').value='';$('rgTipo').value='auto';
-  $('rgOnde').value='codigo';$('rgExp').checked=false;$('mRg').classList.add('on');testarRegra();$('rgDe').focus()}
+  $('rgOnde').value='codigo';$('rgExp').checked=false;$('rgTodas').href='/regras.html?projeto='+encodeURIComponent(PROJ);$('mRg').classList.add('on');testarRegra();$('rgDe').focus()}
 const dadosRegra=()=>({projeto:PROJ,de:$('rgDe').value,para:$('rgPara').value,nome:$('rgNome').value,motivo:$('rgMotivo').value,tipo:$('rgTipo').value,onde:$('rgOnde').value,literal:!$('rgExp').checked,linha:$('rgLinha').value});
 async function testarRegra(){const v=RG.v=(RG.v||0)+1,q=dadosRegra();$('rgSim').disabled=true;if(!q.de.trim()){$('rgTeste').textContent='Informe o texto a procurar.';return}
-  let t,ok=false;try{const r=await api('regra-testar',q);ok=true;t=r.aplicou?(q.tipo==='aviso'?'Avisa nesta linha:\n':'Vai ficar:\n')+r.resultado:'A regra não se aplica à linha de teste.'}catch(e){t=e.message}
+  let t,ok=false;try{const r=await api('regra-testar',q);ok=true;t=r.aplicou?(q.tipo==='aviso'?'Avisa nesta linha:\n':'Vai ficar:\n')+r.resultado:'A regra não se aplica à linha de teste. '+(r.motivo||'')}catch(e){t=e.message}
   if(!RG||RG.v!==v)return;$('rgTeste').textContent=t;$('rgSim').disabled=!ok}
 ['rgDe','rgPara','rgLinha'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(testarRegra.t);testarRegra.t=setTimeout(testarRegra,200)}));['rgTipo','rgOnde','rgExp'].forEach(i=>$(i).addEventListener('change',testarRegra));
 function fecharRg(){clearTimeout(testarRegra.t);$('mRg').classList.remove('on');RG=null}
@@ -560,8 +576,9 @@ $('lvRegra').onclick=()=>{const h=S.hunks[S.cur];criarRegra(S.o.slice(h.i0,h.i1)
 function resolvido(v){if(v!==undefined)S.resolvido=v;const b=$('btResolv'),sj=sujo();b.textContent=S.resolvido?'✔ Resolvido':'Marcar como Resolvido';b.classList.toggle('on',!!S.resolvido);
   b.setAttribute('aria-pressed',!!S.resolvido);b.disabled=sj;b.title=sj?'Grave as alterações antes de marcar.':S.resolvido?'Clique para voltar a pendente. Se a origem ou o destino mudar, ele volta sozinho.':
     'O merge deste arquivo terminou: ele sai do que exige ação. Se a origem ou o destino mudar, volta a pendente.'}
-$('btResolv').onclick=async()=>{const v=!S.resolvido;try{await api('resolver',{projeto:PROJ,arquivos:[ARQ],resolvido:v});resolvido(v);
-    aviso(v?'Arquivo marcado como resolvido. Atualize o inventário quando terminar os demais.':'O arquivo voltou a pendente.',true)}catch(e){toast(e.message,true)}focar()};
+async function marcarResolvido(v){try{await api('resolver',{projeto:PROJ,arquivos:[ARQ],resolvido:v});resolvido(v);
+    aviso(v?'Arquivo marcado como resolvido. Atualize o inventário quando terminar os demais.':'O arquivo voltou a pendente.',true)}catch(e){toast(e.message,true)}focar()}
+$('btResolv').onclick=()=>marcarResolvido(!S.resolvido);
 
 /* Teclado do editor: o texto entra por um campo invisível (acentos, colar e composição funcionam como em qualquer campo) */
 const tec=$('tec');
@@ -614,9 +631,14 @@ async function gravar(){const lados=['origem','destino'].filter(l=>S.sujo[l]);if
       S.hash[l]=r.hash;S.gravado[l]=id;dataDe(l,r.data);if(r.backup)bks.push(r.backup);if(l==='origem')$('camO').textContent=r.caminho;else $('camD').textContent=r.caminho}
     S.resolvido=false;estado();
     aviso('Gravado.'+(bks.length?' O original ficou no backup do projeto: '+bks.join(' · '):'')+' Se terminou este arquivo, use Marcar como Resolvido, no topo.',true)}
-  catch(e){toast(e.message,true);estado()}}
+  catch(e){toast(e.message,true);estado();return}
+  // Merge assistido com todas as decisões tomadas, e não desfeito: oferece marcar, uma vez.
+  if(S.mergeId&&lados.includes('destino')&&S.undo.some(u=>u.id===S.mergeId)){S.mergeId=0;await oferecerResolvido()}}
+function oferecerResolvido(){$('mRv').classList.add('on');$('rvSim').focus();
+  return new Promise(ok=>{$('rvNao').onclick=()=>{$('mRv').classList.remove('on');focar();ok()};
+    $('rvSim').onclick=async()=>{$('mRv').classList.remove('on');await marcarResolvido(true);ok()}})}
 $('btGravar').onclick=gravar;
-function aviso(t,inv){$('avTxt').textContent=t;$('avInv').hidden=!inv;$('avAtu').hidden=!(inv&&FILA&&FILA.inventario);$('aviso').classList.add('on')}
+function aviso(t,inv){$('avTxt').textContent=t;$('avInv').hidden=!inv;$('avAtu').hidden=!(inv&&FILA&&FILA.inventario);$('aviso').classList.add('on');if(!$('toast').classList.contains('er'))$('toast').style.display='none';acimaDoAviso()}
 $('avFechar').onclick=()=>$('aviso').classList.remove('on');
 async function inventariar(atualizar){$('avInv').disabled=$('avAtu').disabled=true;$('avTxt').textContent=atualizar?'Atualizando o inventário...':'Gerando novo inventário...';
   try{await api('reprocessar',{projeto:PROJ,adicionar:[],relatorio:atualizar?FILA.inventario:''});for(;;){await new Promise(r=>setTimeout(r,600));const p=await fetch('/api/progresso').then(r=>r.json());
@@ -629,6 +651,7 @@ addEventListener('beforeunload',e=>{if(!S.saindo&&sujo()){e.preventDefault();e.r
 /* ---------- Teclado ---------- */
 document.addEventListener('keydown',e=>{
   if($('mLv').classList.contains('on')){if(e.key==='Escape')fecharLv();return}
+  if($('mRv').classList.contains('on')){if(e.key==='Escape')$('rvNao').click();return}
   if(RG){if(e.key==='Escape')fecharRg();return}
   if(MA){if(e.key==='Escape')fecharMa();else if(e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();$(e.key==='ArrowDown'?'maProx':'maAnt').click()}return}
   if($('mPassar').classList.contains('on')){if(e.key==='Escape')fecharPassar();return}
@@ -654,10 +677,10 @@ const PASSOS=[
  {s:'#btProx',t:'Navegar',x:'Vá de uma diferença para a outra (<b>Alt + ↓</b> e <b>Alt + ↑</b>). Na última, <b>Próxima</b> oferece o próximo arquivo que exige ação, na ordem e nos filtros da lista do relatório; na primeira, <b>Anterior</b> volta ao arquivo anterior. Marque <b>Não perguntar mais neste inventário</b> para passar direto. <b>Alt + Page Down</b> e <b>Alt + Page Up</b> trocam de arquivo a qualquer momento.'},
  {s:'#btParaD',t:'Copiar Trechos',x:'Copia o trecho atual de um lado para o outro, nos dois sentidos. Também pelos botões <b>→</b> e <b>←</b> no meio da tela, ou <b>Alt + →</b> e <b>Alt + ←</b>.'},
  {s:'#btDesf',t:'Desfazer',x:'Desfaz a última alteração (<b>Ctrl + Z</b>); <b>Refazer</b> traz de volta (<b>Ctrl + Y</b>). Nada vai para o arquivo antes de gravar.'},
- {s:'#btGravar',t:'Gravar',x:'Grava no arquivo (<b>Ctrl + S</b>), com a mesma codificação e o mesmo fim de linha. Antes, o original é copiado para a pasta <b>backup</b> do projeto. Depois, gere um novo inventário.'},
+ {s:'#btGravar',t:'Gravar',x:'Grava no arquivo (<b>Ctrl + S</b>), com a mesma codificação e o mesmo fim de linha. Antes, o original é copiado para a pasta <b>backup</b> do projeto. Depois do merge assistido, ele oferece <b>marcar como resolvido</b>. No fim, gere um novo inventário.'},
  {s:'#btDif',t:'Só Diferenças',x:'Esconde as linhas iguais e deixa só os trechos diferentes, com 3 linhas de contexto.'},
  {s:'#btLevar',t:'Levar Convertido',x:'Converte o que a origem mudou pelas regras do projeto e mostra a <b>prévia</b> no ponto exato do destino. Também pelo botão <b>⇒</b> do trecho ou <b>Alt + C</b>. <b>Decida</b> marca o que as regras não resolvem. Compile depois de gravar.'},
- {s:'#btMerge',t:'Merge Assistido',x:'Faz o arquivo inteiro de uma vez (<b>Alt + M</b>): tudo o que a origem mudou e não conflita entra no destino, já convertido. Você decide só os conflitos, com a base à vista: usar um lado, os dois ou a <b>junção sugerida</b>, ou copiar qualquer um dos três e colar em <b>Como vai ficar</b> para ajustar. <b>Criar Regra</b> ensina o Take3 a converter sozinho da próxima vez. Nada é gravado até você conferir e gravar.'},
+ {s:'#btMerge',t:'Merge Assistido',x:'Faz o arquivo inteiro de uma vez (<b>Alt + M</b>): tudo o que a origem mudou e não conflita entra no destino, já convertido. Você decide só os conflitos, com a base à vista: usar um lado, os dois ou a <b>junção sugerida</b>, ou copiar qualquer um dos três e colar em <b>Como vai ficar</b> para ajustar. <b>Aceitar Todas as Sugestões</b> decide de uma vez as que têm junção pronta, para você só conferir. <b>Criar Regra</b> ensina o Take3 a converter sozinho da próxima vez. Nada é gravado até você conferir e gravar.'},
  {s:'#btBase',t:'Ver Base',x:'Mostra como o trecho estava na base, antes das duas alterações. Ajuda a decidir os conflitos.'},
  {s:'#btTrava',t:'Travar a Origem',x:'Impede alterar e gravar a origem por aqui: só o destino muda. Vale para o projeto todo até você destravar.'},
  {s:'#grade',t:'Linhas',x:'Os trechos diferentes ficam coloridos, com o pedaço alterado da linha em destaque. <b>Clique em qualquer linha e digite</b>, dos dois lados. Espaços e TABs das pontas não contam como diferença. Use Shift + roda do mouse para rolar na horizontal.'},

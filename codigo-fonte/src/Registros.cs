@@ -132,6 +132,8 @@ namespace Take3
             {
                 var sumiu = uteis.Where(r => tem(r, 0) && !tem(r, v)).Select(r => r["Arquivo"]).ToList();
                 var novo = uteis.Where(r => !tem(r, 0) && tem(r, v)).Select(r => r["Arquivo"]).ToList();
+                // Configuracao local do editor nao acompanha a versao: associar so criaria pendencia.
+                sumiu.RemoveAll(x => perfil.ExtLocais.Contains(Path.GetExtension(x).ToLowerInvariant()));
                 var pares = new List<Tuple<double, string, string>>();
                 foreach (string x in sumiu)
                     foreach (string y in novo)

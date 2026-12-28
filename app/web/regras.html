@@ -1,0 +1,199 @@
+<!doctype html>
+<!-- Hash: 6486f78bf8412240c6e10e7c4027919d: 8e171bda1389bf6a88fbb32757b77fff | e3fe6d057f44794ab6098de4ada86d80: 4f6a086bc020299bc1605cd6b8ac1cde -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take3 · Regras de Conversão</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f3f5f9;--panel:#fff;--panel2:#f2f5fa;--ink:#18212f;--mute:#5b6678;--line:#dde3ec;--acc:#2f6df6;--acc2:#7b6cff;--ok:#1f8a5b;--warn:#b26f00;
+  --err:#d64545;--ring:rgba(47,109,246,.35);--shadow:0 1px 2px rgba(20,30,50,.06),0 8px 24px rgba(20,30,50,.06)}
+html[data-theme=dark]{--bg:#0c1424;--panel:#131f36;--panel2:#18274a;--ink:#e8eefb;--mute:#9db0d1;--line:#27395e;--acc:#5b8dff;--acc2:#8f82ff;--ok:#2fb27a;
+  --warn:#ffc15c;--err:#ef6a6a;--ring:rgba(91,141,255,.45);--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:8px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#13233f,#1d3463);color:#fff;padding:8px 22px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+header a{display:flex}header img{width:30px;height:30px;border-radius:8px}
+.tit{flex:1;min-width:220px}.tit h1{margin:0;font-size:17px;line-height:1.25}
+.tit small{display:block;color:#c4d3f3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{display:flex;gap:6px;flex-wrap:wrap}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 12px;font-weight:600;
+  cursor:pointer;white-space:nowrap;font-size:13px;text-decoration:none;color:inherit}
+.bt:hover{border-color:var(--acc)}.bt:disabled{opacity:.45;cursor:default}
+.bt.pri{background:var(--acc);border-color:var(--acc);color:#fff}.bt.perigo{background:var(--err);border-color:var(--err);color:#fff}
+.hb .bt:not(.pri){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}.hb .bt:not(.pri):hover{background:rgba(255,255,255,.2)}
+#btTema{min-width:104px}
+main{max-width:1320px;margin:0 auto;padding:18px 22px 110px}
+#q{width:min(420px,100%);padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+section{margin-top:20px}.sch{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:8px}.sch>div{flex:1;min-width:260px}
+h2{margin:0;font-size:17px}.sub{margin:2px 0 0;color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow-x:auto}
+/* Colunas de largura fixa: o conteúdo de uma regra não muda o lugar das outras. */
+table{width:100%;min-width:940px;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;color:var(--mute);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}tr:last-child td{border-bottom:0}
+.c1{width:68px}.c3{width:34%}.c4{width:112px}.c5{width:120px}.c6{width:216px}
+td small{display:block;color:var(--mute)}td code{font:12.5px/1.6 Consolas,monospace;background:var(--panel2);border-radius:5px;padding:1px 5px}
+tr.off .nm,tr.off .tr,tr.off .tp{opacity:.5}
+.selo{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--acc);border:1px solid var(--acc)}
+.tag{font-size:12px;font-weight:700}.tag.auto{color:var(--ok)}.tag.destaque{color:var(--acc)}.tag.aviso{color:var(--warn)}
+.ac{display:flex;gap:6px;justify-content:flex-end}.ac .bt{padding:3px 9px;font-size:12px}
+.liga{appearance:none;width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.liga::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .15s}
+.liga:checked{background:var(--ok)}.liga:checked::after{left:19px}
+.vz{padding:18px;color:var(--mute);text-align:center}
+.modal{position:fixed;inset:0;background:rgba(6,10,24,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.on{display:flex}
+.mcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(860px,100%);max-height:94vh;overflow:auto;display:flex;flex-direction:column;gap:12px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mcard h3{margin:0}.mcard p{margin:0;color:var(--mute);font-size:13px}
+.bts{display:flex;gap:8px;justify-content:flex-end}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.f .tudo{grid-column:1/-1}
+.f input,.f select,.f textarea{font-weight:400;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+.f .cod{font:13px/20px Consolas,monospace}
+/* Os três modos de busca ocupam a mesma altura. */
+#dois,#lista{height:112px}#dois{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-content:start}#lista textarea{flex:1;resize:none;white-space:pre}
+#rTeste{margin:0;height:66px;overflow:auto;font:13px/20px Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel2);white-space:pre-wrap}
+#barra{position:fixed;left:22px;right:22px;bottom:18px;z-index:30;display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);
+  border-left:4px solid var(--acc);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:10px 14px}
+#barra.on{display:flex}#barra span{flex:1;min-width:240px}
+#toast{position:fixed;right:22px;bottom:84px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);display:none;z-index:60;max-width:520px;font-size:13px;overflow-wrap:anywhere}#toast.er{border-left-color:var(--err)}
+@media (max-width:700px){.f,#dois{grid-template-columns:1fr}#dois,#lista{height:160px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a href="/" title="Voltar ao painel"><img src="/assets/take3-256.png" alt="Take3"></a>
+  <div class="tit"><h1>Regras de Conversão</h1><small id="proj">Carregando...</small></div>
+  <div class="hb">
+    <button class="bt pri" id="btNova">Nova Regra</button>
+    <button class="bt" id="btTema" title="Alternar tema claro e escuro">Tema</button>
+    <button class="bt" id="btTour" title="Tour guiado desta tela">Tour Guiado</button>
+  </div>
+</header>
+<main>
+  <input id="q" type="search" placeholder="Buscar pelo nome, texto ou motivo" aria-label="Buscar regra" spellcheck="false">
+  <section id="sProj"><div class="sch"><div><h2>Regras do Projeto</h2><p class="sub">Criadas para este projeto, aqui ou a partir de um conflito.</p></div></div>
+    <div class="card"><table id="tP"></table></div></section>
+  <section id="sGeral"><div class="sch"><div><h2 id="hGeral">Regras Gerais</h2><p class="sub">Vêm com a linguagem. O que você mudar aqui vale só para este projeto.</p></div>
+    <button class="bt" id="btExc" title="Traz de volta as regras gerais excluídas deste projeto" disabled>Restaurar Excluídas (0)</button></div>
+    <div class="card"><table id="tG"></table></div></section>
+</main>
+<div id="barra" role="status"><span id="brTxt"></span><button class="bt pri" id="brAtu">Atualizar o Inventário</button><a class="bt" id="brRel" hidden>Abrir o Relatório</a></div>
+
+<div class="modal" id="mEd" role="dialog" aria-modal="true" aria-labelledby="edTit"><div class="mcard">
+  <h3 id="edTit"></h3><p id="edSub"></p>
+  <div class="f">
+    <label>Procurar por<select id="rModo"><option value="texto">Texto</option><option value="exp">Expressão regular</option><option value="lista">Lista de trocas</option></select></label>
+    <label>Nome<input id="rNome" spellcheck="false" placeholder="Igual ao texto antes"></label>
+    <div id="dois" class="tudo"><label>Antes (na origem)<input id="rDe" class="cod" spellcheck="false"></label><label>Depois (no destino)<input id="rPara" class="cod" spellcheck="false"></label>
+      <p class="tudo" id="rDica"></p></div>
+    <label id="lista" class="tudo" hidden>Uma troca por linha: antes = depois<textarea id="rMapa" class="cod" spellcheck="false"></textarea></label>
+    <label>Tipo<select id="rTipo"><option value="auto">Converter</option><option value="destaque">Converter e pedir conferência</option><option value="aviso">Só avisar</option></select></label>
+    <label>Onde<select id="rOnde"><option value="codigo">Código</option><option value="uses">Lista de uses</option><option value="registro">Packed record</option><option value="diretiva">Diretiva de compilação</option></select></label>
+    <label class="tudo">Motivo<input id="rMotivo" placeholder="Opcional: aparece ao conferir"></label>
+    <label class="tudo">Teste na linha<input id="rLinha" class="cod" spellcheck="false" placeholder="Cole uma linha da origem para ver o resultado"></label>
+  </div>
+  <pre id="rTeste" aria-live="polite"></pre>
+  <div class="bts"><button class="bt" id="edNao">Cancelar</button><button class="bt pri" id="edSim">Gravar</button></div>
+</div></div>
+<div class="modal" id="mPg" role="dialog" aria-modal="true" aria-labelledby="pgTit" style="z-index:55"><div class="mcard" style="width:min(480px,100%)">
+  <h3 id="pgTit"></h3><p id="pgTxt"></p><div class="bts"><button class="bt" id="pgNao">Cancelar</button><button class="bt perigo" id="pgSim">Excluir</button></div>
+</div></div>
+<div id="toast" role="alert"></div>
+<script src="/tour.js"></script>
+<script>
+const $=i=>document.getElementById(i),PROJ=new URLSearchParams(location.search).get('projeto')||'';
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const TIPO={auto:'Converte',destaque:'Confere',aviso:'Só avisa'},ONDE={codigo:'Código',uses:'Lista de uses',registro:'Packed record',diretiva:'Diretiva'};
+let R=[],INV='',ED=null;
+function toast(m,er){const t=$('toast');t.textContent=m;t.className=er?'er':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',er?9000:4000)}
+async function api(rota,dados){let r;try{r=await fetch('/api/'+rota,{method:'POST',headers:{'Content-Type':'application/json','X-Take3':'1'},body:JSON.stringify(dados)})}
+  catch(e){throw new Error('O Take3 não está aberto. Abra o Take3.exe e tente de novo.')}
+  const j=await r.json();if(!r.ok)throw new Error(j&&j.erro||'Erro '+r.status);return j}
+(function(){let t=null;try{t=localStorage.getItem('take3.tema')}catch(e){}
+  const ap=x=>{document.documentElement.dataset.theme=x;$('btTema').textContent=x==='dark'?'Tema Claro':'Tema Escuro';try{localStorage.setItem('take3.tema',x)}catch(e){}};
+  ap(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));$('btTema').onclick=()=>ap(document.documentElement.dataset.theme==='dark'?'light':'dark')})();
+
+/* ---------- Lista ---------- */
+const pares=r=>Object.entries(r.mapa||{});
+function troca(r){const p=pares(r),c=(a,b)=>'<code>'+esc(a)+'</code>'+(r.tipo==='aviso'?'':' → <code>'+(esc(b)||'(nada)')+'</code>');
+  return p.length?p.slice(0,3).map(([a,b])=>'<div>'+c(a,b)+'</div>').join('')+(p.length>3?'<small title="'+esc(p.slice(3).map(x=>x.join(' = ')).join('\n'))+'">e mais '+(p.length-3)+'</small>':''):c(r.de,r.para)+(r.literal?'':'<small>expressão regular</small>')}
+function linha(r){const i=R.indexOf(r),b=(a,t,d)=>'<button class="bt" data-a="'+a+'" title="'+d+'" aria-label="'+t+' '+esc(r.nome)+'">'+t+'</button>';
+  return '<tr class="'+(r.ativa?'':'off')+'" data-i="'+i+'"><td><input type="checkbox" class="liga" role="switch" data-a="liga"'+(r.ativa?' checked':'')+' title="'+(r.ativa?'Desligar':'Ligar')+' neste projeto" aria-label="Ligada: '+esc(r.nome)+'"></td>'+
+    '<td class="nm"><b>'+esc(r.nome||r.id)+'</b>'+(r.alterada?'<span class="selo" title="Diferente da regra geral só neste projeto">Alterada</span>':'')+(r.motivo?'<small>'+esc(r.motivo)+'</small>':'')+'</td><td class="tr">'+troca(r)+'</td>'+
+    '<td class="tp"><span class="tag '+esc(r.tipo)+'">'+(TIPO[r.tipo]||esc(r.tipo))+'</span></td><td class="tp">'+(ONDE[r.onde]||'Código')+'</td>'+
+    '<td><div class="ac">'+(r.alterada?b('restaurar','Restaurar','Volta à regra geral'):'')+b('editar','Editar','Editar neste projeto')+b('excluir','Excluir','Excluir deste projeto')+'</div></td></tr>'}
+function desenhar(){const q=$('q').value.trim().toLowerCase(),cab='<thead><tr><th class="c1">Ligada</th><th>Regra</th><th class="c3">Troca</th><th class="c4">Tipo</th><th class="c5">Onde</th><th class="c6"></th></tr></thead>';
+  const acha=r=>!q||[r.nome,r.motivo,r.de,r.para,...pares(r).flat()].some(x=>String(x||'').toLowerCase().includes(q));
+  [['tP',R.filter(r=>!r.geral),'Nenhuma regra própria ainda. Use Nova Regra, ou Criar Regra em um conflito do merge assistido.'],['tG',R.filter(r=>r.geral&&!r.excluida),'Esta linguagem não tem regras gerais.']].forEach(([t,l,vz])=>{
+    const v=l.filter(acha);$(t).innerHTML=cab+'<tbody>'+(v.map(linha).join('')||'<tr><td colspan="6" class="vz">'+(l.length?'Nenhuma regra com essa busca.':vz)+'</td></tr>')+'</tbody>'});
+  const x=R.filter(r=>r.excluida).length;$('btExc').textContent='Restaurar Excluídas ('+x+')';$('btExc').disabled=!x;
+  document.querySelectorAll('tr[data-i] [data-a]').forEach(b=>b.onclick=()=>acao(b.dataset.a,R[+b.closest('tr').dataset.i],b))}
+async function carregar(){const j=await api('regras',{projeto:PROJ});R=j.regras;INV=j.inventario;$('proj').textContent='Projeto '+j.projeto;$('hGeral').textContent='Regras Gerais · '+j.perfil;desenhar()}
+async function mudar(id,acao,dados){await api('regra-mudar',{projeto:PROJ,id,acao,...dados});await carregar();mudou()}
+async function acao(a,r,b){try{
+    if(a==='liga')await mudar(r.id,b.checked?'ligar':'desligar');
+    else if(a==='editar')editar(r);
+    else if(a==='restaurar'){await mudar(r.id,'restaurar');toast('A regra geral voltou a valer.')}
+    else if(await perguntar('Excluir Regra',r.geral?'A regra "'+r.nome+'" deixa de valer só neste projeto. Restaurar Excluídas traz de volta.':'A regra "'+r.nome+'" sai do projeto. O arquivo de regras anterior fica no backup do projeto.')){
+      await mudar(r.id,'excluir');toast('Regra excluída.')}
+  }catch(e){toast(e.message,true);carregar().catch(()=>{})}}
+$('btExc').onclick=async()=>{$('btExc').disabled=true;try{for(const r of R.filter(x=>x.excluida))await api('regra-mudar',{projeto:PROJ,id:r.id,acao:'restaurar'});await carregar();mudou();toast('Regras gerais restauradas.')}catch(e){toast(e.message,true);desenhar()}};
+$('q').addEventListener('input',desenhar);
+function perguntar(t,x){$('pgTit').textContent=t;$('pgTxt').textContent=x;$('mPg').classList.add('on');$('pgNao').focus();
+  return new Promise(ok=>{const f=v=>{$('mPg').classList.remove('on');ok(v)};$('pgSim').onclick=()=>f(true);$('pgNao').onclick=()=>f(false)})}
+
+/* ---------- Editar e criar ---------- */
+const DICA={texto:'Vale a palavra inteira. "Objeto.Metodo" também vale em "Tela.Objeto.Metodo".',exp:'Expressão regular do .NET. No depois, $1, $2... são os grupos.'};
+function editar(r){ED={r};const l=r&&pares(r).length;$('edTit').textContent=r?'Editar Regra':'Nova Regra';
+  $('edSub').textContent=r&&r.geral?'Regra geral: a mudança vale só para este projeto. Restaurar volta ao original.':'Vale só para este projeto. Informe o que muda, sem o resto da linha.';
+  $('rModo').value=l?'lista':r&&!r.literal?'exp':'texto';$('rNome').value=r?r.nome:'';$('rDe').value=r?r.de:'';$('rPara').value=r?r.para:'';
+  $('rMapa').value=r?pares(r).map(x=>x.join(' = ')).join('\n'):'';$('rTipo').value=r?r.tipo:'auto';$('rOnde').value=r&&r.onde||'codigo';$('rMotivo').value=r?r.motivo:'';
+  $('rLinha').value=r?(l?pares(r)[0][0]:r.literal?r.de:''):'';modo();$('mEd').classList.add('on');$(l?'rMapa':'rDe').focus()}
+function modo(){const m=$('rModo').value;$('dois').hidden=m==='lista';$('lista').hidden=m!=='lista';$('rDica').textContent=DICA[m]||'';testar()}
+function dados(){const m=$('rModo').value,d={projeto:PROJ,nome:$('rNome').value,tipo:$('rTipo').value,onde:$('rOnde').value,motivo:$('rMotivo').value,linha:$('rLinha').value};
+  if(m!=='lista')return{...d,de:$('rDe').value,para:$('rPara').value,literal:m==='texto'};
+  const mapa={};for(const s of $('rMapa').value.split('\n')){if(!s.trim())continue;const i=s.indexOf('=');if(i<1||!s.slice(0,i).trim())throw new Error('Linha sem "antes = depois": '+s.trim());mapa[s.slice(0,i).trim()]=s.slice(i+1).trim()}
+  if(!Object.keys(mapa).length)throw new Error('Informe pelo menos uma troca.');return{...d,mapa}}
+async function testar(){const v=ED.v=(ED.v||0)+1;$('edSim').disabled=true;let t,ok=false;
+  try{const q=dados();if(!q.mapa&&!q.de.trim())throw new Error('Informe o texto a procurar.');const r=await api('regra-testar',q);ok=true;
+    t=!q.linha.trim()?'Informe uma linha para testar.':r.aplicou?(q.tipo==='aviso'?'Avisa nesta linha:\n':'Vai ficar:\n')+r.resultado:'A regra não se aplica à linha de teste. '+r.motivo}catch(e){t=e.message}
+  if(!ED||ED.v!==v)return;$('rTeste').textContent=t;$('edSim').disabled=!ok}
+$('rModo').onchange=modo;['rTipo','rOnde'].forEach(i=>$(i).onchange=testar);
+['rDe','rPara','rMapa','rLinha'].forEach(i=>$(i).addEventListener('input',()=>{$('edSim').disabled=true;clearTimeout(testar.t);testar.t=setTimeout(testar,200)}));
+function fechar(){clearTimeout(testar.t);ED=null;$('mEd').classList.remove('on')}
+$('edNao').onclick=fechar;$('btNova').onclick=()=>editar(null);
+$('edSim').onclick=async()=>{const r=ED.r;$('edSim').disabled=true;try{const q=dados();if(r)await mudar(r.id,'gravar',q);else{await api('regra-criar',q);await carregar();mudou()}
+    fechar();toast(r?'Regra gravada neste projeto.':'Regra criada no projeto.')}catch(e){toast(e.message,true);$('edSim').disabled=false}};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('mPg').classList.contains('on'))$('pgNao').click();else if(ED)fechar()});
+
+/* ---------- Inventário: as contagens só mudam depois de atualizar ---------- */
+function mudou(){if(!INV)return;$('brTxt').textContent='As regras mudaram. O comparador e o merge já usam as novas; o relatório, só depois de atualizar o inventário.';$('brAtu').hidden=false;$('brRel').hidden=true;$('barra').classList.add('on')}
+$('brAtu').onclick=async()=>{$('brAtu').disabled=true;try{await api('reprocessar',{projeto:PROJ,adicionar:[],relatorio:INV});
+    for(;;){await new Promise(r=>setTimeout(r,500));const p=await fetch('/api/progresso').then(r=>r.json());$('brTxt').textContent='Atualizando o inventário'+(p.pct?' · '+p.pct+'%':'...');if(p.concluido||!p.rodando){if(p.erro)throw new Error(p.erro);break}}
+    const h=await fetch('/api/historico?projeto='+encodeURIComponent(PROJ)).then(r=>r.json());$('brTxt').textContent='Inventário atualizado com as regras novas.';
+    $('brAtu').hidden=true;if(h.itens[0]){$('brRel').href=h.itens[0].url+'#arquivos';$('brRel').hidden=false}}
+  catch(e){mudou();toast(e.message,true)}finally{$('brAtu').disabled=false}};
+
+const PASSOS=[
+ {t:'Regras de Conversão',x:'São as trocas que o Take3 faz no que vem da origem antes de comparar e juntar. Quanto melhores as regras, menos conflitos sobram para você.'},
+ {s:'#btNova',t:'Nova Regra',x:'Cria uma regra para este projeto: um <b>texto</b>, uma <b>expressão regular</b> ou uma <b>lista de trocas</b>. O teste mostra o resultado na hora e, se a regra não se aplicar, diz por quê.'},
+ {s:'#btTema',t:'Tema',x:'Alterna entre tema claro e escuro.'},
+ {s:'#q',t:'Buscar',x:'Filtra as duas listas pelo nome, pelo texto ou pelo motivo.'},
+ {s:'#sProj',t:'Regras do Projeto',x:'As criadas aqui ou pelo <b>Criar Regra</b> do merge assistido. A chave <b>Ligada</b> desliga sem apagar.'},
+ {s:'#sGeral',t:'Regras Gerais',x:'Vêm com a linguagem e valem para todos os projetos. Desligar, editar ou excluir aqui <b>muda só este projeto</b>. Uma regra alterada ganha o botão <b>Restaurar</b>.'},
+ {s:'#btExc',t:'Restaurar Excluídas',x:'Traz de volta as regras gerais que você excluiu deste projeto. Depois de mudar uma regra, uma barra embaixo oferece <b>atualizar o inventário</b>.'},
+ {s:'#btTour',t:'Tour Guiado',x:'Para rever este passeio, é só clicar aqui.'}];
+$('btTour').onclick=()=>Take3Tour.iniciar(PASSOS,{aoFechar(){}});
+carregar().catch(e=>{$('proj').textContent=e.message;$('btNova').disabled=true});
+</script>
+</body>
+</html>
+<!-- Hash: a1acd94f9aa84f55e775a45efebc9cc2: 6db3a0d37641ce96c2ccd86fd5c24af0 | bac953e88f6d79514b0b6fc42eb6f3b7: 43a6da8ce435f585b4e067c2b153bc99 -->

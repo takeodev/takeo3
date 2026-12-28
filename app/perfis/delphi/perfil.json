@@ -14,6 +14,7 @@
   "pastasIgnoradas": ["__history", "__recovery"],
   "pastasCompilacao": ["Win32", "Win64", "Linux64", "Android", "Android64", "OSX64", "OSXARM64", "iOSDevice64", "Debug", "Release"],
   "extensoesCompilacao": [".dcu", ".o", ".exe", ".rsm", ".map", ".drc", ".tds", ".dcp", ".res", ".identcache", ".stat"],
+  "extensoesLocais": [".local", ".identcache"],
   "regrasExclusao": [
     { "id": "win32", "nome": "Pasta Win32", "padrao": "*Win32\\*", "descricao": "Saída da compilação. Desmarcado: mostra também DLLs e bibliotecas que mudaram.", "ativa": false },
     { "id": "win64", "nome": "Pasta Win64", "padrao": "*Win64\\*", "descricao": "Saída da compilação. Desmarcado: mostra também DLLs e bibliotecas que mudaram.", "ativa": false },
