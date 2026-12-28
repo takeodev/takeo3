@@ -75,6 +75,7 @@ e antes o original é copiado para dados\projetos\<projeto>\backup.
 - Telas (.dfm, .xfm, .fmx): no Comparar e Editar, o botão "O Que Mudou" lista por componente o que a origem mudou desde a base
   (propriedade, antes e depois) e os itens novos e removidos. Com formatos diferentes, a lista abre sozinha. É só leitura: repita
   as mudanças no editor da linguagem.
+- O painel avisa quando o destino não tem arquivos de código: se a migração ainda não começou, não há merge a fazer.
 - "Fora da Comparação" acrescenta ou tira padrões. "Atualizar Este Inventário" aplica neste mesmo inventário (mesma data, lendo as
   pastas como estão agora); "Gerar Novo Inventário" guarda este e cria outro no histórico.
 - No Comparar e Editar, "Próxima" na última diferença oferece o próximo arquivo que exige ação, e "Anterior" na primeira volta ao

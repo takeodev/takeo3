@@ -433,7 +433,11 @@ function estadoCard(id,card,d,cam){
 function lados(){const e=IDENT&&IDENT.estrutura;if(!e)return[];
   return[['destino','Destino',$('rotuloDestino').value||'Destino'],['origem','Origem',$('rotuloOrigem').value||'Origem']]
     .filter(([k])=>e[k]&&e[k].nivel&&!(k==='origem'&&$('pacote').checked)).map(([k,n,r])=>({k,n,r,x:e[k]}))}
-function avisoEstrutura(){const box=$('avisoEstr');const ls=lados();if(!ls.length){box.innerHTML='';return}const e=IDENT.estrutura;
+// Destino sem nenhum arquivo de código: a migração ainda não começou. Sem este aviso, tudo apareceria como apagado.
+const destinoVazio=()=>{const d=IDENT&&IDENT.destino,e=IDENT&&IDENT.estrutura;return !!(d&&d.ok&&(e&&e.destino?!e.destino.total:!d.arquivos))};
+function avisoEstrutura(){const box=$('avisoEstr');
+  if(destinoVazio()){box.innerHTML='<div class="warn-box" role="status"><b>Atenção: o destino não tem arquivos de código</b><p style="margin:8px 0 0">Se a migração ainda não começou, não há merge a fazer: o inventário mostraria os arquivos da Base como removidos. Confira a pasta do <b>Destino</b>.</p></div>';return}
+  const ls=lados();if(!ls.length){box.innerHTML='';return}const e=IDENT.estrutura;
   const lst=a=>a.length?'<ul>'+a.map(f=>'<li><code>'+esc(f)+'</code></li>').join('')+'</ul>':'<div class="dica">nenhum</div>';
   box.innerHTML='<div class="warn-box" role="status"><b>Atenção: as versões não têm os mesmos arquivos de código</b>'+ls.map(({n,r,x})=>
     `<p style="margin:8px 0 0">Só <b>${fmt(x.comum)} de ${fmt(e.base)}</b> arquivos de código da Base (${x.pct}%) existem no <b>${esc(n)} (${esc(r)})</b> com o mesmo nome e pasta.
@@ -631,7 +635,7 @@ const PASSOS=[
  {s:'[data-tour=tipo]',t:'Tipo de Comparação',x:'<b>Migração entre Gerações</b>: as pastas são de gerações diferentes (versão antiga e nova). <b>Comparação de Versões</b>: as três são da mesma geração, como a versão de um colega contra a de produção. O Take3 já sugere o tipo certo.'},
  {s:'#avancado',t:'Ajustes Avançados',x:'Aqui ficam os <b>rótulos</b> dos lados, o que fica <b>fora da comparação</b> (já vem marcado o que costuma ser desnecessário) e o <b>pacote parcial</b>, com um exemplo que muda conforme você marca a opção. Use <b>Salvar Ajustes</b> para guardar no projeto sem gerar o inventário.',antes:()=>{$('avancado').open=true}},
  {s:'#btGerar',t:'Gerar Inventário',x:'Quando as três pastas estiverem válidas e o projeto nomeado, o botão libera. Também funciona com <b>Ctrl + Enter</b>. Uma barra mostra o andamento.'},
- {s:'#avisoEstr .warn-box',t:'Aviso de Estrutura',x:'Aparece quando as versões não têm os mesmos arquivos de código (renomeados, divididos ou movidos). O inventário compara pelo nome e pela pasta, então confira as pastas antes de gerar.'},
+ {s:'#avisoEstr .warn-box',t:'Aviso de Estrutura',x:'Também avisa quando o destino não tem arquivos de código (a migração ainda não começou). Aparece quando as versões não têm os mesmos arquivos de código (renomeados, divididos ou movidos). O inventário compara pelo nome e pela pasta, então confira as pastas antes de gerar.'},
  {s:'#s-resultado',t:'Resultado e Histórico',x:'Depois de gerar, aqui aparecem os números e a variação desde a execução anterior. O relatório abre na própria janela e cada execução guarda também o <b>CSV</b> para o Excel. Nada é apagado sem você pedir.'},
  {s:'#btRefTodos',t:'Refazer Inventários',x:'Quando o Take3 melhora a análise, <b>Refazer</b> (no menu de cada linha da tabela) ou <b>Refazer Todos</b> geram de novo as execuções antigas com as mesmas pastas e opções, mantendo a data. Só funciona se as pastas ainda existirem. Melhorias só visuais não precisam disso: o relatório é montado na hora, sempre com o modelo atual.'},
  {s:'#resCard tr.ex',t:'Opções da Execução',x:'Clique em uma linha para <b>abrir o relatório</b>. O botão <b>⋯</b> (ou o botão direito) traz <b>baixar o CSV</b>, <b>refazer</b> e <b>excluir</b> aquela execução. Excluir pede confirmação e apaga só ela, com o relatório e o CSV.'},

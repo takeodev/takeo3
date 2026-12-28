@@ -4,6 +4,12 @@
 ## Alterações Futuras
 
 - [Add] Perfis de outras linguagens (C#, Dart...) em "_app\perfis_" quando houver uso.
+- [Add] Diagnóstico antes de migrar: por arquivo, o que as regras convertem, o que conferir e as telas a refazer.
+- [Add] Aproveitar em um projeto novo as regras criadas em outros projetos.
+
+## 2.2.0 (em desenvolvimento)
+
+- [Add] Painel: aviso quando o destino não tem arquivos de código, antes de gerar o inventário.
 
 ## 2.1.0
 

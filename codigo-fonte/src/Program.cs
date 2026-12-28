@@ -16,14 +16,14 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Take3")]
 [assembly: AssemblyCompany("FTM Takeo")]
 [assembly: AssemblyCopyright("Criado por Takeo")]
-[assembly: AssemblyVersion("2.1.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
 
 namespace Take3
 {
     internal static class App
     {
-        public const string Versao = "2.1.0";
+        public const string Versao = "2.2.0";
         const int PortaPreferida = 47913;
         public static string Raiz, PastaApp, PastaWeb, PastaPerfis, PastaDados, PastaProjetos;
         public static Control Ui;
